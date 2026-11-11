@@ -236,6 +236,7 @@ Slides follow your theme. To change them, add a
 | `.slide-foot` | The foot of a slide |
 | `.slide-reference` | A reference there |
 | `.slide-note` | A footnote there |
+| `.take-the-floor-room` | Around the slide, on a screen that isn't 16:9 |
 
 For example, to make your slides light on a dark theme, which is easier to read on many
 projectors, set your theme's colours for them:
@@ -254,6 +255,10 @@ projectors, set your theme's colours for them:
   --h3-color: black;
   --blockquote-color: #333;
   --list-marker-color: #444;
+}
+
+.take-the-floor-room {
+  background: white;
 }
 ```
 

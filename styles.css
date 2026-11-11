@@ -89,6 +89,11 @@
 	background: #000;
 }
 
+/* Empty while hidden, but a CSS snippet can still give it a background. */
+.take-the-floor-room.take-the-floor-blank .take-the-floor-stage {
+	visibility: hidden;
+}
+
 /* In a corner of the slide in your notes, so the slide you're editing stays readable. The accent
    and the text on it are a pair every theme makes readable together. */
 .take-the-floor-hidden-mark {

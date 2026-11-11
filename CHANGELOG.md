@@ -18,6 +18,8 @@ What changed in each release of Take the Floor, newest first.
   the full stop, F and Esc now work as they normally do in Obsidian. Page Down and Page
   Up, which a clicker sends, still change slides from anywhere. The other keys work as
   before in the notes tab and the slideshow.
+- Hiding the slides makes the screen fully black, also when a CSS snippet gives the
+  slides a background. Before, the room saw an empty rectangle in that colour.
 
 ## 0.1.0
 
