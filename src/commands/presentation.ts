@@ -1,6 +1,6 @@
 // A talk in progress: its two windows, its keys, and which slide it's on.
 import { remote, type BrowserWindow } from 'electron';
-import { Notice, type App, type EventRef, type WorkspaceLeaf } from 'obsidian';
+import { Notice, type App, type EventRef, type WorkspaceLeaf, type WorkspaceWindowInitData } from 'obsidian';
 import { screenToUse, type Screen } from '../core/screens';
 import { keyAction, moved, type Slide } from '../core/talk';
 import { pickScreen } from '../ui/screen-picker';
@@ -115,8 +115,10 @@ export class Presentation {
 	}
 
 	async open(): Promise<void> {
+		const opening = await this.opening();
+		if (this.ended) return;
 		const before = remote.BrowserWindow.getAllWindows().map((window) => window.id);
-		const slideshow = this.app.workspace.openPopoutLeaf();
+		const slideshow = this.app.workspace.openPopoutLeaf(opening);
 		this.leaves.push(slideshow);
 		await slideshow.setViewState({ type: SLIDESHOW_VIEW, active: false });
 		this.slideshowWindow = slideshow.getContainer().win;
@@ -137,6 +139,17 @@ export class Presentation {
 		}
 		if (this.screen !== null) await this.place(this.places, this.screen);
 		else await this.home(this.places);
+	}
+
+	/** Where the window opens. When that can't be arranged, it opens here and `place` moves it. */
+	private async opening(): Promise<WorkspaceWindowInitData | undefined> {
+		if (this.places === null || this.screen === null) return undefined;
+		try {
+			return await this.places.opening(this.screen);
+		} catch (error) {
+			console.error(error);
+			return undefined;
+		}
 	}
 
 	private say(message: string): void {

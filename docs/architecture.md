@@ -42,8 +42,8 @@ Obsidian and decide nothing.
 2. `withNotes` pairs pandoc's slides with the notes. If the counts differ it stops, because a note would show
    over the wrong slide.
 3. `chooseScreen` finds where the slides go, and asks if there's more than one place.
-4. `Presentation` opens the popout and the notes pane, and `place` moves the window. Focus then goes back to the
-   main window.
+4. `Presentation` asks `opening` to have the popout open on that screen, then opens it and the notes pane. `place`
+   moves the window there if it isn't yet, and fills the screen. Focus then goes back to the main window.
 
 ## Why it's built this way
 

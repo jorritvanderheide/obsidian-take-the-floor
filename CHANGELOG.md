@@ -2,6 +2,11 @@
 
 What changed in each release of Take the Floor, newest first.
 
+## Unreleased
+
+- The slideshow opens on the other screen straight away. Before, it showed up on your
+  screen for a moment and then moved.
+
 ## 0.1.0
 
 - **Present** shows a note as slides in a window of its own, with `---` between

@@ -25,7 +25,8 @@ Take the Floor does only a few things:
   Take the Floor downloads that once, when you agree, checks it against a SHA-256 hash it
   carries, and runs it inside Obsidian.
 - It runs `niri msg`, only when niri is running, to read your screens, workspaces and the
-  titles of your windows, move the slideshow, and give the focus back to Obsidian.
+  titles of your windows, put the focus on the other screen so the slideshow opens there,
+  move the slideshow, and give the focus back to Obsidian.
 - It shows slides in a window of Obsidian's, with what's in your note made safe by Obsidian's
   own HTML sanitizer. An image, video, embedded page or style from the web on a slide is loaded
   from that site.

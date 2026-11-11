@@ -396,7 +396,7 @@ Take the Floor writes nothing in your vault, apart from its settings.
   folders. Node, which runs it inside Obsidian, doesn't guarantee that a program can't get past those
   folders, for example through a link in your vault to a folder outside it. So don't rely on those
   folders to keep a file private from it.
-- **Niri:** `niri msg`, only when niri is running, to read the lists above, move the slideshow to the
+- **Niri:** `niri msg`, only when niri is running, to read the lists above, open the slideshow on the
   other screen and give the focus back to Obsidian.
 
 Nothing else runs. While a talk runs, it also asks your system to keep the screen awake, and it
