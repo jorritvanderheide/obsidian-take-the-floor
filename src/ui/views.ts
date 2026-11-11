@@ -6,6 +6,8 @@ import { createStage, fitStage, showOnStage, slidesTooLong } from './stage';
 
 export const SLIDESHOW_VIEW = 'take-the-floor-slideshow';
 export const NOTES_VIEW = 'take-the-floor-notes';
+/** How long the pointer stays on the slides once it stops moving, as in PowerPoint and Keynote. */
+const POINTER_STILL = 3000;
 
 /** The talk in progress, or null when there is none: a window Obsidian restored from a talk that's over. */
 type Current = () => Presentation | null;
@@ -16,6 +18,7 @@ export class SlideshowView extends ItemView {
 	/** The slides last measured for fit: they change while the screen is blank. */
 	private measured: Slide[] | null = null;
 	private stop: (() => void) | null = null;
+	private pointerTimer = 0;
 
 	constructor(
 		leaf: WorkspaceLeaf,
@@ -43,6 +46,12 @@ export class SlideshowView extends ItemView {
 		// theme draw: a theme's frames and margins are on the containers around a view.
 		this.room = this.leaf.getContainer().win.document.body.createDiv({ cls: 'take-the-floor-room' });
 		this.stage = createStage(this.room);
+		// The pointer shows while you move it, to point at something, and never sits still on a slide.
+		this.registerDomEvent(this.room, 'mousemove', () => {
+			this.room?.addClass('take-the-floor-pointer');
+			window.clearTimeout(this.pointerTimer);
+			this.pointerTimer = window.setTimeout(() => this.room?.removeClass('take-the-floor-pointer'), POINTER_STILL);
+		});
 		const show = () => this.show(talk);
 		this.stop = talk.listen(show);
 		show();
@@ -75,6 +84,7 @@ export class SlideshowView extends ItemView {
 
 	async onClose(): Promise<void> {
 		this.stop?.();
+		window.clearTimeout(this.pointerTimer);
 		this.room?.remove();
 		this.current()?.end();
 		await Promise.resolve();

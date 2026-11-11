@@ -12,6 +12,8 @@ What changed in each release of Take the Floor, newest first.
   one a third. In a narrow tab they're still above each other.
 - While the slides are hidden, the slide in your notes has a crossed-out eye in its
   corner, so you can see at a glance that the room sees nothing.
+- The mouse pointer shows on the slides while you move it, so you can point at
+  something. It hides again after 3 seconds without moving.
 
 ## 0.1.0
 

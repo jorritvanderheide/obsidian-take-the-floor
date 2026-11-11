@@ -9,8 +9,9 @@
 	background: var(--background-primary);
 }
 
-.take-the-floor-room,
-.take-the-floor-room * {
+/* The pointer only while it moves: views.ts adds take-the-floor-pointer. */
+.take-the-floor-room:not(.take-the-floor-pointer),
+.take-the-floor-room:not(.take-the-floor-pointer) * {
 	cursor: none !important;
 }
 
