@@ -88,6 +88,19 @@
 	background: #000;
 }
 
+/* In a corner of the slide in your notes, so the slide you're editing stays readable. The accent
+   and the text on it are a pair every theme makes readable together. */
+.take-the-floor-hidden-mark {
+	position: absolute;
+	top: var(--size-4-2);
+	right: var(--size-4-2);
+	display: flex;
+	padding: var(--size-4-1);
+	border-radius: var(--radius-s);
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
 .take-the-floor-measure {
 	visibility: hidden;
 	pointer-events: none;

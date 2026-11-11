@@ -8,6 +8,8 @@ What changed in each release of Take the Floor, newest first.
   screen for a moment and then moved.
 - Your speaker notes open in a tab of their own next to your note, so they get the
   whole width of the window.
+- While the slides are hidden, the slide in your notes has a crossed-out eye in its
+  corner, so you can see at a glance that the room sees nothing.
 
 ## 0.1.0
 

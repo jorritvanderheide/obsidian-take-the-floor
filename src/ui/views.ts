@@ -88,6 +88,8 @@ export class NotesView extends ItemView {
 	private warning: HTMLElement | null = null;
 	private now: { frame: HTMLElement; stage: HTMLElement; caption: HTMLElement } | null = null;
 	private next: { frame: HTMLElement; stage: HTMLElement; caption: HTMLElement } | null = null;
+	/** On the slide you're watching while the room sees nothing. */
+	private hiddenMark: HTMLElement | null = null;
 	private body: HTMLElement | null = null;
 	private rendered: Component | null = null;
 	private stop: (() => void) | null = null;
@@ -140,6 +142,8 @@ export class NotesView extends ItemView {
 		};
 		this.now = frame('On the screen');
 		this.next = frame('Next');
+		this.hiddenMark = this.now.frame.createDiv({ cls: 'take-the-floor-hidden-mark', attr: { 'aria-label': 'Hidden from the room' } });
+		setIcon(this.hiddenMark, 'eye-off');
 
 		this.body = this.contentEl.createDiv({ cls: 'take-the-floor-notes-body markdown-rendered' });
 		// A link in your notes opens the note, such as a paper during the questions.
@@ -174,6 +178,7 @@ export class NotesView extends ItemView {
 		// Still here while the room sees nothing, to watch your changes on.
 		showOnStage(this.now.stage, slide.html);
 		this.now.caption.setText(talk.blank ? 'Hidden, so you can edit it. Press Esc to show it.' : 'On the screen');
+		this.hiddenMark?.toggle(talk.blank);
 		showOnStage(this.next.stage, following?.html ?? null);
 		this.next.frame.toggleClass('take-the-floor-frame-end', following === undefined);
 		this.next.caption.setText(following === undefined ? 'That was the last slide' : 'Next');
