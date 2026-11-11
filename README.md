@@ -265,6 +265,19 @@ projectors, set your theme's colours for them:
 A theme can have more colours of its own, so check a slide with everything on it in **Preview
 slides**. I tried this one on the Border theme, where inline code keeps its colour.
 
+A snippet can also give photos the look of a print: grey, in six shades, with a fine pattern of
+dots. That's the same dithering my own site uses. Turn it on like this:
+
+```css
+.take-the-floor-stage {
+  --take-the-floor-dither: on;
+}
+```
+
+To keep one image as it is, such as a chart that needs its colours, put `nodither` in its
+description: `![[chart.png|nodither]]`. An image from the web always stays as it is. Each photo is
+dithered once, and a PDF has the same photos as the screen.
+
 ### 6.4 Getting to the other screen
 
 - **On niri, Windows, macOS and X11,** the slides go to the other screen by themselves and
@@ -360,7 +373,8 @@ anywhere. It connects to the internet for two things:
 ### 10.1 What it reads
 
 - **Notes:** The note you present, preview or export, as far as you've typed it. Also the citation
-  keys of the notes it links to, and the images it shows.
+  keys of the notes it links to, and the images it shows. When your slide style dithers photos, it
+  reads those image files from your vault too, to make the grey version.
 - **Bibliography:** The `.bib` file you set in **Bibliography**.
 - **Citation style:** From Zotero's styles folder (`~/Zotero/styles`), or the `.csl` file you set.
 - **Obsidian's settings:** Whether strict line breaks are on, from the vault's `app.json`.

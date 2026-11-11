@@ -1,7 +1,7 @@
 // A tab with every slide of a note, as you write it.
 import { ItemView, TFile, type WorkspaceLeaf } from 'obsidian';
 import { tooLongMessage, type Slide } from '../core/talk';
-import { createStage, fitStage, showOnStage, stageTooLong } from './stage';
+import { createStage, ditherImages, fitStage, showOnStage, stageTooLong } from './stage';
 
 export const PREVIEW_VIEW = 'take-the-floor-preview';
 
@@ -86,6 +86,7 @@ export class PreviewView extends ItemView {
 			const frame = item.createDiv({ cls: 'take-the-floor-frame' });
 			const stage = createStage(frame);
 			showOnStage(stage, slide.html);
+			void ditherImages(stage);
 			this.frames.push({ frame, stage });
 			if (await stageTooLong(stage)) {
 				numbers.push(index + 1);

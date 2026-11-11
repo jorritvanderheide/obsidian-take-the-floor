@@ -112,6 +112,11 @@
 	pointer-events: none;
 }
 
+/* A dithered photo, enlarged with sharp pixels, so the pattern stays a pattern. */
+.take-the-floor-stage img.take-the-floor-dithered {
+	image-rendering: pixelated;
+}
+
 /* The slides as a PDF, one to a page, only while printing. Each is its own page, without the
    scale they get on a screen. */
 .take-the-floor-print {

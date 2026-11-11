@@ -35,6 +35,9 @@ The names in [section 6.3 of the README](../README.md#63-changing-how-slides-loo
 `.slide`, `.slide.references`, `.slide-foot`, `.slide-reference` and `.slide-note`, and that a slide is laid out at 1920 by
 1080 pixels. Renaming one, or changing that size, is breaking. Any other class can change.
 
+So is dithering: the property `--take-the-floor-dither: on`, the word `nodither` in an image's description, and the
+look itself, six greys with an 8×8 ordered pattern at no more than 800 pixels, the same as small-press.
+
 ## Commands
 
 - **The plugin ID** `take-the-floor` never changes. It's the plugin's folder, where `data.json` lives, and the start of every

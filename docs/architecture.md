@@ -19,13 +19,14 @@ describes those steps.
 | `src/core/settings.ts` | The settings shape, defaults and loading. |
 | `src/core/talk.ts` | Pairing slides with notes, moving through them, scaling, what each key does, what counts as too long, and which note gets a button. |
 | `src/core/screens.ts` | How a window gets to another screen here, and which screen. |
+| `src/core/dither.ts` | A photo dithered as small-press does it, which images are, and the file behind an image's address. |
 | `src/commands/render.ts` | A note as slides: checks the settings, picks the pandoc, lists lost citations, runs pandoc and pairs the result with the notes. |
 | `src/commands/presentation.ts` | A talk in progress: its two windows, keys, idle block, hiding and editing, and screens coming and going. |
 | `src/commands/placement.ts` | Moving the window, through niri or the window itself. |
 | `src/commands/pdf.ts` | The PDF. |
 | `src/ui/views.ts` | The slideshow and the notes tab. |
 | `src/ui/preview.ts` | The tab with every slide. |
-| `src/ui/stage.ts` | A slide laid out at 1920 by 1080 and scaled, and measuring whether it fits. |
+| `src/ui/stage.ts` | A slide laid out at 1920 by 1080 and scaled, measuring whether it fits, and dithering its photos when the slide style asks. |
 | `src/ui/title-bar.ts` | The Present button. |
 | `src/ui/screen-picker.ts`, `src/ui/confirm.ts`, `src/ui/settings-tab.ts` | The dialogs and the settings tab. |
 | `src/context.ts` | What a command gets from the plugin. |
@@ -61,6 +62,10 @@ Obsidian and decide nothing.
 - **Timers are on the main window.** Obsidian's `debounce` stopped for good after a talk ended, which closes the
   window that was active.
 - **A popout comes back on the next launch,** so `onLayoutReady` closes the plugin's views.
+- **A photo is dithered from its file on disk.** Obsidian serves the vault's files from another origin than its
+  windows (`app://<id>/…` against `app://obsidian.md`), so a canvas that draws the image on the slide may not read
+  its pixels back. `fetch` could, but it would also go out to the web for an image there, which this plugin doesn't
+  do. `imageFile` turns the address back into the path.
 - **The PDF is printed from the main window** with the class `print`, because Obsidian's print styles hide everything
   else. The page size is an option to `printToPDF`, since `@page` in the stylesheet would change Obsidian's own Export
   to PDF.

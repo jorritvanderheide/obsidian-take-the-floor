@@ -7,7 +7,7 @@ import { remote, shell } from 'electron';
 import { FileSystemAdapter, Notice, type TFile } from 'obsidian';
 import { ExportError, insideVault, withExtension } from 'obsidian-citation-core';
 import { tooLongMessage, type Slide } from '../core/talk';
-import { createStage, showOnStage, slidesTooLong, stageTooLong } from '../ui/stage';
+import { createStage, ditherImages, showOnStage, slidesTooLong, stageTooLong } from '../ui/stage';
 import type { Context } from '../context';
 import { renderTalk } from './render';
 
@@ -52,6 +52,8 @@ async function printed(slides: Slide[]): Promise<Uint8Array> {
 		for (const slide of slides) {
 			const stage = createStage(sheets);
 			showOnStage(stage, slide.html);
+			// Before printing: a PDF keeps what's on the page at that moment.
+			await ditherImages(stage);
 			await stageTooLong(stage);
 		}
 		return await remote.getCurrentWebContents().printToPDF({ printBackground: true, pageSize: PAGE, margins: { top: 0, bottom: 0, left: 0, right: 0 } });

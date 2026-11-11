@@ -20,6 +20,9 @@ What changed in each release of Take the Floor, newest first.
   before in the notes tab and the slideshow.
 - Hiding the slides makes the screen fully black, also when a CSS snippet gives the
   slides a background. Before, the room saw an empty rectangle in that colour.
+- A CSS snippet can have photos dithered: grey, in six shades with a fine pattern, the way my
+  site shows them. Set `--take-the-floor-dither: on` on `.take-the-floor-stage`, and put
+  `nodither` in an image's description to keep it as it is.
 
 ## 0.1.0
 

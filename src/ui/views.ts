@@ -2,7 +2,7 @@
 import { Component, ItemView, MarkdownRenderer, setIcon, type WorkspaceLeaf } from 'obsidian';
 import type { Presentation } from '../commands/presentation';
 import { clock, tooLongMessage, type Slide } from '../core/talk';
-import { createStage, fitStage, showOnStage, slidesTooLong } from './stage';
+import { createStage, ditherImages, fitStage, showOnStage, slidesTooLong } from './stage';
 
 export const SLIDESHOW_VIEW = 'take-the-floor-slideshow';
 export const NOTES_VIEW = 'take-the-floor-notes';
@@ -75,6 +75,7 @@ export class SlideshowView extends ItemView {
 		if (!this.room || !this.stage || !slide) return;
 		this.room.toggleClass('take-the-floor-blank', talk.blank);
 		showOnStage(this.stage, talk.blank ? null : slide.html);
+		void ditherImages(this.stage);
 		void this.measure(talk);
 	}
 
@@ -187,9 +188,11 @@ export class NotesView extends ItemView {
 		const following = talk.slides[talk.index + 1];
 		// Still here while the room sees nothing, to watch your changes on.
 		showOnStage(this.now.stage, slide.html);
+		void ditherImages(this.now.stage);
 		this.now.caption.setText(talk.blank ? 'Hidden, so you can edit it. Press Esc to show it.' : 'On the screen');
 		this.hiddenMark?.toggle(talk.blank);
 		showOnStage(this.next.stage, following?.html ?? null);
+		void ditherImages(this.next.stage);
 		this.next.frame.toggleClass('take-the-floor-frame-end', following === undefined);
 		this.next.caption.setText(following === undefined ? 'That was the last slide' : 'Next');
 
