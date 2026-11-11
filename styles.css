@@ -156,10 +156,18 @@
 	margin-bottom: var(--size-4-4);
 }
 
-/* Side by side where there's room, and above each other in a narrow pane. */
+/* Side by side where there's room, the slide on the screen two thirds and the next one third, and
+   above each other in a narrow pane. The bases are 2 to 1 as well, so the split stays exact. */
 .take-the-floor-notes-slide {
-	flex: 1 1 240px;
 	min-width: 0;
+}
+
+.take-the-floor-notes-now {
+	flex: 2 1 320px;
+}
+
+.take-the-floor-notes-next {
+	flex: 1 1 160px;
 }
 
 .take-the-floor-notes-caption {

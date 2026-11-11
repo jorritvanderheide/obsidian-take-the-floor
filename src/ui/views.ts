@@ -134,14 +134,14 @@ export class NotesView extends ItemView {
 		this.warning = this.contentEl.createDiv({ cls: 'take-the-floor-notes-message' });
 
 		const frames = this.contentEl.createDiv({ cls: 'take-the-floor-notes-frames' });
-		const frame = (caption: string) => {
-			const box = frames.createDiv({ cls: 'take-the-floor-notes-slide' });
+		const frame = (caption: string, cls: string) => {
+			const box = frames.createDiv({ cls: ['take-the-floor-notes-slide', cls] });
 			const label = box.createDiv({ cls: 'take-the-floor-notes-caption', text: caption });
 			const el = box.createDiv({ cls: 'take-the-floor-frame' });
 			return { frame: el, stage: createStage(el), caption: label };
 		};
-		this.now = frame('On the screen');
-		this.next = frame('Next');
+		this.now = frame('On the screen', 'take-the-floor-notes-now');
+		this.next = frame('Next', 'take-the-floor-notes-next');
 		this.hiddenMark = this.now.frame.createDiv({ cls: 'take-the-floor-hidden-mark', attr: { 'aria-label': 'Hidden from the room' } });
 		setIcon(this.hiddenMark, 'eye-off');
 
