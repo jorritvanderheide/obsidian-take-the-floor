@@ -105,30 +105,44 @@ describe('tooLongMessage', () => {
 
 describe('keyAction', () => {
 	it.each(['PageDown', 'ArrowRight', 'ArrowDown', ' '])('goes on with %j', (key) => {
-		expect(keyAction(key, false)).toBe('next');
+		expect(keyAction(key, false, true)).toBe('next');
 	});
 
 	it.each(['PageUp', 'ArrowLeft', 'ArrowUp'])('goes back with %s', (key) => {
-		expect(keyAction(key, false)).toBe('previous');
+		expect(keyAction(key, false, true)).toBe('previous');
 	});
 
 	it('ends with Esc, hides with what a clicker sends, and fills the screen with F', () => {
-		expect(keyAction('Escape', false)).toBe('end');
-		expect(keyAction('b', false)).toBe('hide');
-		expect(keyAction('.', false)).toBe('hide');
-		expect(keyAction('f', false)).toBe('fullscreen');
+		expect(keyAction('Escape', false, true)).toBe('end');
+		expect(keyAction('b', false, true)).toBe('hide');
+		expect(keyAction('.', false, true)).toBe('hide');
+		expect(keyAction('f', false, true)).toBe('fullscreen');
 	});
 
 	it('leaves other keys alone, so your typing and hotkeys still work', () => {
-		expect(keyAction('x', false)).toBeNull();
-		expect(keyAction('Enter', false)).toBeNull();
+		expect(keyAction('x', false, true)).toBeNull();
+		expect(keyAction('Enter', false, true)).toBeNull();
 	});
 
 	it.each(['PageDown', 'PageUp', 'Escape'])('brings hidden slides back with %s', (key) => {
-		expect(keyAction(key, true)).toBe('reveal');
+		expect(keyAction(key, true, true)).toBe('reveal');
 	});
 
 	it.each([' ', 'b', '.', 'f', 'ArrowRight', 'ArrowLeft', 'x'])('leaves %j to your note while they are hidden', (key) => {
-		expect(keyAction(key, true)).toBeNull();
+		expect(keyAction(key, true, true)).toBeNull();
+	});
+
+	it("changes slides with a clicker's keys from another tab", () => {
+		expect(keyAction('PageDown', false, false)).toBe('next');
+		expect(keyAction('PageUp', false, false)).toBe('previous');
+	});
+
+	it.each(['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', ' ', 'b', '.', 'f', 'Escape'])('leaves %j to another tab', (key) => {
+		expect(keyAction(key, false, false)).toBeNull();
+	});
+
+	// Editing the deck while the slides are hidden happens in another tab.
+	it.each(['PageDown', 'PageUp', 'Escape'])('brings hidden slides back with %s from another tab', (key) => {
+		expect(keyAction(key, true, false)).toBe('reveal');
 	});
 });

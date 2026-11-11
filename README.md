@@ -165,8 +165,8 @@ If you want to work on the plugin:
 - **Your notes on your screen** - The notes tab shows the slide on the screen, the next one, a
   timer and your notes. A link in your notes opens that note, such as a paper during the
   questions.
-- **A clicker just works** - Its keys change slides wherever your cursor is, and they
-  never type into a note.
+- **A clicker just works** - Its Page Down and Page Up change slides wherever your cursor
+  is, even in another note.
 - **Fix something in the middle** - Hide the slides, edit your note, and watch the slide
   change in the notes tab. When you show them again, the room sees the new version.
 - **No lock screen** - Your computer stays awake while the talk runs.
@@ -214,6 +214,10 @@ which one it is.
 | B, full stop | Hide the slides |
 | F | Fill the screen, or stop |
 | Esc | End the talk |
+
+These keys work in the notes tab and on the slides. When you click into another tab, such as
+a paper you open during questions, the keyboard is yours there, apart from Page Down and Page
+Up. Those change slides from anywhere, because that's what a clicker sends.
 
 While the slides are hidden, the keyboard is yours for editing. Esc, Page Up, Page Down or
 the eye button bring the slides back on the same slide, so a clicker does too. Other keys

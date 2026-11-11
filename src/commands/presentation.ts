@@ -1,6 +1,6 @@
 // A talk in progress: its two windows, its keys, and which slide it's on.
 import { remote, type BrowserWindow } from 'electron';
-import { Notice, type App, type EventRef, type WorkspaceLeaf, type WorkspaceWindowInitData } from 'obsidian';
+import { Notice, View, type App, type EventRef, type WorkspaceLeaf, type WorkspaceWindowInitData } from 'obsidian';
 import { screenToUse, type Screen } from '../core/screens';
 import { keyAction, moved, type Slide } from '../core/talk';
 import { pickScreen } from '../ui/screen-picker';
@@ -70,16 +70,18 @@ export class Presentation {
 		if (event.defaultPrevented) return;
 		// In either window: one opens in whichever was active.
 		if ([document, this.slideshowWindow?.document].some((doc) => doc?.querySelector('.modal-container, .menu'))) return;
+		const active = this.app.workspace.getActiveViewOfType(View)?.getViewType();
+		const onTalk = event.currentTarget === this.slideshowWindow || active === NOTES_VIEW || active === SLIDESHOW_VIEW;
 		// A key held down does one thing. So holding Esc can't reveal and then end, and
 		// holding B doesn't go on to type into the note it just released.
 		if (event.repeat) {
-			if (keyAction(event.key, false) !== null && (!this.blank || keyAction(event.key, false) === 'hide' || keyAction(event.key, true) !== null)) {
+			if (keyAction(event.key, false, onTalk) !== null && (!this.blank || keyAction(event.key, false, onTalk) === 'hide' || keyAction(event.key, true, onTalk) !== null)) {
 				event.preventDefault();
 				event.stopPropagation();
 			}
 			return;
 		}
-		const action = keyAction(event.key, this.blank);
+		const action = keyAction(event.key, this.blank, onTalk);
 		if (action === null) return;
 		event.preventDefault();
 		event.stopPropagation();

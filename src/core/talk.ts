@@ -66,13 +66,16 @@ export function tooLongMessage(numbers: number[]): string {
 export type KeyAction = 'next' | 'previous' | 'end' | 'hide' | 'reveal' | 'fullscreen';
 
 /**
- * What a key does, or null for one that isn't the talk's. While the slides show
- * these keys are the talk's wherever the cursor is, because a clicker that types
- * into a note is the worst thing that can happen. While they're hidden the keyboard
- * is yours, for editing, and only a clicker's keys and Esc bring them back.
+ * What a key does, or null for one that isn't the talk's. `onTalk` is whether you're in
+ * the notes or the slideshow. There all these keys are the talk's. In another tab,
+ * such as a paper you opened during questions, only a clicker's Page Down and Page Up
+ * are, so a clicker always works and the rest of the keyboard is yours. While the
+ * slides are hidden the keyboard is yours everywhere, for editing, and only a
+ * clicker's keys and Esc bring them back.
  */
-export function keyAction(key: string, blank: boolean): KeyAction | null {
+export function keyAction(key: string, blank: boolean, onTalk: boolean): KeyAction | null {
 	if (blank) return key === 'PageDown' || key === 'PageUp' || key === 'Escape' ? 'reveal' : null;
+	if (!onTalk && key !== 'PageDown' && key !== 'PageUp') return null;
 	switch (key) {
 		case 'PageDown':
 		case 'ArrowRight':

@@ -14,6 +14,10 @@ What changed in each release of Take the Floor, newest first.
   corner, so you can see at a glance that the room sees nothing.
 - The mouse pointer shows on the slides while you move it, so you can point at
   something. It hides again after 3 seconds without moving.
+- In another tab, such as a paper you open during questions, the arrow keys, Space, B,
+  the full stop, F and Esc now work as they normally do in Obsidian. Page Down and Page
+  Up, which a clicker sends, still change slides from anywhere. The other keys work as
+  before in the notes tab and the slideshow.
 
 ## 0.1.0
 
