@@ -116,7 +116,7 @@
 	}
 }
 
-/* The pane with your notes. */
+/* The tab with your notes. */
 .take-the-floor-notes-bar {
 	display: flex;
 	flex-wrap: wrap;

@@ -18,7 +18,7 @@ turns your Zotero library into a reading queue, with a note for each paper. See
 [![Checks](https://github.com/jorritvanderheide/obsidian-take-the-floor/actions/workflows/ci.yml/badge.svg)](https://github.com/jorritvanderheide/obsidian-take-the-floor/actions/workflows/ci.yml)
 [![License: EUPL-1.2](https://img.shields.io/badge/license-EUPL--1.2-blue?style=flat-square)](LICENSE)
 
-<!-- SCREENSHOT images/hero: a slide with a citation and its reference at the foot on the external screen, and Obsidian on the laptop with the notes pane open -->
+<!-- SCREENSHOT images/hero: a slide with a citation and its reference at the foot on the external screen, and Obsidian on the laptop with the notes tab open -->
 
 You wrote the talk in your vault, with your citations as links and your thoughts
 next to them. Then the conference asks for slides, and all of it gets typed
@@ -73,12 +73,12 @@ Take the Floor needs Obsidian 1.13 or later, on desktop. Two things are optional
 3. **Present it.** Run **Present**. To have a button for it in the note's title bar,
    give the note the property `presentation: true`.
 
-With a second screen, the slides fill it and your notes open in a pane next to your
+With a second screen, the slides fill it and your notes open in a tab next to your
 note. With one screen, the slides stay in a window, so you can rehearse. Before a
 talk, try it once on the computer you'll use, so that pandoc is there when the room
 has no internet.
 
-<!-- SCREENSHOT images/notes: the notes pane, with the slide on the screen, the next one, the timer and the notes -->
+<!-- SCREENSHOT images/notes: the notes tab, with the slide on the screen, the next one, the timer and the notes -->
 
 <br/>
 
@@ -162,13 +162,13 @@ If you want to work on the plugin:
 
 ### 5.3 During the talk
 
-- **Your notes on your screen** - The pane shows the slide on the screen, the next one, a
+- **Your notes on your screen** - The notes tab shows the slide on the screen, the next one, a
   timer and your notes. A link in your notes opens that note, such as a paper during the
   questions.
 - **A clicker just works** - Its keys change slides wherever your cursor is, and they
   never type into a note.
 - **Fix something in the middle** - Hide the slides, edit your note, and watch the slide
-  change in the pane. When you show them again, the room sees the new version.
+  change in the notes tab. When you show them again, the room sees the new version.
 - **No lock screen** - Your computer stays awake while the talk runs.
 - **A cable that comes out** - The slides drop into a window so that they don't cover your
   notes, on the same slide, and go back when the screen does.
@@ -187,7 +187,7 @@ If you want to work on the plugin:
 | In your note | On the slides |
 | --- | --- |
 | `---` alone on a line, with a blank line above | A new slide. |
-| `%%comment%%` | Your speaker notes, in the pane. Never on a slide. |
+| `%%comment%%` | Your speaker notes, in the notes tab. Never on a slide. |
 | `<!-- comment -->` | Left out, and not in your notes either. |
 | `[[marsh2024]]` | "(Marsh 2024)", and the full reference at the foot of the slide. |
 | `[^1]` footnotes | At the foot of their slide, numbered from 1 on each. |
@@ -202,7 +202,7 @@ Directly under a line of text, `---` makes that line a heading, as it does in Ob
 it needs the blank line. Indented, or in a `:::` block, it stays a line on the slide. At
 the very top of a note, it starts the note's properties.
 
-A slide with too much on it is cut off at the bottom. The notes pane and the preview say
+A slide with too much on it is cut off at the bottom. The notes tab and the preview say
 which one it is.
 
 ### 6.2 Keys during a talk
@@ -385,7 +385,7 @@ Take the Floor writes nothing in your vault, apart from its settings.
 
 - **Settings:** Its own `data.json` in the plugin folder.
 - **Your layout:** Obsidian saves its open windows in the vault's `workspace.json`, the slideshow and
-  the notes pane too. They close at the next start, and they hold no slides or notes.
+  the notes tab too. They close at the next start, and they hold no slides or notes.
 
 ### 10.4 What it runs
 

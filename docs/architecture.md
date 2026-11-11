@@ -1,7 +1,7 @@
 # Architecture
 
 Take the Floor reads a note, has pandoc make slides of it, and shows those in a window of their own,
-with the notes in a pane in the main window. It writes nothing in the vault, and talks to nothing but
+with the notes in a tab in the main window. It writes nothing in the vault, and talks to nothing but
 pandoc and, on niri, `niri`, except to download the built-in pandoc, once, when there's none installed, and
 to load what a slide has from the web.
 
@@ -23,7 +23,7 @@ describes those steps.
 | `src/commands/presentation.ts` | A talk in progress: its two windows, keys, idle block, hiding and editing, and screens coming and going. |
 | `src/commands/placement.ts` | Moving the window, through niri or the window itself. |
 | `src/commands/pdf.ts` | The PDF. |
-| `src/ui/views.ts` | The slideshow and the notes pane. |
+| `src/ui/views.ts` | The slideshow and the notes tab. |
 | `src/ui/preview.ts` | The tab with every slide. |
 | `src/ui/stage.ts` | A slide laid out at 1920 by 1080 and scaled, and measuring whether it fits. |
 | `src/ui/title-bar.ts` | The Present button. |
@@ -42,7 +42,7 @@ Obsidian and decide nothing.
 2. `withNotes` pairs pandoc's slides with the notes. If the counts differ it stops, because a note would show
    over the wrong slide.
 3. `chooseScreen` finds where the slides go, and asks if there's more than one place.
-4. `Presentation` asks `opening` to have the popout open on that screen, then opens it and the notes pane. `place`
+4. `Presentation` asks `opening` to have the popout open on that screen, then opens it and the notes tab. `place`
    moves the window there if it isn't yet, and fills the screen. Focus then goes back to the main window.
 
 ## Why it's built this way
@@ -53,7 +53,7 @@ Obsidian and decide nothing.
 - **The popout is an Obsidian window** because that's how the theme and CSS snippets reach it.
 - **Keys are caught with a capture listener, not a `Scope`.** An editor that takes the focus puts its own scope on
   top of a pushed one, so the keys would go into the note. `keyAction` says which keys are the talk's.
-- **Talk messages go in the notes pane.** A `Notice` lands in the active window, which can be the slideshow, behind
+- **Talk messages go in the notes tab.** A `Notice` lands in the active window, which can be the slideshow, behind
   the slides.
 - **Fullscreen goes through Electron.** Niri's action is a toggle, and its window list doesn't say which state a
   window is in. Niri only moves it.

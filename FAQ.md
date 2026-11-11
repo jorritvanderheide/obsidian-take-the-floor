@@ -67,7 +67,7 @@ screen. On Wayland desktops other than niri, this is the only way.
 ### "Take the Floor can't move windows on this desktop. Drag the slideshow to the other screen, and press F to make it fill the screen."
 
 You're on a Wayland desktop other than niri, where an app can't place its own window. Drag it as the
-message says. This shows in the notes pane, and the talk runs normally.
+message says. This shows in the notes tab, and the talk runs normally.
 
 ### "Take the Floor couldn't move the slideshow to the other screen, so it stays in a window here. …"
 
@@ -115,7 +115,7 @@ it out of the block. If there's none, it's a bug, so please open an issue with t
 
 ### "Slide … is too long, so its end is cut off."
 
-There's more on that slide than fits. The notes pane, the preview and the PDF's message say which one. Split
+There's more on that slide than fits. The notes tab, the preview and the PDF's message say which one. Split
 it with a `---`. A slide that cites many works has a long foot too.
 
 ### A link came out as plain text
@@ -151,7 +151,7 @@ please open an issue with what it sends.
 ### Can I edit a slide during the talk?
 
 Yes. Hide the slides with B, the full stop or the eye button. The keyboard is then yours for your note, and
-the slide changes in the notes pane about a second after you stop typing. Esc, your clicker or the eye button
+the slide changes in the notes tab about a second after you stop typing. Esc, your clicker or the eye button
 brings the slides back, with your changes. While they show, the slides don't change, so nobody watches
 you type.
 

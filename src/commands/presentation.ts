@@ -47,7 +47,7 @@ export class Presentation {
 	readonly startedAt = Date.now();
 	/** The numbers of the slides that don't fit, once they've been measured. */
 	tooLongSlides: number[] = [];
-	/** What you need to know during the talk, in the notes pane: a notice can land in the slideshow's window, behind the slides and in front of nobody. */
+	/** What you need to know during the talk, in the notes tab: a notice can land in the slideshow's window, behind the slides and in front of nobody. */
 	message = '';
 	private readonly listeners = new Set<() => void>();
 	private editorChange: EventRef | null = null;
@@ -97,7 +97,7 @@ export class Presentation {
 	private readonly screenRemoved = () => void this.lostScreen();
 	private readonly screenAdded = () => void this.foundScreen();
 
-	/** The window with the slides, and the pane with the notes. Editing the note changes nothing on the screen, unless you blank it first. */
+	/** The window with the slides, and the tab with the notes. Editing the note changes nothing on the screen, unless you blank it first. */
 	constructor(
 		private readonly app: App,
 		public slides: Slide[],
@@ -126,9 +126,10 @@ export class Presentation {
 		if (this.ended) return;
 		this.slideshow = remote.BrowserWindow.getAllWindows().find((window) => !before.includes(window.id)) ?? null;
 
-		// Beside the most recent note in the main window, wherever you pressed Present.
+		// A tab next to the most recent note in the main window, wherever you pressed Present.
 		const beside = this.app.workspace.getMostRecentLeaf(this.app.workspace.rootSplit);
-		const notes = beside ? this.app.workspace.createLeafBySplit(beside, 'vertical') : this.app.workspace.getLeaf('split', 'vertical');
+		if (beside) this.app.workspace.setActiveLeaf(beside, { focus: false });
+		const notes = this.app.workspace.getLeaf('tab');
 		this.leaves.push(notes);
 		await notes.setViewState({ type: NOTES_VIEW, active: true });
 		this.app.workspace.setActiveLeaf(notes, { focus: true });
@@ -251,7 +252,7 @@ export class Presentation {
 		else this.hide();
 	}
 
-	/** Nothing for the room, and the note is yours to edit: what you change shows in your pane. */
+	/** Nothing for the room, and the note is yours to edit: what you change shows in your notes tab. */
 	private hide(): void {
 		this.blank = true;
 		const edited = () => {

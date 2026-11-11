@@ -6,6 +6,8 @@ What changed in each release of Take the Floor, newest first.
 
 - The slideshow opens on the other screen straight away. Before, it showed up on your
   screen for a moment and then moved.
+- Your speaker notes open in a tab of their own next to your note, so they get the
+  whole width of the window.
 
 ## 0.1.0
 

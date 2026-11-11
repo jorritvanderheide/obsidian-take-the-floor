@@ -57,7 +57,7 @@ The names in [section 6.3 of the README](../README.md#63-changing-how-slides-loo
 
 These can change in any release:
 
-- How slides look by default: sizes, spacing and the layout of the notes pane.
+- How slides look by default: sizes, spacing and the layout of the notes tab.
 - The wording of commands, notices and the settings tab.
 - The code in `src/`, and the core's.
 
