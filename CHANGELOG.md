@@ -23,6 +23,8 @@ What changed in each release of Take the Floor, newest first.
 - A CSS snippet can have photos dithered: grey, in six shades with a fine pattern, the way my
   site shows them. Set `--take-the-floor-dither: on` on `.take-the-floor-stage`, and put
   `nodither` in an image's description to keep it as it is.
+- In your notes, clicking the next slide moves on to it, the same as the Next slide
+  button.
 
 ## 0.1.0
 

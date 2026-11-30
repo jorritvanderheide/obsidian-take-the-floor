@@ -181,6 +181,11 @@
 	flex: 1 1 160px;
 }
 
+/* Clicking the next slide moves on to it. */
+.take-the-floor-notes-next .take-the-floor-frame:not(.take-the-floor-frame-end) {
+	cursor: pointer;
+}
+
 .take-the-floor-notes-caption {
 	margin-bottom: var(--size-4-1);
 	font-size: var(--font-ui-small);

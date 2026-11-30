@@ -153,6 +153,11 @@ export class NotesView extends ItemView {
 		};
 		this.now = frame('On the screen', 'take-the-floor-notes-now');
 		this.next = frame('Next', 'take-the-floor-notes-next');
+		// Clicking it moves on to it, and a link on that slide doesn't open.
+		this.registerDomEvent(this.next.frame, 'click', (event) => {
+			event.preventDefault();
+			talk.move(1);
+		});
 		this.hiddenMark = this.now.frame.createDiv({ cls: 'take-the-floor-hidden-mark', attr: { 'aria-label': 'Hidden from the room' } });
 		setIcon(this.hiddenMark, 'eye-off');
 

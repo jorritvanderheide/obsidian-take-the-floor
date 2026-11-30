@@ -163,8 +163,8 @@ If you want to work on the plugin:
 ### 5.3 During the talk
 
 - **Your notes on your screen** - The notes tab shows the slide on the screen, the next one, a
-  timer and your notes. A link in your notes opens that note, such as a paper during the
-  questions.
+  timer and your notes. Click the next slide to move on to it. A link in your notes opens
+  that note, such as a paper during the questions.
 - **A clicker just works** - Its Page Down and Page Up change slides wherever your cursor
   is, even in another note.
 - **Fix something in the middle** - Hide the slides, edit your note, and watch the slide
