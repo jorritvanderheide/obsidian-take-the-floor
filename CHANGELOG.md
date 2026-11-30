@@ -7,7 +7,8 @@ What changed in each release of Take the Floor, newest first.
 - The slideshow opens on the other screen straight away. Before, it showed up on your
   screen for a moment and then moved.
 - Your speaker notes open in a tab of their own next to your note, so they get the
-  whole width of the window.
+  whole width of the window. When the slides come back after you hid them to edit in
+  Obsidian's main window, the notes tab comes to the front again, so your clicker and Space go to the talk.
 - In your notes, the slide on the screen now takes two thirds of the width and the next
   one a third. In a narrow tab they're still above each other.
 - While the slides are hidden, the slide in your notes has a crossed-out eye in its

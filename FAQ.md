@@ -151,9 +151,10 @@ please open an issue with what it sends.
 ### Can I edit a slide during the talk?
 
 Yes. Hide the slides with B, the full stop or the eye button. The keyboard is then yours for your note, and
-the slide changes in the notes tab about a second after you stop typing. Esc, your clicker or the eye button
-brings the slides back, with your changes. While they show, the slides don't change, so nobody watches
-you type.
+the slide changes in the notes tab about a second after you stop typing. The notes tab sits next to your
+note, so drag it beside the note to watch the slide while you type. Esc, your clicker or the eye button
+brings the slides back, with your changes. If you were in Obsidian's main window, the notes tab comes to
+the front again. While they show, the slides don't change, so nobody watches you type.
 
 ### "Your last change didn't work, so the slides stay as they were."
 

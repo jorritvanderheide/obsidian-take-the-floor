@@ -57,6 +57,7 @@ export class Presentation {
 	private latest = 0;
 	private readonly blocker: number;
 	private leaves: WorkspaceLeaf[] = [];
+	private notes: WorkspaceLeaf | null = null;
 	private slideshow: BrowserWindow | null = null;
 	private ended = false;
 	/**
@@ -133,6 +134,7 @@ export class Presentation {
 		if (beside) this.app.workspace.setActiveLeaf(beside, { focus: false });
 		const notes = this.app.workspace.getLeaf('tab');
 		this.leaves.push(notes);
+		this.notes = notes;
 		await notes.setViewState({ type: NOTES_VIEW, active: true });
 		this.app.workspace.setActiveLeaf(notes, { focus: true });
 
@@ -280,6 +282,13 @@ export class Presentation {
 		if (this.ended || !this.blank) return;
 		this.blank = false;
 		this.changed();
+		// Out of the note you edited, so the clicker's keys and Space go to the talk, not into it.
+		// Only from this window: from anywhere else it would raise this one, with your notes,
+		// over slides on the same screen.
+		if (this.notes && document.hasFocus()) {
+			await this.app.workspace.revealLeaf(this.notes);
+			this.app.workspace.setActiveLeaf(this.notes, { focus: true });
+		}
 	}
 
 	private stopWatching(): void {

@@ -167,8 +167,8 @@ If you want to work on the plugin:
   that note, such as a paper during the questions.
 - **A clicker just works** - Its Page Down and Page Up change slides wherever your cursor
   is, even in another note.
-- **Fix something in the middle** - Hide the slides, edit your note, and watch the slide
-  change in the notes tab. When you show them again, the room sees the new version.
+- **Fix something in the middle** - Hide the slides, edit your note, and check the slide in
+  the notes tab. When you show them again, the room sees the new version.
 - **No lock screen** - Your computer stays awake while the talk runs.
 - **A cable that comes out** - The slides drop into a window so that they don't cover your
   notes, on the same slide, and go back when the screen does.
@@ -220,7 +220,8 @@ a paper you open during questions, the keyboard is yours there, apart from Page 
 Up. Those change slides from anywhere, because that's what a clicker sends.
 
 While the slides are hidden, the keyboard is yours for editing. Esc, Page Up, Page Down or
-the eye button bring the slides back on the same slide, so a clicker does too. Other keys
+the eye button bring the slides back on the same slide, so a clicker does too. From Obsidian's
+main window, the notes tab comes to the front again. Other keys
 go to whatever has the cursor, and a dialog you open keeps its keys.
 
 ### 6.3 Changing how slides look
