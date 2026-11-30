@@ -117,10 +117,22 @@
 	image-rendering: pixelated;
 }
 
+/* Until it's dithered, so the room never sees it in colour first. */
+.take-the-floor-stage img.take-the-floor-dithering {
+	visibility: hidden;
+}
+
 /* The slides as a PDF, one to a page, only while printing. Each is its own page, without the
    scale they get on a screen. */
 .take-the-floor-print {
 	display: none;
+}
+
+/* Laid out out of sight while the slides are made ready, so a photo has a size. */
+.take-the-floor-print.take-the-floor-preparing {
+	display: block;
+	visibility: hidden;
+	pointer-events: none;
 }
 
 @media print {

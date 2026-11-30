@@ -47,15 +47,17 @@ export async function exportPdf(context: Context, file: TFile): Promise<void> {
 /** The slides as PDF bytes, printed from this window with everything else hidden. */
 async function printed(slides: Slide[]): Promise<Uint8Array> {
 	// Obsidian's print styles hide everything on the body without this class.
-	const sheets = document.body.createDiv({ cls: 'print take-the-floor-print' });
+	// Laid out out of sight while they're made ready, so a photo has a size to be dithered at.
+	const sheets = document.body.createDiv({ cls: 'print take-the-floor-print take-the-floor-preparing' });
 	try {
 		for (const slide of slides) {
 			const stage = createStage(sheets);
 			showOnStage(stage, slide.html);
 			// Before printing: a PDF keeps what's on the page at that moment.
-			await ditherImages(stage);
+			await ditherImages(stage, false);
 			await stageTooLong(stage);
 		}
+		sheets.removeClass('take-the-floor-preparing');
 		return await remote.getCurrentWebContents().printToPDF({ printBackground: true, pageSize: PAGE, margins: { top: 0, bottom: 0, left: 0, right: 0 } });
 	} finally {
 		sheets.remove();
