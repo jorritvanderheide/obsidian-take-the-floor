@@ -58,6 +58,10 @@ export class Presentation {
 	private readonly blocker: number;
 	private leaves: WorkspaceLeaf[] = [];
 	private notes: WorkspaceLeaf | null = null;
+	/** Every Obsidian window, so a clicker works from a note in a window of its own too. */
+	private readonly windows = new Set<Window>();
+	private windowOpen: EventRef | null = null;
+	private windowClose: EventRef | null = null;
 	private slideshow: BrowserWindow | null = null;
 	private ended = false;
 	/**
@@ -69,8 +73,9 @@ export class Presentation {
 		if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
 		// Obsidian's own handler comes first: it may just have closed a dialog with this key.
 		if (event.defaultPrevented) return;
-		// In either window: one opens in whichever was active.
-		if ([document, this.slideshowWindow?.document].some((doc) => doc?.querySelector('.modal-container, .menu'))) return;
+		// One opens in whichever window was active, so in the main window, the slideshow or
+		// the window the key is from. Not in any other, where one left open would silence the clicker.
+		if ([document, this.slideshowWindow?.document, event.view?.document].some((doc) => doc?.querySelector('.modal-container, .menu'))) return;
 		const active = this.app.workspace.getActiveViewOfType(View)?.getViewType();
 		const onTalk = event.currentTarget === this.slideshowWindow || active === NOTES_VIEW || active === SLIDESHOW_VIEW;
 		// A key held down does one thing. So holding Esc can't reveal and then end, and
@@ -110,7 +115,13 @@ export class Presentation {
 		private readonly screen: Screen | null,
 		private readonly finished: () => void,
 	) {
-		window.addEventListener('keydown', this.onKey, true);
+		this.listenIn(window);
+		this.app.workspace.iterateAllLeaves((leaf) => this.listenIn(leaf.getContainer().win));
+		this.windowOpen = this.app.workspace.on('window-open', (_popout, win) => this.listenIn(win));
+		this.windowClose = this.app.workspace.on('window-close', (_popout, win) => {
+			win.removeEventListener('keydown', this.onKey, true);
+			this.windows.delete(win);
+		});
 		// A lock screen doesn't come up in front of the audience during a long answer.
 		this.blocker = remote.powerSaveBlocker.start('prevent-display-sleep');
 		remote.screen.on('display-removed', this.screenRemoved);
@@ -125,7 +136,7 @@ export class Presentation {
 		this.leaves.push(slideshow);
 		await slideshow.setViewState({ type: SLIDESHOW_VIEW, active: false });
 		this.slideshowWindow = slideshow.getContainer().win;
-		this.slideshowWindow.addEventListener('keydown', this.onKey, true);
+		this.listenIn(this.slideshowWindow);
 		if (this.ended) return;
 		this.slideshow = remote.BrowserWindow.getAllWindows().find((window) => !before.includes(window.id)) ?? null;
 
@@ -233,6 +244,12 @@ export class Presentation {
 		this.say(moveFailed(failure ?? "the screen is there, but it didn't take the window"));
 	}
 
+	private listenIn(win: Window): void {
+		if (this.windows.has(win)) return;
+		this.windows.add(win);
+		win.addEventListener('keydown', this.onKey, true);
+	}
+
 	/** Called with every move, until the view that asked closes. */
 	listen(listener: () => void): () => void {
 		this.listeners.add(listener);
@@ -328,8 +345,10 @@ export class Presentation {
 		if (this.ended) return;
 		this.ended = true;
 		this.stopWatching();
-		window.removeEventListener('keydown', this.onKey, true);
-		this.slideshowWindow?.removeEventListener('keydown', this.onKey, true);
+		for (const win of this.windows) win.removeEventListener('keydown', this.onKey, true);
+		this.windows.clear();
+		if (this.windowOpen) this.app.workspace.offref(this.windowOpen);
+		if (this.windowClose) this.app.workspace.offref(this.windowClose);
 		remote.powerSaveBlocker.stop(this.blocker);
 		remote.screen.removeListener('display-removed', this.screenRemoved);
 		remote.screen.removeListener('display-added', this.screenAdded);

@@ -26,6 +26,8 @@ What changed in each release of Take the Floor, newest first.
   `nodither` in an image's description to keep it as it is.
 - In your notes, clicking the next slide moves on to it, the same as the Next slide
   button.
+- Your clicker also changes slides from a note you opened in a window of its own. Before,
+  it only worked in Obsidian's main window and on the slides.
 
 ## 0.1.0
 
