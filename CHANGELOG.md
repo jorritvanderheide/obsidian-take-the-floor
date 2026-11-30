@@ -2,7 +2,7 @@
 
 What changed in each release of Take the Floor, newest first.
 
-## Unreleased
+## 0.2.0
 
 - The slideshow opens on the other screen straight away. Before, it showed up on your
   screen for a moment and then moved.
