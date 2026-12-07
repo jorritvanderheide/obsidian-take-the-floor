@@ -18,7 +18,7 @@ turns your Zotero library into a reading queue, with a note for each paper. See
 [![Checks](https://github.com/jorritvanderheide/obsidian-take-the-floor/actions/workflows/ci.yml/badge.svg)](https://github.com/jorritvanderheide/obsidian-take-the-floor/actions/workflows/ci.yml)
 [![License: EUPL-1.2](https://img.shields.io/badge/license-EUPL--1.2-blue?style=flat-square)](LICENSE)
 
-<!-- SCREENSHOT images/hero: a slide with a citation and its reference at the foot on the external screen, and Obsidian on the laptop with the notes tab open -->
+<!-- SCREENSHOT images/hero: a slide with a citation and its reference at the foot on the external screen, and Obsidian on the laptop with the Speaker notes tab open -->
 
 You wrote the talk in your vault, with your citations as links and your thoughts
 next to them. Then the conference asks for slides, and all of it gets typed
@@ -75,12 +75,12 @@ Take the Floor needs Obsidian 1.13 or later, on desktop. Two things are optional
    the folder `Templates/Take the Floor` with a plain template in it, and asks which
    template this talk should use. [Section 6.4](#64-templates) explains.
 
-With a second screen, the slides fill it and your notes open in a tab next to your
-note. With one screen, the slides stay in a window, so you can rehearse. Before a
+With a second screen, the slides fill it and your notes open in the Speaker notes tab,
+next to your note. With one screen, the slides stay in a window, so you can rehearse. Before a
 talk, try it once on the computer you'll use, so that pandoc is there when the room
 has no internet.
 
-<!-- SCREENSHOT images/notes: the notes tab, with the slide on the screen, the next one, the timer and the notes -->
+<!-- SCREENSHOT images/notes: the Speaker notes tab, with the slide on the screen, the next one, the timer and the notes -->
 
 <br/>
 
@@ -174,13 +174,13 @@ If you want to work on the plugin:
 
 ### 5.3 During the talk
 
-- **Your notes on your screen** - The notes tab shows the slide on the screen, the next one, a
+- **Your notes on your screen** - The Speaker notes tab shows the slide on the screen, the next one, a
   timer and your notes. Click the next slide to move on to it. A link in your notes opens
   that note, such as a paper during the questions.
 - **A clicker just works** - Its Page Down and Page Up change slides wherever your cursor
   is, even in another note.
 - **Fix something in the middle** - Hide the slides, edit your note, and check the slide in
-  the notes tab. When you show them again, the room sees the new version.
+  the Speaker notes tab. When you show them again, the room sees the new version.
 - **No lock screen** - Your computer stays awake while the talk runs.
 - **A cable that comes out** - The slides drop into a window so that they don't cover your
   notes, on the same slide, and go back when the screen does.
@@ -198,8 +198,8 @@ If you want to work on the plugin:
 
 | In your note | On the slides |
 | --- | --- |
-| `---` alone on a line, with a blank line above | A new slide. |
-| `%%comment%%` | Your speaker notes, in the notes tab. Never on a slide. |
+| `---` alone on a line, with a blank line or a heading above | A new slide. |
+| `%%comment%%` | Your speaker notes, in the Speaker notes tab. Never on a slide. |
 | `<!-- comment -->` | Left out, and not in your notes either. |
 | `[[marsh2024]]` | "(Marsh 2024)", and the full reference at the foot of the slide. |
 | `[^1]` footnotes | At the foot of their slide, numbered from 1 on each. |
@@ -222,15 +222,16 @@ A slide with one image places it for you:
 - **A caption,** a line in italics right under the image, goes under it, smaller, and the image
   leaves room for it.
 
-A slide with two images, or with an image in a line of text, shows them as they come.
+A slide with two images, or with an image in a line of text, shows them as they come. So does a
+title slide, one that starts with a level 1 heading (`# Title`).
 
 Directly under a line of text, `---` makes that line a heading, as it does in Obsidian, so
 it needs the blank line. Indented, or in a `:::` block, it stays a line on the slide. At
 the very top of a note, it starts the note's properties.
 
-A slide with too much on it is cut off at the bottom. The notes tab, the preview and the
+A slide with too much on it is cut off at the bottom. The Speaker notes tab, the preview and the
 PDF's message say which one it is. They also name a slide that runs into the empty margin at
-the bottom: all of it still shows, but close to the edge, which can look cramped in the room.
+the bottom. All of it still shows, but close to the edge, which can look cramped in the room.
 
 ### 6.2 Keys during a talk
 
@@ -242,13 +243,13 @@ the bottom: all of it still shows, but close to the edge, which can look cramped
 | F | Fill the screen, or stop |
 | Esc | End the talk |
 
-These keys work in the notes tab and on the slides. When you click into another tab, such as
+These keys work in the Speaker notes tab and on the slides. When you click into another tab, such as
 a paper you open during questions, the keyboard is yours there, apart from Page Down and Page
 Up. Those change slides from anywhere, because that's what a clicker sends.
 
 While the slides are hidden, the keyboard is yours for editing. Esc, Page Up, Page Down or
 the eye button bring the slides back on the same slide, so a clicker does too. From Obsidian's
-main window, the notes tab comes to the front again. Other keys
+main window, the Speaker notes tab comes to the front again. Other keys
 go to whatever has the cursor, and a dialog you open keeps its keys.
 
 ### 6.3 Changing how slides look
@@ -298,7 +299,7 @@ A theme can have more colours of its own, so check a slide with everything on it
 slides**. I tried this one on the Border theme, where inline code keeps its colour.
 
 A snippet can also give photos the look of a print: grey, in six shades, with a fine pattern of
-dots. That's the same dithering my own site uses. Turn it on like this:
+dots. Turn it on like this:
 
 ```css
 .take-the-floor-stage {
@@ -336,7 +337,7 @@ to start a second template. A template uses the names from
 }
 ```
 
-Its rules reach only the slides of a talk that uses it, on the screen, in your notes tab, in
+Its rules reach only the slides of a talk that uses it, on the screen, in the Speaker notes tab, in
 **Preview slides** and in the PDF. A picture next to the CSS file, like `logo.png` above, is
 found from there. Fonts installed on your computer work, and so does `@font-face` with a font
 file next to the CSS file. `@import` and `@property` don't. A rule that depends on something
@@ -353,7 +354,7 @@ A note picks its template with its `presentation` property:
   type. It still works. To have it show as text, change the property's type to Text, in the menu
   of its icon in the note's properties.
 - **With no CSS files in the folder,** every talk looks like your theme, and nothing asks. Keep
-  the empty folder for this: when the folder is gone, Take the Floor makes it again with
+  the empty folder for this. When the folder is gone, Take the Floor makes it again with
   `Default.css`.
 
 Only the CSS files directly in the folder count, so a font's CSS can go in a folder inside it.
@@ -470,7 +471,7 @@ anywhere. It connects to the internet for three things:
 ### 10.1 What it reads
 
 - **Notes:** The note you present, preview or export, as far as you've typed it. Also the citation
-  keys of the notes it links to, and the images it shows. When your slide style dithers photos, it
+  keys of the notes it links to, and the images it shows. When a snippet or template turns on dithering, it
   reads those image files from your vault too, to make the grey version.
 - **Templates:** The names of the files in your **Template folder**, to see which templates you
   have, and the CSS file of the template a talk uses, when you present, preview or export it.
@@ -520,7 +521,7 @@ And outside your vault:
 
 - **Settings:** Its own `data.json` in the plugin folder.
 - **Your layout:** Obsidian saves its open windows in the vault's `workspace.json`, the slideshow and
-  the notes tab too. They close at the next start, and they hold no slides or notes.
+  the Speaker notes tab too. They close at the next start, and they hold no slides or notes.
 
 ### 10.4 What it runs
 

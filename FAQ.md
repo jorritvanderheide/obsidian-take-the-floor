@@ -40,6 +40,12 @@ Ubuntu 24.04 and Debian 13 install a pandoc like this. Your slides still show.
 
 The download didn't work, usually because there's no internet. Try again, or install pandoc.
 
+### "The pandoc download didn't match the version this plugin was tested with, so it wasn't used. Try again later, or install pandoc yourself."
+
+The file that came back from GitHub isn't exactly the one Take the Floor was tested with, so Take the
+Floor didn't keep it or run it. Try again later. If it keeps happening, install pandoc from
+[pandoc.org](https://pandoc.org/installing.html).
+
 ### "There's no bibliography at …"
 
 The file in **Bibliography** isn't there. Point the setting at your Better BibTeX export, or clear it
@@ -55,7 +61,7 @@ Use the name of a style Zotero has installed, such as `apa`, or the full path to
 The note's `presentation` property names a template, and the folder in Settings → Take the Floor →
 **Template folder** has no CSS files. That happens with a note from another computer, or from a vault
 template. Add a CSS file by that name to the folder, like `Conference.css` for
-`presentation: Conference`, or change the property to `presentation: true` to use your theme.
+`presentation: Conference`, or take the name out of the note's `presentation` property.
 
 ### "… asks for the template …, and there's no template by that name."
 
@@ -80,12 +86,12 @@ screen. On Wayland desktops other than niri, this is the only way.
 ### "Take the Floor can't move windows on this desktop. Drag the slideshow to the other screen, and press F to make it fill the screen."
 
 You're on a Wayland desktop other than niri, where an app can't place its own window. Drag it as the
-message says. This shows in the notes tab, and the talk runs normally.
+message says. This shows in the Speaker notes tab, and the talk runs normally.
 
 ### "Take the Floor couldn't move the slideshow to the other screen, so it stays in a window here. …"
 
-Something went wrong while moving it, and the brackets at the end say what. The talk runs normally:
-drag the window across, and press F. If it keeps happening, please open an issue with that text.
+Something went wrong while moving it, and the brackets at the end say what. The talk runs normally.
+Drag the window across, and press F. If it keeps happening, please open an issue with that text.
 
 ### The slides are on the wrong screen
 
@@ -128,7 +134,7 @@ it out of the block. If there's none, it's a bug, so please open an issue with t
 
 ### "Slide … is too long, so its end is cut off."
 
-There's more on that slide than fits. The notes tab, the preview and the PDF's message say which one. Split
+There's more on that slide than fits. The Speaker notes tab, the preview and the PDF's message say which one. Split
 it with a `---`. A slide that cites many works has a long foot too.
 
 ### "Slide … runs into the bottom margin. It all shows, but close to the edge."
@@ -172,7 +178,9 @@ something outside the slides, like a dark theme, needs `&` where the slides are:
 It asks when you have templates and a note doesn't name one. Name a template in the note's `presentation`
 property, or in the note template you make new talks from, and it won't ask. **No template** isn't saved,
 so a note that should use your theme alone is asked again each time. To never be asked, take the CSS
-files out of your template folder and keep the empty folder.
+files out of your template folder and keep the empty folder. A note that already names a template then
+stops with "… asks for the template …, and your template folder has no CSS files yet.", so take the
+name out of its `presentation` property.
 
 ### Where does Templates/Take the Floor come from?
 
@@ -197,15 +205,15 @@ please open an issue with what it sends.
 ### Can I edit a slide during the talk?
 
 Yes. Hide the slides with B, the full stop or the eye button. The keyboard is then yours for your note, and
-the slide changes in the notes tab about a second after you stop typing. The notes tab sits next to your
+the slide changes in the Speaker notes tab about a second after you stop typing. The Speaker notes tab sits next to your
 note, so drag it beside the note to watch the slide while you type. Esc, your clicker or the eye button
-brings the slides back, with your changes. If you were in Obsidian's main window, the notes tab comes to
+brings the slides back, with your changes. If you were in Obsidian's main window, the Speaker notes tab comes to
 the front again. While they show, the slides don't change, so nobody watches you type.
 
 ### "Your last change didn't work, so the slides stay as they were."
 
 Pandoc couldn't make slides from the note as it is now. The brackets say why. Fix it and carry on, or
-show the slides: the last ones that worked stay.
+show the slides. The last ones that worked stay.
 
 ### Esc ended my talk
 

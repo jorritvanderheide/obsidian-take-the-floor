@@ -6,12 +6,12 @@ What changed in each release of Take the Floor, newest first.
 
 - Templates give some talks a look of their own. Each CSS file in `Templates/Take the Floor` is a
   template, named after the file, and Settings → Take the Floor → **Template folder** can point
-  somewhere else. Its rules reach only the slides of the talks that use it, on the screen, in your
-  notes tab, in the preview and in the PDF. A picture next to the CSS file, like a logo, is found
+  somewhere else. Its rules reach only the slides of the talks that use it, on the screen, in the
+  Speaker notes tab, in the preview and in the PDF. A picture next to the CSS file, like a logo, is found
   from there.
 - A slide with an image and some text puts them side by side, with the image on the side where it
-  is in your note. The image's shape decides its width: a portrait photo leaves the text more room
-  than a landscape one. An image more than twice as wide as it's tall stays above or below the text,
+  is in your note. The image's shape decides its width, so a portrait photo leaves the text more
+  room than a landscape one. An image more than twice as wide as it's tall stays above or below the text,
   and an image on its own fills the slide without running off it. A width in your note, like
   `![[photo.jpg|500]]`, is the most it takes.
 - A caption under an image is smaller than the text, in your theme's muted colour, and the image
@@ -25,7 +25,7 @@ What changed in each release of Take the Floor, newest first.
   saved.
 - A note with a template's name in its `presentation` property also gets the Present button.
 - A slide whose text only reaches into the empty margin at the bottom no longer counts as cut off.
-  It all shows on the screen, so the notes tab, the preview and the PDF now say it runs into the
+  It all shows on the screen, so the Speaker notes tab, the preview and the PDF now say it runs into the
   bottom margin, and the preview marks it in orange. A slide that really is cut off still gets the
   red mark and the same message as before.
 

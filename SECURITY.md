@@ -31,7 +31,7 @@ Take the Floor does only a few things:
   own HTML sanitizer. An image, video, embedded page or style from the web on a slide is loaded
   from that site, and so is an address starting with `https://` in a template's CSS.
 - It reads that note and the citation keys of the notes it links to, the image files on its slides
-  when a slide style dithers them, your bibliography, your citation style, the names of the files in your template folder and the CSS file of the template a talk uses, whether strict line breaks are on in your vault's settings, the properties of
+  when a snippet or template turns on dithering, your bibliography, your citation style, the names of the files in your template folder and the CSS file of the template a talk uses, whether strict line breaks are on in your vault's settings, the properties of
   your open notes, and the folders on your PATH, to find pandoc. The settings tab reads the path
   and properties of every note.
 - When you present or export and your template folder isn't there, it makes it, with the
@@ -68,8 +68,8 @@ The plugin directory's health report warns that Take the Floor executes programs
 filesystem directly. Those are pandoc, `niri` and the files above, as
 [section 3 of the README](README.md#3-safety-and-quality) explains.
 
-A site you link something from can see that a slide loaded it: that's how the web works. Problems
-in pandoc itself aren't covered: please report those to [pandoc](https://github.com/jgm/pandoc).
+A site you link something from can see that a slide loaded it. That's how the web works. Problems
+in pandoc itself aren't covered. Please report those to [pandoc](https://github.com/jgm/pandoc).
 
 A bug that shows the wrong text, or leaves something out, is serious too, but it isn't secret. Please
 report it as a normal issue, so others can see it.

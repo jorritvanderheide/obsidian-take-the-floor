@@ -31,7 +31,7 @@ describes those steps.
 | `src/commands/pdf.ts` | The PDF. |
 | `src/ui/views.ts` | The slideshow and the notes tab. |
 | `src/ui/preview.ts` | The tab with every slide. |
-| `src/ui/stage.ts` | A slide laid out at 1920 by 1080 and scaled, its one image put beside its text or on its own, measuring whether it fits, dithering its photos when the slide style asks, and putting a template's CSS on the slides. |
+| `src/ui/stage.ts` | A slide laid out at 1920 by 1080 and scaled, its one image put beside its text or on its own, measuring whether it fits, dithering its photos when a snippet or template asks, and putting a template's CSS on the slides. |
 | `src/ui/title-bar.ts` | The Present button. |
 | `src/ui/screen-picker.ts`, `src/ui/template-picker.ts`, `src/ui/confirm.ts`, `src/ui/settings-tab.ts` | The dialogs and the settings tab. |
 | `src/context.ts` | What a command gets from the plugin. |
