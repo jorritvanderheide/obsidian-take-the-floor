@@ -40,6 +40,11 @@ The names in [section 6.3 of the README](../README.md#63-changing-how-slides-loo
 So is dithering: the property `--take-the-floor-dither: on`, the word `nodither` in an image's description, and the
 look itself, six greys with an 8×8 ordered pattern at no more than 800 pixels, the same as small-press.
 
+How a slide with one image is laid out is promised too: beside its text on the side where it is in the note, wider
+for a wider shape between a third and two thirds, above or below the text when it's more than twice as wide as tall,
+filling the slide when it's alone, and a width in the note as the most it takes. So are `.slide-split`, `.slide-image`,
+`.slide-text`, `.slide-alone` and `--take-the-floor-gap`, since templates style them.
+
 A template's CSS uses the same names, and reaches only the slides of a talk that uses it. Letting it reach anything else
 is breaking. So is making a relative `url()` in it load from anywhere but its file's folder.
 

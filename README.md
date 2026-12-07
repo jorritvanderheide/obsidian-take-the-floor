@@ -149,6 +149,8 @@ If you want to work on the plugin:
 - **A talk is a normal note** - It needs no special format, and it reads fine without
   the plugin. Due Credit can export it as it is.
 - **Speaker notes that stay yours** - A `%%comment%%` on a slide is what you say over it.
+- **Images placed for you** - A photo and some text on one slide go side by side, sized by the
+  photo's shape. [Section 6.1](#61-what-happens-to-your-note) shows how.
 - **A preview as you write** - **Preview slides** shows every slide, and marks one that's
   cut off at the bottom or comes close to the edge.
 - **Your look** - Slides follow your Obsidian theme, and your CSS snippets reach them.
@@ -197,12 +199,24 @@ If you want to work on the plugin:
 | `<!-- comment -->` | Left out, and not in your notes either. |
 | `[[marsh2024]]` | "(Marsh 2024)", and the full reference at the foot of the slide. |
 | `[^1]` footnotes | At the foot of their slide, numbered from 1 on each. |
-| `![[figure.png\|300]]` | The image, 300 pixels wide. |
+| `![[figure.png\|300]]` | The image, at most 300 pixels wide. |
 | `$E=mc^2$` and `$$` math | The math. |
 | A callout | A quote, with its title in bold. |
 | `***` | A line on the slide. Only `---` starts a new one. |
 | Other embeds, such as a note or a PDF | Left out. |
 | A Mermaid diagram | Its code, as written. |
+
+A slide with one image places it for you:
+
+- **An image and text** go side by side. The image stays on the side where it is in your note:
+  before the text, it's on the left. Its shape decides its width. A portrait photo gets a narrow
+  column and leaves the text room, and a landscape photo gets more, never more than two thirds.
+- **A very wide image,** more than twice as wide as it's tall, stays above or below the text, as
+  in your note. Beside it, a panorama would be a thin strip.
+- **An image alone,** under the slide's title or without one, fills the room the slide has left.
+- **A width in your note,** like `![[figure.png|300]]`, is the most the image takes.
+
+A slide with two images, or with an image in a line of text, shows them as they come.
 
 Directly under a line of text, `---` makes that line a heading, as it does in Obsidian, so
 it needs the blank line. Indented, or in a `:::` block, it stays a line on the slide. At
@@ -244,6 +258,9 @@ Slides follow your theme. To change them, add a
 | `.slide-foot` | The foot of a slide |
 | `.slide-reference` | A reference there |
 | `.slide-note` | A footnote there |
+| `.slide-split` | An image beside text, with `.slide-image` and `.slide-text` in it |
+| `.slide-alone` | An image alone, with `.slide-image` in it |
+| `--take-the-floor-gap` | The space between an image and its text, 80 pixels at first |
 | `.take-the-floor-room` | Around the slide, on a screen that isn't 16:9 |
 
 For example, to make your slides light on a dark theme, which is easier to read on many

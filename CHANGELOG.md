@@ -9,6 +9,11 @@ What changed in each release of Take the Floor, newest first.
   somewhere else. Its rules reach only the slides of the talks that use it, on the screen, in your
   notes tab, in the preview and in the PDF. A picture next to the CSS file, like a logo, is found
   from there.
+- A slide with an image and some text puts them side by side, with the image on the side where it
+  is in your note. The image's shape decides its width: a portrait photo leaves the text more room
+  than a landscape one. An image more than twice as wide as it's tall stays above or below the text,
+  and an image on its own fills the slide without running off it. A width in your note, like
+  `![[photo.jpg|500]]`, is the most it takes.
 - The first time you present or export a PDF, Take the Floor makes the template folder with one
   plain template in it, `Default.css`: black on white, in your computer's own font. It's yours to
   change, copy or delete. When the folder is there, even empty, it's left alone.

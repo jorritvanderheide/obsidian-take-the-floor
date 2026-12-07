@@ -19,6 +19,7 @@ describes those steps.
 | --- | --- |
 | `src/core/settings.ts` | The settings shape, defaults and loading. |
 | `src/core/talk.ts` | Pairing slides with notes, moving through them, scaling, what each key does, whether a slide fits, runs into its bottom margin or is cut off, and which note gets a button. |
+| `src/core/layout.ts` | Whether a slide puts its one image beside its text or lets it fill the slide, and which image is too wide to stand beside text. |
 | `src/core/templates.ts` | The built-in `Default.css`, which templates the template folder holds, which one a note gets, and how a template's CSS is kept to the slides and finds its pictures. |
 | `src/core/screens.ts` | How a window gets to another screen here, and which screen. |
 | `src/core/dither.ts` | A photo dithered as small-press does it, which images are, and the file behind an image's address. |
@@ -29,7 +30,7 @@ describes those steps.
 | `src/commands/pdf.ts` | The PDF. |
 | `src/ui/views.ts` | The slideshow and the notes tab. |
 | `src/ui/preview.ts` | The tab with every slide. |
-| `src/ui/stage.ts` | A slide laid out at 1920 by 1080 and scaled, measuring whether it fits, dithering its photos when the slide style asks, and putting a template's CSS on the slides. |
+| `src/ui/stage.ts` | A slide laid out at 1920 by 1080 and scaled, its one image put beside its text or on its own, measuring whether it fits, dithering its photos when the slide style asks, and putting a template's CSS on the slides. |
 | `src/ui/title-bar.ts` | The Present button. |
 | `src/ui/screen-picker.ts`, `src/ui/template-picker.ts`, `src/ui/confirm.ts`, `src/ui/settings-tab.ts` | The dialogs and the settings tab. |
 | `src/context.ts` | What a command gets from the plugin. |
@@ -86,6 +87,12 @@ Obsidian and decide nothing.
   made it. `scopedCss` nests each rule under that class, so the CSS can't reach anything else, and a talk and a preview
   with different templates can share a window. `@font-face` and `@keyframes` stay at the top, where they work. The
   slideshow's room has a `display: contents` element around it, so a rule for `.take-the-floor-room` still applies.
+- **An image beside text is laid out in two steps.** `showOnStage` puts the image and the text in their columns
+  at once (`arrange`, as `layoutOf` says), so a slide is never drawn with its text under the image first. The image's
+  shape is only known once it's loaded: then it goes on the box as `--take-the-floor-image-ratio`, or an image too
+  wide for that (`staysBeside`) goes back where it was. `styles.css` turns the ratio into a width with container units,
+  which need no layout, so this works in a tab out of sight too. Measuring and dithering wait for it, and the fit is
+  measured from what's in the columns, since the box keeps its height when the text runs past it.
 - **A template's `url()`s are made absolute** from its file's folder (`absoluteUrls`, `folderAddress`). Chromium
   ignored the `baseURL` option of `CSSStyleSheet` when this was tested, so relative addresses would load from
   `app://obsidian.md`.

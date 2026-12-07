@@ -3,6 +3,7 @@
 import { readFile } from 'fs/promises';
 import { sanitizeHTMLToDom } from 'obsidian';
 import { DITHER_SIZE, dithered, imageFile, wantsDither } from '../core/dither';
+import { layoutOf, staysBeside, widthOf } from '../core/layout';
 import { fit, fitOf, fitsOf, type Fit, type Fits, type Slide } from '../core/talk';
 import { scopedCss, type TemplateRules } from '../core/templates';
 
@@ -18,7 +19,78 @@ export function showOnStage(stage: HTMLElement, html: string | null): void {
 	for (const observer of waiting.get(stage) ?? []) observer.disconnect();
 	waiting.delete(stage);
 	stage.empty();
-	if (html !== null) stage.append(sanitizeHTMLToDom(html));
+	arranging.delete(stage);
+	if (html === null) return;
+	stage.append(sanitizeHTMLToDom(html));
+	arranging.set(stage, arrange(stage));
+}
+
+/** A slide's image laid out, until its shape is known. Measuring and dithering wait for it. */
+const arranging = new WeakMap<HTMLElement, Promise<void>>();
+
+/**
+ * Lays out a slide with one image, as `layoutOf` says: beside its text in two
+ * columns, or on its own, filling the room under its title. At once, so the
+ * slide is never drawn with its text under the image first. The image's shape
+ * decides its width (`styles.css`), and is only known once it's loaded. An
+ * image too wide to stand beside the text goes back above or below it, as in
+ * the note.
+ */
+function arrange(stage: HTMLElement): Promise<void> {
+	const slide = stage.querySelector<HTMLElement>('.slide');
+	if (slide === null) return Promise.resolve();
+	const blocks = Array.from(slide.children).filter((child): child is HTMLElement => child.instanceOf(HTMLElement));
+	const layout = layoutOf(
+		blocks.map((block) => ({ tag: block.tagName.toLowerCase(), image: isImage(block), foot: block.hasClass('slide-foot') })),
+		slide.hasClass('references'),
+	);
+	const imageBlock = layout && blocks[layout.image];
+	const image = imageBlock?.querySelector('img');
+	if (!layout || !imageBlock || !image) return Promise.resolve();
+	const text = layout.kind === 'beside' ? layout.text.flatMap((i) => blocks[i] ?? []) : [];
+	const inOrder = blocks.filter((block) => block === imageBlock || text.includes(block));
+
+	const box = createDiv({ cls: layout.kind === 'beside' ? 'slide-split' : 'slide-alone' });
+	inOrder[0]?.before(box);
+	const imageColumn = box.createDiv({ cls: 'slide-image' });
+	imageColumn.append(imageBlock);
+	if (layout.kind === 'beside') {
+		const textColumn = createDiv({ cls: 'slide-text' });
+		textColumn.append(...text);
+		if (inOrder[0] === imageBlock) box.append(textColumn);
+		else box.prepend(textColumn);
+	}
+	const most = widthOf(image.getAttribute('width'));
+	if (most !== null) box.setCssProps({ '--take-the-floor-image-most': `${most}px` });
+
+	const shaped = () => {
+		if (!box.isConnected || image.naturalWidth === 0) return;
+		const ratio = image.naturalWidth / image.naturalHeight;
+		if (layout.kind === 'alone' || staysBeside(ratio)) box.setCssProps({ '--take-the-floor-image-ratio': String(ratio) });
+		else box.replaceWith(...inOrder);
+	};
+	// An image already loaded has its size now, so it's laid out before the slide is drawn.
+	if (image.complete) {
+		shaped();
+		return Promise.resolve();
+	}
+	// Its size, once it's loaded. Not decode(), which waits while its window is out of sight.
+	return new Promise<void>((resolve) => {
+		const done = () => {
+			shaped();
+			resolve();
+		};
+		image.addEventListener('load', done, { once: true });
+		image.addEventListener('error', () => resolve(), { once: true });
+	});
+}
+
+/** A figure, or a paragraph with one image in it and nothing else. */
+function isImage(block: HTMLElement): boolean {
+	if (block.tagName === 'FIGURE') return block.querySelector('img') !== null;
+	if (block.tagName !== 'P') return false;
+	const children = Array.from(block.childNodes).filter((node) => !(node.nodeType === Node.TEXT_NODE && (node.textContent ?? '').trim() === ''));
+	return children.length === 1 && children[0]?.nodeName === 'IMG';
 }
 
 /** Each photo dithered once, by its address and size, for every stage in every window. */
@@ -40,6 +112,8 @@ export async function ditherImages(stage: HTMLElement, waitForSize = true): Prom
 	);
 	// Before the first wait, so before the slide is drawn.
 	for (const image of images) image.addClass('take-the-floor-dithering');
+	// Its size depends on where it ends up.
+	await arranging.get(stage);
 	await Promise.all(
 		images.map(async (image) => {
 			try {
@@ -143,12 +217,18 @@ export function fitStage(stage: HTMLElement, around: HTMLElement): void {
  * whose text only reaches into the margin would count as cut off.
  */
 export async function stageFit(stage: HTMLElement): Promise<Fit> {
+	await arranging.get(stage);
 	await Promise.all(Array.from(stage.querySelectorAll('img')).map((image) => image.decode().catch(() => undefined)));
 	const slide = stage.querySelector<HTMLElement>('.slide');
 	if (slide === null) return 'fits';
 	// Offsets are before the stage's scale. A box's is from the slide unless the slide isn't positioned.
 	const top = (box: HTMLElement) => (box.offsetParent === slide ? box.offsetTop : box.offsetTop - slide.offsetTop);
-	const ends = Array.from(slide.children).flatMap((box) => (box.instanceOf(HTMLElement) ? [top(box) + box.offsetHeight] : []));
+	// The box around a laid out image keeps its height, and what's in it can run past that.
+	const inside = (box: HTMLElement) =>
+		box.hasClass('slide-split') || box.hasClass('slide-alone')
+			? Array.from(box.querySelectorAll<HTMLElement>(':scope > * > *')).map((child) => top(box) + child.offsetTop + child.offsetHeight)
+			: [];
+	const ends = Array.from(slide.children).flatMap((box) => (box.instanceOf(HTMLElement) ? [top(box) + box.offsetHeight, ...inside(box)] : []));
 	const height = slide.clientHeight;
 	const padding = parseFloat(slide.win.getComputedStyle(slide).paddingBottom) || 0;
 	return fitOf(Math.max(0, ...ends), height - padding, height);

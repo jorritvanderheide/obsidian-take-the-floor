@@ -63,6 +63,69 @@
 	gap: 0.3em;
 }
 
+/* A slide with one image, laid out by stage.ts: beside its text in two columns, or on its
+   own. The image is as wide as its shape needs to fill the height there, and no wider than a
+   width in the note. Beside text it takes between a third and two thirds of the width. The
+   box around it is a container, so that width comes from its size. A template can change
+   the gap, or anything else here with a more specific rule. */
+.take-the-floor-stage :is(.slide-split, .slide-alone) {
+	position: relative;
+	container-type: size;
+	display: flex;
+	flex: 1 1 0;
+	min-height: 0;
+}
+
+.take-the-floor-stage .slide-split {
+	--take-the-floor-gap: 80px;
+	gap: var(--take-the-floor-gap);
+}
+
+.take-the-floor-stage .slide-image {
+	--take-the-floor-image-width: min(
+		calc(100cqh * var(--take-the-floor-image-ratio, 1.5)),
+		var(--take-the-floor-image-widest),
+		var(--take-the-floor-image-most, 100cqw)
+	);
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+
+.take-the-floor-stage .slide-split > .slide-image {
+	--take-the-floor-image-widest: calc((100cqw - var(--take-the-floor-gap)) * 2 / 3);
+	flex: 0 0 max(var(--take-the-floor-image-width), calc((100cqw - var(--take-the-floor-gap)) / 3));
+	align-items: center;
+}
+
+.take-the-floor-stage .slide-alone > .slide-image {
+	--take-the-floor-image-widest: 100cqw;
+	flex: 1 1 auto;
+	align-items: flex-start;
+}
+
+.take-the-floor-stage .slide-image > :is(p, figure) {
+	margin: 0;
+}
+
+.take-the-floor-stage :is(.slide-split, .slide-alone) > .slide-image img {
+	display: block;
+	box-sizing: border-box;
+	width: var(--take-the-floor-image-width);
+	max-width: none;
+	height: auto;
+	max-height: none;
+}
+
+/* Short text sits level with the middle of the image, and long text starts at the top. */
+.take-the-floor-stage .slide-split > .slide-text {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	justify-content: safe center;
+	min-width: 0;
+}
+
 .take-the-floor-stage .slide.references {
 	font-size: 32px;
 }
