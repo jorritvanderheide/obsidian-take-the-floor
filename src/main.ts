@@ -176,7 +176,8 @@ export default class TakeTheFloor extends Plugin {
 				const slides = await renderTalk(this, file);
 				if (slides === null) return;
 				const where = await chooseScreen(this.app);
-				if (where === null) return;
+				// Turned off or updated while you chose or pandoc ran: a talk now would outlive the plugin.
+				if (where === null || this.unloaded) return;
 				this.presentation = new Presentation(this.app, slides, chosen.template, file.path, () => renderTalk(this, file, { download: false, missing: false }), where.places, where.screen, () => {
 					this.presentation = null;
 					this.decorate();

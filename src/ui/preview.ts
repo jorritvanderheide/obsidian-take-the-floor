@@ -2,7 +2,7 @@
 import { ItemView, TFile, type WorkspaceLeaf } from 'obsidian';
 import { fitMessage, fitsOf, type Fit, type Slide } from '../core/talk';
 import type { TemplateRules } from '../core/templates';
-import { applyTemplate, createStage, ditherImages, fitStage, showOnStage, stageFit } from './stage';
+import { applyTemplate, createFramedStage, ditherImages, fitStage, showOnStage, stageFit } from './stage';
 
 export const PREVIEW_VIEW = 'take-the-floor-preview';
 
@@ -82,14 +82,21 @@ export class PreviewView extends ItemView {
 		const top = this.list.scrollTop;
 		this.list.empty();
 		this.untemplate();
-		this.untemplate = applyTemplate(this.list, template);
-		this.frames = [];
-		const each: Fit[] = [];
-		for (const [index, slide] of slides.entries()) {
-			const item = this.list.createDiv({ cls: 'take-the-floor-preview-slide' });
+		const list = this.list;
+		const items = slides.map((slide, index) => {
+			const item = list.createDiv({ cls: 'take-the-floor-preview-slide' });
 			const caption = item.createDiv({ cls: 'take-the-floor-notes-caption', text: String(index + 1) });
 			const frame = item.createDiv({ cls: 'take-the-floor-frame' });
-			const stage = createStage(frame);
+			return { slide, caption, frame, ...createFramedStage(frame) };
+		});
+		// The slides only: their captions keep the look of the rest of Obsidian.
+		this.untemplate = applyTemplate(
+			items.map(({ scope }) => scope),
+			template,
+		);
+		this.frames = [];
+		const each: Fit[] = [];
+		for (const [index, { slide, caption, frame, stage }] of items.entries()) {
 			showOnStage(stage, slide.html);
 			void ditherImages(stage);
 			this.frames.push({ frame, stage });
@@ -117,6 +124,8 @@ export class PreviewView extends ItemView {
 
 	async onClose(): Promise<void> {
 		window.clearTimeout(this.waiting);
+		// A render still on its way is dropped, so it can't put a template back on.
+		this.latest++;
 		this.untemplate();
 		await Promise.resolve();
 	}

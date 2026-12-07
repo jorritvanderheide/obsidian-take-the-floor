@@ -1,9 +1,9 @@
 import { existsSync } from 'fs';
 import { homedir } from 'os';
-import { FileSystemAdapter, normalizePath, PluginSettingTab, type App, type SettingDefinitionItem } from 'obsidian';
+import { FileSystemAdapter, PluginSettingTab, type App, type SettingDefinitionItem } from 'obsidian';
 import { keyPropertyStatus, papersFolderStatus, settingPath, stylePath } from 'obsidian-citation-core';
 import { loadSettings, type Settings } from '../core/settings';
-import { templateFolderStatus, templatesIn } from '../core/templates';
+import { sameFolder, templateFolderStatus, templatesIn } from '../core/templates';
 import type TakeTheFloor from '../main';
 
 export class SettingsTab extends PluginSettingTab {
@@ -44,7 +44,7 @@ export class SettingsTab extends PluginSettingTab {
 	/** Which templates the folder holds, so you can see a file was found. */
 	private templateStatus(): string {
 		const folder = this.plugin.settings.templateFolder;
-		const exists = this.app.vault.getFolderByPath(normalizePath(folder)) !== null;
+		const exists = this.app.vault.getAllFolders().some((each) => sameFolder(each.path, folder));
 		const names = templatesIn(this.app.vault.getFiles().map((file) => file.path), folder).map((template) => template.name);
 		return ` ${templateFolderStatus(folder, exists, names)}`;
 	}
@@ -112,7 +112,7 @@ export class SettingsTab extends PluginSettingTab {
 				items: [
 					{
 						name: 'Template folder',
-						desc: 'Each CSS file in this folder is a template for your slides, with the same names as a CSS snippet. A note with presentation: Conference in its properties uses Conference.css.' + this.templateStatus(),
+						desc: 'Each CSS file in this folder is a template for your slides. It uses the same class names as a CSS snippet, like .take-the-floor-stage. A note with presentation: Conference in its properties uses Conference.css.' + this.templateStatus(),
 						control: { type: 'folder', key: 'templateFolder', placeholder: 'Templates/Take the Floor' },
 					},
 				],

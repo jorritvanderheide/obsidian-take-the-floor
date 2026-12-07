@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clock, contentEnd, fit, fitMessage, fitOf, fitsOf, keyAction, isPresentation, moved, withNotes } from '../src/core/talk';
+import { clock, contentEnd, fit, fitMessage, fitOf, fitsOf, holdsKey, keyAction, isPresentation, moved, withNotes } from '../src/core/talk';
 
 describe('withNotes', () => {
 	const slide = (html: string, closing = false) => ({ html, closing });
@@ -171,7 +171,37 @@ describe('fitMessage', () => {
 	});
 });
 
+describe('holdsKey', () => {
+	it('keeps a held key of the talk’s from the rest of Obsidian', () => {
+		expect(holdsKey('PageDown', false, true)).toBe(true);
+		expect(holdsKey('b', false, true)).toBe(true);
+	});
+
+	it('keeps held B from typing into the note it just released', () => {
+		expect(holdsKey('b', true, true)).toBe(true);
+	});
+
+	it('lets a held letter type while the slides are hidden', () => {
+		expect(holdsKey('f', true, true)).toBe(false);
+	});
+
+	it('leaves held Esc to Vim while hidden', () => {
+		expect(holdsKey('Escape', true, true, true)).toBe(false);
+		expect(holdsKey('Escape', true, true)).toBe(true);
+	});
+
+	it('leaves keys that aren’t the talk’s alone', () => {
+		expect(holdsKey('x', false, true)).toBe(false);
+	});
+});
+
 describe('keyAction', () => {
+	it('leaves Esc to Vim while the slides are hidden, and keeps the clicker’s keys', () => {
+		expect(keyAction('Escape', true, true, true)).toBeNull();
+		expect(keyAction('PageDown', true, true, true)).toBe('reveal');
+		expect(keyAction('Escape', false, true, true)).toBe('end');
+	});
+
 	it.each(['PageDown', 'ArrowRight', 'ArrowDown', ' '])('goes on with %j', (key) => {
 		expect(keyAction(key, false, true)).toBe('next');
 	});

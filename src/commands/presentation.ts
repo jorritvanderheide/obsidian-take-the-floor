@@ -1,8 +1,8 @@
 // A talk in progress: its two windows, its keys, and which slide it's on.
 import { remote, type BrowserWindow } from 'electron';
 import { Notice, View, type App, type EventRef, type WorkspaceLeaf, type WorkspaceWindowInitData } from 'obsidian';
-import { screenToUse, type Screen } from '../core/screens';
-import { keyAction, moved, type Fits, type Slide } from '../core/talk';
+import { screenToReturnTo, screenToUse, stillThere, type Screen } from '../core/screens';
+import { holdsKey, keyAction, moved, type Fits, type Slide } from '../core/talk';
 import type { TemplateRules } from '../core/templates';
 import { pickScreen } from '../ui/screen-picker';
 import { NOTES_VIEW, SLIDESHOW_VIEW } from '../ui/views';
@@ -13,6 +13,8 @@ const RETURN_TRIES = 20;
 const RETURN_WAIT = 500;
 /** How long after your last change a blanked talk renders it again. */
 const SETTLE = 800;
+/** How long showing the slides again may wait for pandoc, before they come back as they were. */
+const REVEAL_WAIT = 10000;
 
 /**
  * Where the slideshow goes, asked before anything opens: the places, the screen,
@@ -36,6 +38,8 @@ export async function chooseScreen(app: App): Promise<{ places: Places | null; s
 }
 
 const BY_HAND = "Take the Floor can't move windows on this desktop. Drag the slideshow to the other screen, and press F to make it fill the screen.";
+
+const ONE_SCREEN = "Take the Floor sees one screen, so the slides are in a window here. If a projector shows this same screen, the room sees your notes too, so set it to extend your desktop.";
 
 const moveFailed = (error: unknown) =>
 	`Take the Floor couldn't move the slideshow to the other screen, so it stays in a window here. Drag it across, and press F to make it fill the screen. (${error instanceof Error ? error.message : String(error)})`;
@@ -79,16 +83,16 @@ export class Presentation {
 		if ([document, this.slideshowWindow?.document, event.view?.document].some((doc) => doc?.querySelector('.modal-container, .menu'))) return;
 		const active = this.app.workspace.getActiveViewOfType(View)?.getViewType();
 		const onTalk = event.currentTarget === this.slideshowWindow || active === NOTES_VIEW || active === SLIDESHOW_VIEW;
-		// A key held down does one thing. So holding Esc can't reveal and then end, and
-		// holding B doesn't go on to type into the note it just released.
+		const vimEditing = this.vimEditing(event);
+		// A key held down does one thing.
 		if (event.repeat) {
-			if (keyAction(event.key, false, onTalk) !== null && (!this.blank || keyAction(event.key, false, onTalk) === 'hide' || keyAction(event.key, true, onTalk) !== null)) {
+			if (holdsKey(event.key, this.blank, onTalk, vimEditing)) {
 				event.preventDefault();
 				event.stopPropagation();
 			}
 			return;
 		}
-		const action = keyAction(event.key, this.blank, onTalk);
+		const action = keyAction(event.key, this.blank, onTalk, vimEditing);
 		if (action === null) return;
 		event.preventDefault();
 		event.stopPropagation();
@@ -99,7 +103,14 @@ export class Presentation {
 		else if (action === 'reveal') void this.reveal();
 		else this.slideshow?.setFullScreen(!this.slideshow.isFullScreen());
 	};
+	/** Whether Vim's keys are on and the key is from an editor, where Esc is Vim's. */
+	private vimEditing(event: KeyboardEvent): boolean {
+		const vim = (this.app.vault as unknown as { getConfig(key: string): unknown }).getConfig('vimMode') === true;
+		return vim && event.target instanceof Element && event.target.closest('.cm-editor') !== null;
+	}
 	private slideshowWindow: Window | null = null;
+	/** Whether the note changed since the slides were hidden, so showing them again needs pandoc. */
+	private editedWhileHidden = false;
 	/** The screen the slideshow was put on, to tell it from another going away. */
 	private placedOn: Screen | null = null;
 	private revealing = false;
@@ -153,11 +164,14 @@ export class Presentation {
 		this.app.workspace.setActiveLeaf(notes, { focus: true });
 
 		if (this.places === null) {
-			this.say(BY_HAND);
+			this.say(remote.screen.getAllDisplays().length > 1 ? BY_HAND : ONE_SCREEN);
 			return;
 		}
 		if (this.screen !== null) await this.place(this.places, this.screen);
-		else await this.home(this.places);
+		else {
+			this.say(ONE_SCREEN);
+			await this.home(this.places);
+		}
 	}
 
 	/** Where the window opens. When that can't be arranged, it opens here and `place` moves it. */
@@ -207,9 +221,14 @@ export class Presentation {
 		if (!this.slideshow || !this.slideshow.isFullScreen()) return;
 		// Some other screen going is none of the slideshow's business.
 		const places = await placesHere().catch(() => null);
-		if (places && (this.placedOn === null || places.others.some((screen) => screen.id === this.placedOn?.id))) return;
+		if (stillThere(places?.others ?? null, this.placedOn)) return;
 		this.slideshow.setFullScreen(false);
-		this.say('The other screen is gone, so the slideshow is in a window here, on the same slide. It goes back when the screen does.');
+		// Only where Take the Floor can move it back.
+		this.say(
+			this.places === null
+				? 'The other screen is gone, so the slideshow is in a window here, on the same slide. When the screen is back, drag the slideshow to it and press F.'
+				: 'The other screen is gone, so the slideshow is in a window here, on the same slide. It goes back when the screen does.',
+		);
 		this.places?.lost(this.slideshow).catch((error: unknown) => console.error(error));
 	}
 
@@ -229,9 +248,7 @@ export class Presentation {
 			try {
 				const places = await placesHere();
 				if (places === null) return;
-				const screen = screenToUse(places.others);
-				// With a choice to make, nobody asked for one in the middle of a talk.
-				if (screen === 'ask') return;
+				const screen = screenToReturnTo(places.others, this.placedOn);
 				if (screen !== null) {
 					tried = true;
 					await this.place(places, screen);
@@ -279,7 +296,9 @@ export class Presentation {
 	/** Nothing for the room, and the note is yours to edit: what you change shows in your notes tab. */
 	private hide(): void {
 		this.blank = true;
+		this.editedWhileHidden = false;
 		const edited = () => {
+			this.editedWhileHidden = true;
 			window.clearTimeout(this.settling);
 			this.settling = window.setTimeout(() => void this.refresh(), SETTLE);
 		};
@@ -297,7 +316,15 @@ export class Presentation {
 		if (!this.blank || this.revealing) return;
 		this.revealing = true;
 		this.stopWatching();
-		await this.refresh();
+		// Without an edit the slides are as they were, so the room doesn't wait for pandoc.
+		if (this.editedWhileHidden) {
+			const done = await Promise.race([this.refresh().then(() => true), new Promise<false>((resolve) => window.setTimeout(() => resolve(false), REVEAL_WAIT))]);
+			if (!done) {
+				// Its answer, when it comes, is dropped: the slides don't change under the room.
+				this.latest++;
+				this.message = 'Making slides from your changes took too long, so they came back as they were. Hide them again to try once more.';
+			}
+		}
 		this.revealing = false;
 		if (this.ended || !this.blank) return;
 		this.blank = false;

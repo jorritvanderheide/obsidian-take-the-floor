@@ -1,6 +1,6 @@
 // Which template a note's slides use, and its CSS, read before any window opens.
 import { readFile } from 'fs/promises';
-import { FileSystemAdapter, getFrontMatterInfo, normalizePath, parseYaml, Platform, type App, type TFile } from 'obsidian';
+import { FileSystemAdapter, getFrontMatterInfo, MarkdownView, normalizePath, parseYaml, Platform, type App, type TFile } from 'obsidian';
 import { ExportError } from 'obsidian-citation-core';
 import { absoluteUrls, DEFAULT_TEMPLATE, folderAddress, hiddenFolder, templateFor, templatesIn, type Template, type TemplateRules } from '../core/templates';
 import { pickTemplate } from '../ui/template-picker';
@@ -21,21 +21,20 @@ export async function templateOf(context: Context, file: TFile, ask: boolean): P
 	const { app, settings } = context;
 	if (ask) await seed(app, settings.templateFolder);
 	const templates = templatesIn(app.vault.getFiles().map((each) => each.path), settings.templateFolder);
-	const choice = templateFor(app.metadataCache.getFileCache(file)?.frontmatter?.presentation, templates);
+	// The choice is written into the properties, which can't be done with a mistake in them.
+	const properties = await propertiesOf(app, file);
+	if (properties === null) throw new ExportError(brokenProperties(file.basename));
+	const choice = templateFor(properties.presentation, templates, ask);
 	if (choice.kind === 'use') return { template: choice.template && (await rulesOf(context, choice.template)) };
 	if (choice.kind === 'unknown') {
 		if (hiddenFolder(settings.templateFolder)) {
 			throw new ExportError(`${file.basename} asks for the template ${choice.name}, and Take the Floor can't find templates in ${settings.templateFolder}, because Obsidian doesn't show folders whose name starts with a dot. Choose another folder in Settings → Take the Floor → Template folder.`);
 		}
+		if (templates.length > 0) {
+			throw new ExportError(`${file.basename} asks for the template ${choice.name}, and there's no template by that name. Fix the name in the note's presentation property, or press Present to pick one.`);
+		}
 		throw new ExportError(`${file.basename} asks for the template ${choice.name}, and your template folder has no CSS files yet. Add ${choice.name}.css to ${settings.templateFolder}, or take the name out of the note's presentation property.`);
 	}
-	if (!ask) {
-		if (choice.missing === null) return { template: null };
-		throw new ExportError(`${file.basename} asks for the template ${choice.missing}, and there's no template by that name. Fix the name in the note's presentation property, or press Present to pick one.`);
-	}
-	// The choice is written into the properties, which can't be done with a mistake in them,
-	// and Obsidian reads no properties from such a note, which is why it's asked at all.
-	if (!(await propertiesRead(app, file))) throw new ExportError(brokenProperties(file.basename));
 	const picked = await pickTemplate(app, templates, choice.missing);
 	if (picked === undefined) return null;
 	if (picked === null) return { template: null };
@@ -60,15 +59,21 @@ async function seed(app: App, folder: string): Promise<void> {
 	await app.vault.create(normalizePath(`${folder}/${DEFAULT_TEMPLATE.file}`), DEFAULT_TEMPLATE.content);
 }
 
-/** Whether a note's properties are valid YAML, or it has none. */
-async function propertiesRead(app: App, file: TFile): Promise<boolean> {
-	const info = getFrontMatterInfo(await app.vault.read(file));
-	if (!info.exists) return true;
+/**
+ * A note's properties, or null when they aren't valid YAML. From the editor when
+ * the note is open there, as `renderTalk` reads it, since Obsidian's cache can
+ * be a moment behind what you just typed.
+ */
+async function propertiesOf(app: App, file: TFile): Promise<Record<string, unknown> | null> {
+	const view = app.workspace.getActiveViewOfType(MarkdownView);
+	const text = view?.file === file ? view.editor.getValue() : await app.vault.read(file);
+	const info = getFrontMatterInfo(text);
+	if (!info.exists) return {};
 	try {
-		parseYaml(info.frontmatter);
-		return true;
+		const parsed: unknown = parseYaml(info.frontmatter);
+		return typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, unknown>) : {};
 	} catch {
-		return false;
+		return null;
 	}
 }
 

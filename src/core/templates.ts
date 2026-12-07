@@ -19,22 +19,32 @@ export interface TemplateRules {
  * - `use`: this one, or null for the theme alone.
  * - `ask`: there are templates and the note doesn't name one of them. `missing` is
  *   the name it gave, if any, so the picker can say it's not there.
- * - `unknown`: the note names a template and there are none at all.
+ * - `unknown`: the note names a template and there are none at all, or, when
+ *   nothing may be asked, it names one that isn't there.
  */
 export type TemplateChoice = { kind: 'use'; template: Template | null } | { kind: 'ask'; missing: string | null } | { kind: 'unknown'; name: string };
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-/** What every path in `folder` starts with, without minding slashes around it: nothing for the vault itself. */
+/**
+ * What every path in `folder` starts with, without minding slashes around it,
+ * in lower case: nothing for the vault itself. The folder is found without
+ * minding capitals, since on macOS and Windows a folder typed with other
+ * capitals is the same folder.
+ */
 function folderPrefix(folder: string): string {
-	const base = folder.replace(/^\/+|\/+$/g, '');
+	const base = folder.replace(/^\/+|\/+$/g, '').toLowerCase();
 	return base === '' ? '' : `${base}/`;
 }
 
 /** Whether `path` is the folder itself or anything in it. */
 export function inFolder(path: string, folder: string): boolean {
-	const prefix = folderPrefix(folder);
-	return `${path}/`.startsWith(prefix);
+	return `${path}/`.toLowerCase().startsWith(folderPrefix(folder));
+}
+
+/** Whether two folders are the same one, without minding slashes around them or capitals. */
+export function sameFolder(a: string, b: string): boolean {
+	return folderPrefix(a) === folderPrefix(b);
 }
 
 /**
@@ -72,7 +82,7 @@ export function templatesIn(paths: string[], folder: string): Template[] {
 	const prefix = folderPrefix(folder);
 	const found: Template[] = [];
 	for (const css of paths) {
-		if (!css.startsWith(prefix)) continue;
+		if (!css.toLowerCase().startsWith(prefix)) continue;
 		const name = /^([^/]+)\.css$/i.exec(css.slice(prefix.length))?.[1]?.trim() ?? '';
 		if (name === '' || same(name, 'true') || same(name, 'false')) continue;
 		found.push({ name, css });
@@ -87,13 +97,14 @@ export function templatesIn(paths: string[], folder: string): Template[] {
  * name is matched without minding capitals. A number counts as a name, since
  * that's how YAML reads `presentation: 2024`.
  */
-export function templateFor(value: unknown, templates: Template[]): TemplateChoice {
+export function templateFor(value: unknown, templates: Template[], ask = true): TemplateChoice {
 	const written = typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
 	const name = same(written, 'true') || same(written, 'false') ? '' : written;
-	if (name === '') return templates.length > 0 ? { kind: 'ask', missing: null } : { kind: 'use', template: null };
+	// Without asking, as in the preview, a note that names none shows in the theme.
+	if (name === '') return templates.length > 0 && ask ? { kind: 'ask', missing: null } : { kind: 'use', template: null };
 	const found = templates.find((template) => same(template.name, name));
 	if (found) return { kind: 'use', template: found };
-	return templates.length > 0 ? { kind: 'ask', missing: name } : { kind: 'unknown', name };
+	return templates.length > 0 && ask ? { kind: 'ask', missing: name } : { kind: 'unknown', name };
 }
 
 /**

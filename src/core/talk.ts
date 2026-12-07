@@ -119,6 +119,16 @@ export function fitMessage({ cut, margin }: Fits): string {
 	return said.join(' ');
 }
 
+/**
+ * Whether a key held down is kept from the rest of Obsidian, so it does its one
+ * thing once: holding Esc can't reveal and then end, and holding B doesn't go on
+ * to type into the note it just released.
+ */
+export function holdsKey(key: string, blank: boolean, onTalk: boolean, vimEditing = false): boolean {
+	const shown = keyAction(key, false, onTalk);
+	return shown !== null && (!blank || shown === 'hide' || keyAction(key, true, onTalk, vimEditing) !== null);
+}
+
 /** What a key does during a talk. */
 export type KeyAction = 'next' | 'previous' | 'end' | 'hide' | 'reveal' | 'fullscreen';
 
@@ -128,10 +138,11 @@ export type KeyAction = 'next' | 'previous' | 'end' | 'hide' | 'reveal' | 'fulls
  * such as a paper you opened during questions, only a clicker's Page Down and Page Up
  * are, so a clicker always works and the rest of the keyboard is yours. While the
  * slides are hidden the keyboard is yours everywhere, for editing, and only a
- * clicker's keys and Esc bring them back.
+ * clicker's keys and Esc bring them back. With Vim's keys on in the note you're
+ * editing (`vimEditing`), Esc stays Vim's, and only the clicker's keys do.
  */
-export function keyAction(key: string, blank: boolean, onTalk: boolean): KeyAction | null {
-	if (blank) return key === 'PageDown' || key === 'PageUp' || key === 'Escape' ? 'reveal' : null;
+export function keyAction(key: string, blank: boolean, onTalk: boolean, vimEditing = false): KeyAction | null {
+	if (blank) return key === 'PageDown' || key === 'PageUp' || (key === 'Escape' && !vimEditing) ? 'reveal' : null;
 	if (!onTalk && key !== 'PageDown' && key !== 'PageUp') return null;
 	switch (key) {
 		case 'PageDown':

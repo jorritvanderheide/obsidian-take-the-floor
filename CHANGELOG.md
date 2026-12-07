@@ -30,6 +30,19 @@ What changed in each release of Take the Floor, newest first.
   It all shows on the screen, so the Speaker notes tab, the preview and the PDF now say it runs into the
   bottom margin, and the preview marks it in orange. A slide that really is cut off still gets the
   red mark and the same message as before.
+- With one screen, the Speaker notes tab says so, and that a projector showing the same screen shows
+  your notes too.
+- After a cable comes out with more than one other screen, the slideshow goes back to the screen it
+  was on. On Wayland desktops other than niri, the message says to drag it back, since Take the Floor
+  can't move it there.
+- Showing the slides again after hiding them is instant when you didn't edit the note. After an edit,
+  it waits at most ten seconds for pandoc, and otherwise brings the slides back as they were.
+- A dialog or menu opened in the slideshow's window shows over the slides, where you can close it.
+  Before, it was hidden under them and held on to the clicker's keys.
+- With Vim key bindings on, Esc in your note stays Vim's while the slides are hidden.
+- A message in the Speaker notes tab no longer rebuilds the slide on screen, so a video or GIF on it
+  keeps playing.
+- On niri, a screen that's switched off isn't offered for the slides.
 
 ## 0.2.0
 

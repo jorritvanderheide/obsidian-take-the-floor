@@ -53,7 +53,9 @@ Take the Floor needs Obsidian 1.13 or later, on desktop. Two things are optional
 
 ## 2 Getting started
 
-1. **Write a talk.** Any note works. Put a line of `---` between slides, with a
+1. **Point it at your bibliography.** In Settings → Take the Floor, set **Bibliography** to the
+   .bib file Better BibTeX keeps up to date. Without it, every link shows as its text.
+2. **Write a talk.** Any note works. Put a line of `---` between slides, with a
    blank line above it:
 
    ```markdown
@@ -68,15 +70,15 @@ Take the Floor needs Obsidian 1.13 or later, on desktop. Two things are optional
    Words for the room. %%And something only you can see.%%
    ```
 
-2. **Look at it.** Run **Preview slides** to see every slide in a tab, which updates
+3. **Look at it.** Run **Preview slides** to see every slide in a tab, which updates
    when the note is saved.
-3. **Present it.** Run **Present**. To have a button for it in the note's title bar,
+4. **Present it.** Run **Present**. To have a button for it in the note's title bar,
    give the note the property `presentation: true`. The first time, Take the Floor makes
    the folder `Templates/Take the Floor` with a plain template in it, and asks which
    template this talk should use. [Section 6.4](#64-templates) explains.
 
-With a second screen, the slides fill it and your notes open in the Speaker notes tab,
-next to your note. With one screen, the slides stay in a window, so you can rehearse. Before a
+With a second screen, the slides fill it and your notes open in the Speaker notes tab, in
+the same group of tabs as your note. With one screen, the slides stay in a window, so you can rehearse. Before a
 talk, try it once on the computer you'll use, so that pandoc is there when the room
 has no internet.
 
@@ -157,8 +159,8 @@ If you want to work on the plugin:
   photo's shape. [Section 6.1](#61-what-happens-to-your-note) shows how.
 - **A preview as you write** - **Preview slides** shows every slide, and marks one that's
   cut off at the bottom or comes close to the edge.
-- **Your look** - Slides follow your Obsidian theme, and your CSS snippets reach them.
-  [Section 6.3](#63-changing-how-slides-look) has the names.
+- **Your look** - Slides use the template you pick, or your Obsidian theme with **No template**.
+  Your CSS snippets reach them too. [Section 6.3](#63-changing-how-slides-look) has the names.
 - **A template for each kind of talk** - A template is a CSS file that only the talks using it
   get, like your university's look for a conference and a plain one for the lab meeting. Pick one
   the first time you present a note, and the note remembers it. Each CSS file in
@@ -170,20 +172,22 @@ If you want to work on the plugin:
   you choose.
 - **The reference at the foot** - Each slide has the full reference of what it cites, since
   nobody can turn back to an earlier slide. A closing slide lists them all.
-- **Before you start** - A link that would come out as plain text is listed first.
+- **Missing citations listed first** - With a bibliography set, a link that would come out as plain
+  text is listed before the talk starts.
 
 ### 5.3 During the talk
 
 - **Your notes on your screen** - The Speaker notes tab shows the slide on the screen, the next one, a
   timer and your notes. Click the next slide to move on to it. A link in your notes opens
   that note, such as a paper during the questions.
-- **A clicker just works** - Its Page Down and Page Up change slides wherever your cursor
-  is, even in another note.
+- **A clicker just works** - Its Page Down and Page Up change slides anywhere in Obsidian, as
+  long as one of its windows is the active one, even in another note.
 - **Fix something in the middle** - Hide the slides, edit your note, and check the slide in
   the Speaker notes tab. When you show them again, the room sees the new version.
 - **No lock screen** - Your computer stays awake while the talk runs.
-- **A cable that comes out** - The slides drop into a window so that they don't cover your
-  notes, on the same slide, and go back when the screen does.
+- **A cable that comes out** - The slides drop into a window on the same slide, so they don't
+  cover your notes. They go back by themselves when the screen does, apart from on Wayland
+  desktops other than niri, where you drag them back.
 
 ### 5.4 For after the talk
 
@@ -248,14 +252,15 @@ a paper you open during questions, the keyboard is yours there, apart from Page 
 Up. Those change slides from anywhere, because that's what a clicker sends.
 
 While the slides are hidden, the keyboard is yours for editing. Esc, Page Up, Page Down or
-the eye button bring the slides back on the same slide, so a clicker does too. From Obsidian's
+the eye button bring the slides back on the same slide, so a clicker does too. With Vim key
+bindings on, Esc in your note stays Vim's, and the clicker or the eye button brings them back. From Obsidian's
 main window, the Speaker notes tab comes to the front again. Other keys
 go to whatever has the cursor, and a dialog you open keeps its keys.
 
 ### 6.3 Changing how slides look
 
-Slides follow your theme. To change them, add a
-[CSS snippet](https://help.obsidian.md/snippets) with these names:
+With **No template**, slides follow your theme. To change them, in a template or a
+[CSS snippet](https://help.obsidian.md/snippets), use these names:
 
 | Name | What it is |
 | --- | --- |
@@ -340,9 +345,10 @@ to start a second template. A template uses the names from
 Its rules reach only the slides of a talk that uses it, on the screen, in the Speaker notes tab, in
 **Preview slides** and in the PDF. A picture next to the CSS file, like `logo.png` above, is
 found from there. Fonts installed on your computer work, and so does `@font-face` with a font
-file next to the CSS file. `@import` and `@property` don't. A rule that depends on something
-outside the slides needs `&` where the slides are, like `.theme-dark & .slide`. A rule that puts
-`&` somewhere else can reach the rest of Obsidian, so keep it in front of the slides.
+file next to the CSS file. `@import` and `@property` don't.
+
+To style the slides only under a dark theme, write `.theme-dark & .slide`. The `&` stands for the
+slides, so keep it right before `.slide`. Put somewhere else, it can reach the rest of Obsidian.
 
 A note picks its template with its `presentation` property:
 
@@ -357,7 +363,8 @@ A note picks its template with its `presentation` property:
   the empty folder for this. When the folder is gone, Take the Floor makes it again with
   `Default.css`.
 
-Only the CSS files directly in the folder count, so a font's CSS can go in a folder inside it.
+Only the CSS files directly in the folder count, so font files and pictures can go in a folder
+inside it, like `url(fonts/Source.woff2)`.
 A file called `true.css` or `false.css` is left out, because `presentation: true` already means
 a note is a presentation.
 
@@ -417,7 +424,7 @@ During a talk:
 
 | Setting | Default | |
 | --- | --- | --- |
-| **Template folder** | `Templates/Take the Floor` | Each CSS file in this folder is a template for your slides, with the same names as a CSS snippet. A note with `presentation: Conference` in its properties uses `Conference.css`. |
+| **Template folder** | `Templates/Take the Floor` | Each CSS file in this folder is a template for your slides. It uses the same class names as a CSS snippet, like `.take-the-floor-stage`. A note with `presentation: Conference` in its properties uses `Conference.css`. |
 
 <br/>
 
@@ -443,8 +450,8 @@ property, so a link to one of them cites that paper on your slide.
 
 ### 9.3 Loose Ends
 
-[Loose Ends](https://community.obsidian.md/plugins/loose-ends) makes new notes from templates.
-A template with `presentation: true` in its properties gives every new talk its Present button.
+[Loose Ends](https://community.obsidian.md/plugins/loose-ends) makes new notes from note templates.
+A note template with `presentation: true` in its properties gives every new talk its Present button.
 With the name of one of your slide templates there instead, like `presentation: Conference`, every
 new talk uses that look too.
 
@@ -461,12 +468,13 @@ anywhere. It connects to the internet for three things:
   fingerprint of the file's contents.
 - **Something from the web on a slide:** With `![](https://…/figure.png)` in your note, the slideshow
   window loads it from that site, as any web page would, and the same goes for a video, an embedded
-  page or a style in HTML you wrote in your note. That site can see your address. A talk's images
+  page or a style in HTML you wrote in your note. That site can see your IP address, your
+  computer's address on the internet. A talk's images
   load when it starts, to measure the slides, and when you preview or export. Images in your vault
   stay on your computer.
-- **Something from the web in a template:** A `url()` in a template's CSS that starts with
-  `https://`, such as a font or a logo, loads from that site when a talk with that template is
-  shown. That site can see your address. A file next to the CSS file stays on your computer.
+- **Something from the web in a template:** A `url()` in a template's CSS with a web address in
+  it, such as a font or a logo, loads from that site when a talk with that template is shown.
+  That site can see your IP address. A file next to the CSS file stays on your computer.
 
 ### 10.1 What it reads
 
@@ -474,12 +482,14 @@ anywhere. It connects to the internet for three things:
   keys of the notes it links to, and the images it shows. When a snippet or template turns on dithering, it
   reads those image files from your vault too, to make the grey version.
 - **Templates:** The names of the files in your **Template folder**, to see which templates you
-  have, and the CSS file of the template a talk uses, when you present, preview or export it.
+  have, and the CSS file of the template a talk uses, with the pictures and fonts it points to,
+  when you present, preview or export it.
 - **Bibliography:** The `.bib` file you set in **Bibliography**.
 - **Citation style:** From Zotero's styles folder (`~/Zotero/styles`), or the `.csl` file you set.
 - **Obsidian's settings:** Whether strict line breaks are on, from the vault's `app.json`.
-- **The settings tab:** The path and properties of every note, while it's open, to say when your
-  **Papers folder** has no notes or no note has your **Citation key property**. Also the names of
+- **The settings tab:** The path and properties of every note, when Obsidian starts, while the tab
+  is open, and when your template folder changes, to say when your **Papers folder** has no notes or
+  no note has your **Citation key property**. Nothing keeps them. Also the names of
   the files in your **Template folder**, to list your templates.
 - **Open notes:** The properties of each open note, to see whether it has a `presentation` property.
 - **Your screens:** The screens Obsidian can see, when you press Present and when one comes or goes.

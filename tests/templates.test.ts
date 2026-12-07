@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { absoluteUrls, changesTemplates, DEFAULT_TEMPLATE, folderAddress, hiddenFolder, inFolder, templateFolderStatus, urlsIn, scopedCss, templateFor, templatesIn, type Template } from '../src/core/templates';
+import { absoluteUrls, changesTemplates, DEFAULT_TEMPLATE, folderAddress, hiddenFolder, inFolder, sameFolder, templateFolderStatus, urlsIn, scopedCss, templateFor, templatesIn, type Template } from '../src/core/templates';
 
 const conference: Template = { name: 'Conference', css: 'Templates/conference.css' };
 const lab: Template = { name: 'Lab meeting', css: 'Templates/lab.css' };
@@ -34,6 +34,12 @@ describe('templateFor', () => {
 		expect(templateFor('true', [])).toEqual({ kind: 'use', template: null });
 	});
 
+	it('asks nothing when it may not, showing the theme or saying the name is not there', () => {
+		expect(templateFor(true, [conference], false)).toEqual({ kind: 'use', template: null });
+		expect(templateFor('Defence', [conference], false)).toEqual({ kind: 'unknown', name: 'Defence' });
+		expect(templateFor('conference', [conference], false)).toEqual({ kind: 'use', template: conference });
+	});
+
 	it('reads a number as the name YAML made it', () => {
 		const year: Template = { name: '2024', css: 'a.css' };
 		expect(templateFor(2024, [year])).toEqual({ kind: 'use', template: year });
@@ -56,6 +62,10 @@ describe('templatesIn', () => {
 
 	it('reads the folder without minding slashes around it', () => {
 		expect(templatesIn(['Templates/Take the Floor/Lab.css'], '/Templates/Take the Floor/')).toEqual([{ name: 'Lab', css: 'Templates/Take the Floor/Lab.css' }]);
+	});
+
+	it('finds the folder without minding capitals', () => {
+		expect(templatesIn(['Templates/Take the Floor/Lab.css'], 'templates/take the floor')).toEqual([{ name: 'Lab', css: 'Templates/Take the Floor/Lab.css' }]);
 	});
 
 	it('takes the vault itself when the folder is only a slash', () => {
@@ -81,6 +91,16 @@ describe('inFolder', () => {
 	it('leaves out a folder that only starts the same, and the folder around it', () => {
 		expect(inFolder('Templates/Take the Floor 2/Other.css', 'Templates/Take the Floor')).toBe(false);
 		expect(inFolder('Templates', 'Templates/Take the Floor')).toBe(false);
+	});
+});
+
+describe('sameFolder', () => {
+	it('is the same folder whatever the capitals and slashes', () => {
+		expect(sameFolder('Templates/Take the Floor', '/templates/take the floor/')).toBe(true);
+	});
+
+	it('tells two folders apart', () => {
+		expect(sameFolder('Templates/Take the Floor', 'Templates')).toBe(false);
 	});
 });
 

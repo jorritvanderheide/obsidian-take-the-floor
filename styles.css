@@ -9,6 +9,13 @@
 	background: var(--background-primary);
 }
 
+/* A dialog or menu you open in the slideshow's window comes over the slides, where you can see it
+   and close it: under them, it would hold on to the clicker's keys unseen. A notice stays under
+   them, out of the room's sight. */
+body:has(.take-the-floor-room) :is(.modal-container, .menu, .suggestion-container) {
+	z-index: 1001;
+}
+
 /* Around the slideshow, for its template, without a box of its own. */
 .take-the-floor-scope {
 	display: contents;
@@ -171,8 +178,7 @@
 
 /* Black whatever a theme, snippet or template gives the room: its rules come later than these,
    and the room sees whatever wins. */
-.take-the-floor-room.take-the-floor-blank,
-.take-the-floor-frame.take-the-floor-blank {
+.take-the-floor-room.take-the-floor-blank {
 	background: #000 !important;
 }
 

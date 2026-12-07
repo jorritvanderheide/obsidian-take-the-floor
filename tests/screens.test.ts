@@ -1,7 +1,47 @@
 import { describe, expect, it } from 'vitest';
-import { otherOutputs, placeAbove, placing, screenToUse, windowTitled, type NiriOutput, type NiriWindow } from '../src/core/screens';
+import { otherOutputs, placeAbove, placing, screenToReturnTo, screenToUse, stillThere, windowTitled, type NiriOutput, type NiriWindow } from '../src/core/screens';
 
 const window = (id: number, title: string, focused = false): NiriWindow => ({ id, title, workspace_id: id * 10, is_focused: focused });
+
+describe('stillThere', () => {
+	const projector = { id: 'DP-1', label: 'Projector' };
+	const monitor = { id: 'DP-2', label: 'Monitor' };
+
+	it('knows the slideshow\'s screen is still there when another one goes', () => {
+		expect(stillThere([projector], projector)).toBe(true);
+	});
+
+	it('knows it went when it isn\'t among the screens', () => {
+		expect(stillThere([monitor], projector)).toBe(false);
+		expect(stillThere([], projector)).toBe(false);
+	});
+
+	it('counts it as gone when the screens can\'t be known', () => {
+		expect(stillThere(null, projector)).toBe(false);
+	});
+
+	it('leaves a slideshow nobody placed alone', () => {
+		expect(stillThere([], null)).toBe(true);
+	});
+});
+
+describe('screenToReturnTo', () => {
+	const projector = { id: 'DP-1', label: 'Projector' };
+	const monitor = { id: 'DP-2', label: 'Monitor' };
+
+	it('goes back to the screen it was on, with others there too', () => {
+		expect(screenToReturnTo([monitor, projector], projector)).toBe(projector);
+	});
+
+	it('takes the only other screen when it wasn\'t on one', () => {
+		expect(screenToReturnTo([projector], null)).toBe(projector);
+	});
+
+	it('doesn\'t choose between screens in the middle of a talk', () => {
+		expect(screenToReturnTo([monitor, projector], null)).toBeNull();
+		expect(screenToReturnTo([], projector)).toBeNull();
+	});
+});
 
 describe('placing', () => {
 	it('asks niri when it is running', () => {
@@ -49,6 +89,11 @@ describe('otherOutputs', () => {
 
 	it('goes the other way at a desk, where Obsidian is on the monitor', () => {
 		expect(otherOutputs(outputs, workspaces, window(2, 'Note')).map((screen) => screen.id)).toEqual(['eDP-1']);
+	});
+
+	it('leaves out a screen that is switched off', () => {
+		const off = { ...outputs, 'DP-1': { ...output('DP-1', 'Spare'), logical: null } };
+		expect(otherOutputs(off, workspaces, window(1, 'Note')).map((screen) => screen.id)).toEqual(['HDMI-1']);
 	});
 
 	it('has nothing else on one screen', () => {

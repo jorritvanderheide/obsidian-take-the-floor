@@ -287,22 +287,35 @@ export async function slidesFit(parent: HTMLElement, slides: Slide[]): Promise<F
 let scopes = 0;
 
 /**
- * A template's rules on the slides inside `el`, until the function this returns
- * takes them off. Through a stylesheet `el`'s own window adopts, which only that
- * window can make, since a plugin may not add a `<style>` element. Each call
- * has a class of its own, so a talk and a preview with different templates can
- * share a window.
+ * A template's rules on the slides inside `els`, until the function this returns
+ * takes them off. `els` hold slides and nothing else, so a caption beside a
+ * slide keeps Obsidian's look. Through a stylesheet their window adopts, which
+ * only that window can make, since a plugin may not add a `<style>` element.
+ * Each call has a class of its own, so a talk and a preview with different
+ * templates can share a window.
  */
-export function applyTemplate(el: HTMLElement, template: TemplateRules | null): () => void {
-	if (template === null) return () => undefined;
+export function applyTemplate(els: HTMLElement | HTMLElement[], template: TemplateRules | null): () => void {
+	const all = Array.isArray(els) ? els : [els];
+	const first = all[0];
+	if (template === null || first === undefined) return () => undefined;
 	const scope = `take-the-floor-template-${++scopes}`;
-	const doc = el.doc;
-	const sheet = new (el.win as Window & { CSSStyleSheet: typeof CSSStyleSheet }).CSSStyleSheet();
+	const doc = first.doc;
+	const sheet = new (first.win as Window & { CSSStyleSheet: typeof CSSStyleSheet }).CSSStyleSheet();
 	sheet.replaceSync(scopedCss(template.rules, `.${scope}`));
-	el.addClass(scope);
+	for (const el of all) el.addClass(scope);
 	doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, sheet];
 	return () => {
-		el.removeClass(scope);
+		for (const el of all) el.removeClass(scope);
 		doc.adoptedStyleSheets = doc.adoptedStyleSheets.filter((each) => each !== sheet);
 	};
+}
+
+/**
+ * A stage in a frame, inside a box of its own that a template's rules can be
+ * put on, with nothing else in it. It takes no room: the stage still lies on
+ * the frame.
+ */
+export function createFramedStage(frame: HTMLElement): { scope: HTMLElement; stage: HTMLElement } {
+	const scope = frame.createDiv({ cls: 'take-the-floor-scope' });
+	return { scope, stage: createStage(scope) };
 }

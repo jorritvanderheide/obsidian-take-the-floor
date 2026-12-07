@@ -2,7 +2,7 @@
 import { Component, ItemView, MarkdownRenderer, setIcon, type WorkspaceLeaf } from 'obsidian';
 import type { Presentation } from '../commands/presentation';
 import { clock, fitMessage, type Slide } from '../core/talk';
-import { applyTemplate, createStage, ditherImages, fitStage, showOnStage, slidesFit } from './stage';
+import { applyTemplate, createFramedStage, createStage, ditherImages, fitStage, showOnStage, slidesFit } from './stage';
 
 export const SLIDESHOW_VIEW = 'take-the-floor-slideshow';
 export const NOTES_VIEW = 'take-the-floor-notes';
@@ -19,6 +19,8 @@ export class SlideshowView extends ItemView {
 	private stage: HTMLElement | null = null;
 	/** The slides last measured for fit: they change while the screen is blank. */
 	private measured: Slide[] | null = null;
+	/** What's on the stage, so a message or a measurement doesn't build the slide again in front of the room. */
+	private shown: string | null | undefined = undefined;
 	private stop: (() => void) | null = null;
 	private pointerTimer = 0;
 	private untemplate: () => void = () => undefined;
@@ -79,8 +81,12 @@ export class SlideshowView extends ItemView {
 		const slide = talk.slides[talk.index];
 		if (!this.room || !this.stage || !slide) return;
 		this.room.toggleClass('take-the-floor-blank', talk.blank);
-		showOnStage(this.stage, talk.blank ? null : slide.html);
-		void ditherImages(this.stage);
+		const html = talk.blank ? null : slide.html;
+		if (html !== this.shown) {
+			this.shown = html;
+			showOnStage(this.stage, html);
+			void ditherImages(this.stage);
+		}
 		void this.measure(talk);
 	}
 
@@ -103,8 +109,10 @@ export class NotesView extends ItemView {
 	private timer: HTMLElement | null = null;
 	private message: HTMLElement | null = null;
 	private warning: HTMLElement | null = null;
-	private now: { frame: HTMLElement; stage: HTMLElement; caption: HTMLElement } | null = null;
-	private next: { frame: HTMLElement; stage: HTMLElement; caption: HTMLElement } | null = null;
+	private now: { frame: HTMLElement; stage: HTMLElement; caption: HTMLElement; shown?: string | null } | null = null;
+	private next: { frame: HTMLElement; stage: HTMLElement; caption: HTMLElement; shown?: string | null } | null = null;
+	/** The notes on show, so they're only rendered again when they change. */
+	private shownNotes: string | null = null;
 	/** On the slide you're watching while the room sees nothing. */
 	private hiddenMark: HTMLElement | null = null;
 	private body: HTMLElement | null = null;
@@ -152,16 +160,19 @@ export class NotesView extends ItemView {
 		this.warning = this.contentEl.createDiv({ cls: 'take-the-floor-notes-message' });
 
 		const frames = this.contentEl.createDiv({ cls: 'take-the-floor-notes-frames' });
-		// The slides only: your notes below them keep the look of the rest of Obsidian.
-		this.untemplate = applyTemplate(frames, talk.template);
+		const scopes: HTMLElement[] = [];
 		const frame = (caption: string, cls: string) => {
 			const box = frames.createDiv({ cls: ['take-the-floor-notes-slide', cls] });
 			const label = box.createDiv({ cls: 'take-the-floor-notes-caption', text: caption });
 			const el = box.createDiv({ cls: 'take-the-floor-frame' });
-			return { frame: el, stage: createStage(el), caption: label };
+			const { scope, stage } = createFramedStage(el);
+			scopes.push(scope);
+			return { frame: el, stage, caption: label };
 		};
 		this.now = frame('On the screen', 'take-the-floor-notes-now');
 		this.next = frame('Next', 'take-the-floor-notes-next');
+		// The slides only: the captions, the mark and your notes keep the look of the rest of Obsidian.
+		this.untemplate = applyTemplate(scopes, talk.template);
 		// Clicking it moves on to it, and a link on that slide doesn't open.
 		this.registerDomEvent(this.next.frame, 'click', (event) => {
 			event.preventDefault();
@@ -201,15 +212,24 @@ export class NotesView extends ItemView {
 
 		const following = talk.slides[talk.index + 1];
 		// Still here while the room sees nothing, to watch your changes on.
-		showOnStage(this.now.stage, slide.html);
-		void ditherImages(this.now.stage);
+		if (this.now.shown !== slide.html) {
+			this.now.shown = slide.html;
+			showOnStage(this.now.stage, slide.html);
+			void ditherImages(this.now.stage);
+		}
 		this.now.caption.setText(talk.blank ? 'Hidden, so you can edit it. Press Esc to show it.' : 'On the screen');
 		this.hiddenMark?.toggle(talk.blank);
-		showOnStage(this.next.stage, following?.html ?? null);
-		void ditherImages(this.next.stage);
+		const next = following?.html ?? null;
+		if (this.next.shown !== next) {
+			this.next.shown = next;
+			showOnStage(this.next.stage, next);
+			void ditherImages(this.next.stage);
+		}
 		this.next.frame.toggleClass('take-the-floor-frame-end', following === undefined);
 		this.next.caption.setText(following === undefined ? 'That was the last slide' : 'Next');
 
+		if (slide.notes === this.shownNotes) return;
+		this.shownNotes = slide.notes;
 		this.body.empty();
 		if (this.rendered) this.removeChild(this.rendered);
 		this.rendered = this.addChild(new Component());

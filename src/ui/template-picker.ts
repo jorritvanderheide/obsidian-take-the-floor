@@ -15,7 +15,7 @@ class TemplatePicker extends SuggestModal<Template | null> {
 		super(app);
 		this.setPlaceholder(missing === null ? 'Which template should these slides use?' : `There's no template called ${missing}. Which one should these slides use?`);
 		this.setInstructions([
-			{ command: '↵', purpose: 'to use it and save it in the note' },
+			{ command: '↵', purpose: 'to use it' },
 			{ command: 'esc', purpose: 'to cancel' },
 		]);
 	}

@@ -46,6 +46,16 @@ The file that came back from GitHub isn't exactly the one Take the Floor was tes
 Floor didn't keep it or run it. Try again later. If it keeps happening, install pandoc from
 [pandoc.org](https://pandoc.org/installing.html).
 
+### "Pandoc stopped before it finished, without saying why. Try again, and if it keeps happening, please open an issue."
+
+Pandoc ended without an error of its own, often because the computer was short of memory, or something
+stopped it. Try again. If it keeps happening, please open an issue with the note, or a copy of it that
+still does it.
+
+### "Pandoc stopped without saying why (exit code …). Try again, and if it keeps happening, please open an issue."
+
+The same, with pandoc's exit code in the brackets, which helps when you open an issue.
+
 ### "There's no bibliography at …"
 
 The file in **Bibliography** isn't there. Point the setting at your Better BibTeX export, or clear it
@@ -75,6 +85,12 @@ the start of its name, and move your CSS files there.
 for example after you renamed its CSS file. Fix the name in the property, or press **Present**, which
 asks which template to use and puts it there.
 
+### "There's no template called …. Which one should these slides use?"
+
+The note's `presentation` property names a template your template folder doesn't have, for example
+after you renamed or moved its CSS file. Pick one, and its name goes in the property, in place of the
+old one.
+
 ### "The properties of … have a mistake in them, so Take the Floor can't present it."
 
 The block at the top of your note isn't valid. Open the note in source mode, where Obsidian shows
@@ -88,6 +104,12 @@ slide break does this too.
 Take the Floor only sees one screen, or your desktop doesn't let an app move its window. Check that
 your system sees the other screen. Then drag the slideshow across, and press F to make it fill the
 screen. On Wayland desktops other than niri, this is the only way.
+
+### "Take the Floor sees one screen, so the slides are in a window here. If a projector shows this same screen, the room sees your notes too, so set it to extend your desktop."
+
+The projector, or your system, mirrors your screen, so there's no second screen to put the slides on.
+That's fine for rehearsing. For a talk, set the display to extend your desktop, in your system's display
+settings or with the projector key on your keyboard, then end the talk and press Present again.
 
 ### "Take the Floor can't move windows on this desktop. Drag the slideshow to the other screen, and press F to make it fill the screen."
 
@@ -107,7 +129,9 @@ your laptop. Move Obsidian to the screen you want to keep, end the talk, and pre
 ### "The other screen is gone, so the slideshow is in a window here, on the same slide."
 
 The cable came out, or the screen turned off. The slides leave fullscreen so that they don't cover your
-notes, and they go back by themselves when the screen returns. Press F if they don't fill it.
+notes, and they go back by themselves when the screen returns. Press F if they don't fill it. On a
+Wayland desktop other than niri, the message says to drag them back yourself, since an app can't move
+its window there.
 
 ### The other screen says "no signal" for a moment
 
@@ -122,12 +146,12 @@ It needs a blank line above it, or a heading. Directly under a line of text, `--
 heading, as it does in Obsidian. It also has to start at the beginning of the line, and it does nothing
 in a code block, a quote, a list or a `:::` block. `***` is a line on the slide and never a new one.
 
-### My `---` is only a divider. Can I keep it out of the slides?
+### My `---` is only a divider. How do I keep it from starting a new slide?
 
 A normal note can have `---` in it, and nothing happens unless you press **Present**. To keep a line in a
 talk, write `***`.
 
-### Why has this note no Present button?
+### Why doesn't this note have a Present button?
 
 The button shows on a note with the property `presentation: true`, or with the name of a template there,
 because plenty of notes have a `---` that's only a divider. **Present** still works on any note, from the command palette, the ribbon or the
@@ -162,9 +186,10 @@ notes, PDFs and Dataview, Tasks and Bases blocks are left out. An image of the d
 
 ### How do I make my slides light on a dark theme, or add a logo?
 
-Add a CSS snippet with the names in [section 6.3 of the README](README.md#63-changing-how-slides-look).
-Slides follow your theme, which may be hard to read on a projector, so check it in the room. For a look
-that only some talks get, make a template instead.
+The built-in `Default.css` template is light. With **No template**, slides follow your theme, which may
+be hard to read on a projector, so check it in the room. To change them, add a CSS snippet or a template
+with the names in [section 6.3 of the README](README.md#63-changing-how-slides-look). The example in
+[section 6.4](README.md#64-templates) adds a logo.
 
 ### How do I give one talk a different look from the others?
 
@@ -177,13 +202,14 @@ can also type it there yourself.
 
 Its rules only reach the slides of a talk that uses it, so a rule for `body` or the rest of Obsidian
 does nothing. Start each rule from `.take-the-floor-stage`, as in the README. A rule that depends on
-something outside the slides, like a dark theme, needs `&` where the slides are: `.theme-dark & .slide`.
+something outside the slides, like a dark theme, needs `&` right before `.slide`. The `&` stands for
+the slides, as in `.theme-dark & .slide`.
 
 ### Can I stop it from asking which template to use?
 
 It asks when you have templates and a note doesn't name one. Name a template in the note's `presentation`
 property, or in the note template you make new talks from, and it won't ask. **No template** isn't saved,
-so a note that should use your theme alone is asked again each time. To never be asked, take the CSS
+so for a note that should use your theme alone you're asked again each time. To never be asked, take the CSS
 files out of your template folder and keep the empty folder. A note that already names a template then
 stops with "… asks for the template …, and your template folder has no CSS files yet.", so take the
 name out of its `presentation` property.
@@ -204,15 +230,16 @@ gets the style's short form, with the full one on the closing slide.
 
 ### My clicker doesn't change slides
 
-A clicker sends Page Down and Page Up, which should work wherever your cursor is. Check that the talk is
+A clicker sends Page Down and Page Up, which work anywhere in Obsidian, as long as one of its windows is
+the active one. Check that the talk is
 still running, and that no dialog is open, since a dialog keeps its keys. If yours sends something else,
 please open an issue with what it sends.
 
 ### Can I edit a slide during the talk?
 
 Yes. Hide the slides with B, the full stop or the eye button. The keyboard is then yours for your note, and
-the slide changes in the Speaker notes tab about a second after you stop typing. The Speaker notes tab sits next to your
-note, so drag it beside the note to watch the slide while you type. Esc, your clicker or the eye button
+the slide changes in the Speaker notes tab about a second after you stop typing. The Speaker notes tab opens in the same
+group of tabs as your note, so drag it to the side to watch the slide while you type. Esc, your clicker or the eye button
 brings the slides back, with your changes. If you were in Obsidian's main window, the Speaker notes tab comes to
 the front again. While they show, the slides don't change, so nobody watches you type.
 
@@ -220,6 +247,22 @@ the front again. While they show, the slides don't change, so nobody watches you
 
 Pandoc couldn't make slides from the note as it is now. The brackets say why. Fix it and carry on, or
 show the slides. The last ones that worked stay.
+
+### "Making slides from your changes took too long, so they came back as they were. Hide them again to try once more."
+
+Showing the slides again waits up to ten seconds for pandoc to make them from your changes, so the room
+doesn't look at a black screen for longer. The slides are as they were before you hid them. Hide them
+again, and show them once pandoc has had more time.
+
+### Esc doesn't bring the slides back
+
+With Vim key bindings on, Esc in your note is Vim's while the slides are hidden. Use the clicker, Page
+Down, Page Up or the eye button.
+
+### A dialog shows on the slides
+
+A dialog or menu you open while the slideshow's window is active opens there, over the slides, so you can
+see it and close it. The room sees it too. Press Esc, then click Obsidian's main window first next time.
 
 ### Esc ended my talk
 
@@ -240,8 +283,9 @@ on do not disturb before a talk.
 
 ### "… is inside your vault. Take the Floor doesn't save exports there. Please save it somewhere outside the vault."
 
-An export is a file Take the Floor makes, and your vault is for what you write. The only file it puts
-there is `Default.css`, when your template folder isn't there yet. Save the PDF somewhere else, and drag
+An export is a file Take the Floor makes, and your vault is for what you write. Apart from its settings,
+it only writes `Default.css`, when your template folder isn't there yet, and a template's name in a
+note's `presentation` property. Save the PDF somewhere else, and drag
 it in if you want it there.
 
 ### Does the PDF have my notes in it?
@@ -250,5 +294,5 @@ No. They're taken out before the slides are made.
 
 ### The PDF is dark
 
-It follows your theme, as your slides do. To change it, use a CSS snippet, or switch your theme before you
-export.
+It uses the talk's template, as your slides do. With **No template**, it follows your theme. To change it,
+pick a light template, use a CSS snippet, or switch your theme before you export.
