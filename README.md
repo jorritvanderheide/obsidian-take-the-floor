@@ -377,6 +377,11 @@ the preview, it shows the next time you save the note.
 - **On niri, Windows, macOS and X11,** the slides go to the other screen by themselves and
   fill it. With more than one other screen, it asks which. I test this on niri. I haven't
   tried it on a real second screen on the others yet.
+- **Your own screens,** like the monitor on your desk, can be marked under Settings → Take the
+  Floor → **Your screens**. While another screen is there too, such as a projector, the slides go
+  to that one without asking, and go back to it when its cable comes out and back in. With only
+  your own screens, they go to one of them as before. Each screen Take the Floor sees has a
+  switch there, and one you marked stays in the list when it isn't connected, until you turn it off.
 - **On other Wayland desktops,** an app can't move its own window. Drag the slideshow to the
   other screen, and press F.
 - **With one screen,** the slideshow is a normal window.
@@ -425,6 +430,12 @@ During a talk:
 | Setting | Default | |
 | --- | --- | --- |
 | **Template folder** | `Templates/Take the Floor` | Each CSS file in this folder is a template for your slides. It uses the same class names as a CSS snippet, like `.take-the-floor-stage`. A note with `presentation: Conference` in its properties uses `Conference.css`. |
+
+**Screens**
+
+| Setting | Default | |
+| --- | --- | --- |
+| **Your screens** | None | Turn on the screens that are yours, like the monitor on your desk. When another screen is there too, such as a projector, the slides go to that one without asking. With only your screens, the slides go to one of them as before. |
 
 <br/>
 
@@ -492,7 +503,8 @@ anywhere. It connects to the internet for three things:
   no note has your **Citation key property**. Nothing keeps them. Also the names of
   the files in your **Template folder**, to list your templates.
 - **Open notes:** The properties of each open note, to see whether it has a `presentation` property.
-- **Your screens:** The screens Obsidian can see, when you press Present and when one comes or goes.
+- **Your screens:** The screens Obsidian can see, with their names and, on niri, their serial
+  numbers, when Obsidian starts, when you press Present and when one comes or goes.
 - **On niri:** The list of screens, workspaces and windows, with each window's title, of all your
   apps, to find the slideshow and the screen it goes to. Nothing keeps them.
 - **Your PATH:** each folder on it, for a pandoc installed there.
@@ -529,7 +541,8 @@ And outside your vault:
 
 ### 10.3 What it stores
 
-- **Settings:** Its own `data.json` in the plugin folder.
+- **Settings:** Its own `data.json` in the plugin folder. That includes the names of the screens you
+  mark as yours, with their serial numbers on niri, so it knows them again.
 - **Your layout:** Obsidian saves its open windows in the vault's `workspace.json`, the slideshow and
   the Speaker notes tab too. They close at the next start, and they hold no slides or notes.
 

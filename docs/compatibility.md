@@ -15,6 +15,8 @@ They're in the plugin's `data.json`, in the shape in [Settings](settings.md#shap
   it over, with `SETTINGS_VERSION` raised.
 - **Adding** a key with a default isn't breaking, and neither is **removing** one: the loader drops keys it doesn't know.
 - **A value of the wrong type** reads as its default.
+- **A screen's key** in `yourScreens` is how a marked screen is known again. Changing how it's made (`niriScreen`,
+  `electronScreen`) forgets every screen people marked, so it's breaking.
 
 ## Your notes
 

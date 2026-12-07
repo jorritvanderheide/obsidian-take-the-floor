@@ -1,3 +1,4 @@
+import { remote } from 'electron';
 import { Notice, Plugin, TFile } from 'obsidian';
 import { ExportError } from 'obsidian-citation-core';
 import { exportPdf } from './commands/pdf';
@@ -26,7 +27,15 @@ export default class TakeTheFloor extends Plugin {
 		// Obsidian builds the tab once, so it says which templates there are only
 		// if it's built again when the vault is read and when the folder changes.
 		this.app.workspace.onLayoutReady(() => {
-			settingsTab.update();
+			// The screens too, which come and go.
+			void settingsTab.refreshScreens();
+			const screensChanged = () => void settingsTab.refreshScreens();
+			remote.screen.on('display-added', screensChanged);
+			remote.screen.on('display-removed', screensChanged);
+			this.register(() => {
+				remote.screen.removeListener('display-added', screensChanged);
+				remote.screen.removeListener('display-removed', screensChanged);
+			});
 			const changed = (...paths: string[]) => {
 				if (paths.some((path) => changesTemplates(path, this.settings.templateFolder))) settingsTab.update();
 			};
@@ -175,10 +184,11 @@ export default class TakeTheFloor extends Plugin {
 				if (chosen === null) return;
 				const slides = await renderTalk(this, file);
 				if (slides === null) return;
-				const where = await chooseScreen(this.app);
+				const yours = this.settings.yourScreens.map((screen) => screen.key);
+				const where = await chooseScreen(this.app, yours);
 				// Turned off or updated while you chose or pandoc ran: a talk now would outlive the plugin.
 				if (where === null || this.unloaded) return;
-				this.presentation = new Presentation(this.app, slides, chosen.template, file.path, () => renderTalk(this, file, { download: false, missing: false }), where.places, where.screen, () => {
+				this.presentation = new Presentation(this.app, slides, chosen.template, file.path, () => renderTalk(this, file, { download: false, missing: false }), where.places, where.screen, yours, () => {
 					this.presentation = null;
 					this.decorate();
 				});

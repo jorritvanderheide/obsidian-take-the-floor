@@ -124,7 +124,15 @@ Drag the window across, and press F. If it keeps happening, please open an issue
 ### The slides are on the wrong screen
 
 The slides go to the screen Obsidian isn't on. So if Obsidian is on the big monitor, the slides go to
-your laptop. Move Obsidian to the screen you want to keep, end the talk, and press Present again.
+your laptop. Move Obsidian to the screen you want to keep, end the talk, and press Present again. At a
+desk with a monitor and a projector, mark the monitor under Settings → Take the Floor → **Your screens**,
+and the slides go to the projector without asking.
+
+### "Your system doesn't give this screen a name, so Take the Floor can't tell it from another one the same size, and can't remember it."
+
+This shows under **Your screens**, often on Linux outside niri. Many screens have the same size, so
+marking this one would mark every projector of that size too. Take the Floor asks which screen to use
+when there's more than one.
 
 ### "The other screen is gone, so the slideshow is in a window here, on the same slide."
 

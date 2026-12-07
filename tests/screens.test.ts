@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { otherOutputs, placeAbove, placing, screenToReturnTo, screenToUse, stillThere, windowTitled, type NiriOutput, type NiriWindow } from '../src/core/screens';
+import { electronScreen, niriScreen, niriScreens, otherOutputs, placeAbove, placing, screenList, screensToOffer, screenToReturnTo, screenToUse, stillThere, windowTitled, type NiriOutput, type NiriWindow } from '../src/core/screens';
 
 const window = (id: number, title: string, focused = false): NiriWindow => ({ id, title, workspace_id: id * 10, is_focused: focused });
 
 describe('stillThere', () => {
-	const projector = { id: 'DP-1', label: 'Projector' };
-	const monitor = { id: 'DP-2', label: 'Monitor' };
+	const projector = { id: 'DP-1', label: 'Projector', key: 'Epson Projector' };
+	const monitor = { id: 'DP-2', label: 'Monitor', key: 'LG Monitor 210MAZ' };
 
 	it('knows the slideshow\'s screen is still there when another one goes', () => {
 		expect(stillThere([projector], projector)).toBe(true);
@@ -26,8 +26,8 @@ describe('stillThere', () => {
 });
 
 describe('screenToReturnTo', () => {
-	const projector = { id: 'DP-1', label: 'Projector' };
-	const monitor = { id: 'DP-2', label: 'Monitor' };
+	const projector = { id: 'DP-1', label: 'Projector', key: 'Epson Projector' };
+	const monitor = { id: 'DP-2', label: 'Monitor', key: 'LG Monitor 210MAZ' };
 
 	it('goes back to the screen it was on, with others there too', () => {
 		expect(screenToReturnTo([monitor, projector], projector)).toBe(projector);
@@ -35,6 +35,10 @@ describe('screenToReturnTo', () => {
 
 	it('takes the only other screen when it wasn\'t on one', () => {
 		expect(screenToReturnTo([projector], null)).toBe(projector);
+	});
+
+	it('leaves out your own screens, as when it started', () => {
+		expect(screenToReturnTo([monitor, projector], null, ['LG Monitor 210MAZ'])).toBe(projector);
 	});
 
 	it('doesn\'t choose between screens in the middle of a talk', () => {
@@ -84,7 +88,7 @@ describe('otherOutputs', () => {
 	];
 
 	it('leaves out the screen Obsidian is on', () => {
-		expect(otherOutputs(outputs, workspaces, window(1, 'Note'))).toEqual([{ id: 'HDMI-1', label: 'LG Room (HDMI-1)' }]);
+		expect(otherOutputs(outputs, workspaces, window(1, 'Note'))).toEqual([{ id: 'HDMI-1', label: 'LG Room (HDMI-1)', key: 'LG Room' }]);
 	});
 
 	it('goes the other way at a desk, where Obsidian is on the monitor', () => {
@@ -125,7 +129,7 @@ describe('placeAbove', () => {
 });
 
 describe('screenToUse', () => {
-	const screen = (id: string) => ({ id, label: id });
+	const screen = (id: string) => ({ id, label: id, key: id });
 
 	it('is none on one screen, which leaves the slideshow in a window', () => {
 		expect(screenToUse([])).toBeNull();
@@ -137,5 +141,78 @@ describe('screenToUse', () => {
 
 	it('asks when there are more', () => {
 		expect(screenToUse([screen('a'), screen('b')])).toBe('ask');
+	});
+
+	it('leaves out your own screens while another one is there', () => {
+		expect(screenToUse([screen('desk'), screen('projector')], ['desk'])).toEqual(screen('projector'));
+		expect(screenToUse([screen('desk'), screen('a'), screen('b')], ['desk'])).toBe('ask');
+	});
+
+	it('counts your own like any other when there is nothing else', () => {
+		expect(screenToUse([screen('desk')], ['desk'])).toEqual(screen('desk'));
+		expect(screenToUse([screen('desk'), screen('laptop')], ['desk', 'laptop'])).toBe('ask');
+	});
+});
+
+describe('screensToOffer', () => {
+	const screen = (id: string) => ({ id, label: id, key: id });
+
+	it('offers the screens that are not yours', () => {
+		expect(screensToOffer([screen('desk'), screen('a'), screen('b')], ['desk'])).toEqual([screen('a'), screen('b')]);
+	});
+
+	it('never counts a screen without a key as yours', () => {
+		const unnamed = { id: 'x', label: 'Screen 2', key: '' };
+		expect(screensToOffer([unnamed, screen('desk')], ['', 'desk'])).toEqual([unnamed]);
+	});
+
+	it('offers all of them when they are all yours', () => {
+		expect(screensToOffer([screen('desk'), screen('laptop')], ['desk', 'laptop'])).toEqual([screen('desk'), screen('laptop')]);
+	});
+});
+
+describe('niriScreen', () => {
+	it('knows a monitor by its make, model and serial, on any connector', () => {
+		const lg: NiriOutput = { name: 'DP-4', make: 'LG Electronics', model: 'LG HDR 4K', serial: '210MAZVRJG93' };
+		expect(niriScreen('DP-4', lg)).toEqual({ id: 'DP-4', label: 'LG Electronics LG HDR 4K (DP-4)', key: 'LG Electronics LG HDR 4K 210MAZVRJG93' });
+		expect(niriScreen('DP-1', lg).key).toBe(niriScreen('DP-4', lg).key);
+	});
+
+	it('does without a serial niri doesn\u2019t have', () => {
+		expect(niriScreen('eDP-1', { name: 'eDP-1', make: 'BOE', model: 'Panel', serial: null }).key).toBe('BOE Panel');
+		expect(niriScreen('HDMI-1', { name: 'HDMI-1', make: 'Epson', model: 'EB', serial: 'Unknown' }).key).toBe('Epson EB');
+	});
+
+	it('lists only the screens that are switched on', () => {
+		const outputs = { 'eDP-1': { name: 'eDP-1', make: 'BOE', model: 'Panel' }, 'DP-1': { name: 'DP-1', make: 'LG', model: 'Off', logical: null } };
+		expect(niriScreens(outputs).map((screen) => screen.id)).toEqual(['eDP-1']);
+	});
+});
+
+describe('electronScreen', () => {
+	it('knows a screen by its name', () => {
+		const bounds = { width: 1920, height: 1080 };
+		expect(electronScreen({ id: 7, label: 'LG HDR 4K', bounds }, 2)).toEqual({ id: '7', label: 'LG HDR 4K', key: 'LG HDR 4K' });
+	});
+
+	it('can\u2019t remember one without a name, which only its size would tell apart', () => {
+		const bounds = { width: 1920, height: 1080 };
+		expect(electronScreen({ id: 8, label: '', bounds }, 3)).toEqual({ id: '8', label: 'Screen 3 (1920×1080)', key: '' });
+	});
+});
+
+describe('screenList', () => {
+	const desk = { id: 'DP-4', label: 'LG (DP-4)', key: 'LG 210' };
+	const projector = { id: 'HDMI-1', label: 'Epson (HDMI-1)', key: 'Epson' };
+
+	it('lists what is connected, marked or not, then your screens that are not', () => {
+		expect(screenList([projector], [{ key: 'LG 210', label: 'LG (DP-4)' }])).toEqual([
+			{ key: 'Epson', label: 'Epson (HDMI-1)', connected: true, yours: false },
+			{ key: 'LG 210', label: 'LG (DP-4)', connected: false, yours: true },
+		]);
+	});
+
+	it('lists a connected screen of yours once', () => {
+		expect(screenList([desk, desk], [{ key: 'LG 210', label: 'old name' }])).toEqual([{ key: 'LG 210', label: 'LG (DP-4)', connected: true, yours: true }]);
 	});
 });

@@ -1,7 +1,7 @@
 // A talk in progress: its two windows, its keys, and which slide it's on.
 import { remote, type BrowserWindow } from 'electron';
 import { Notice, View, type App, type EventRef, type WorkspaceLeaf, type WorkspaceWindowInitData } from 'obsidian';
-import { screenToReturnTo, screenToUse, stillThere, type Screen } from '../core/screens';
+import { screensToOffer, screenToReturnTo, screenToUse, stillThere, type Screen } from '../core/screens';
 import { holdsKey, keyAction, moved, type Fits, type Slide } from '../core/talk';
 import type { TemplateRules } from '../core/templates';
 import { pickScreen } from '../ui/screen-picker';
@@ -21,7 +21,7 @@ const REVEAL_WAIT = 10000;
  * or null for the screen when it stays in a window here. Null when you backed out
  * of choosing.
  */
-export async function chooseScreen(app: App): Promise<{ places: Places | null; screen: Screen | null } | null> {
+export async function chooseScreen(app: App, yours: string[]): Promise<{ places: Places | null; screen: Screen | null } | null> {
 	let places: Places | null;
 	try {
 		places = await placesHere();
@@ -31,9 +31,9 @@ export async function chooseScreen(app: App): Promise<{ places: Places | null; s
 		return { places: null, screen: null };
 	}
 	if (places === null) return { places, screen: null };
-	const choice = screenToUse(places.others);
+	const choice = screenToUse(places.others, yours);
 	if (choice !== 'ask') return { places, screen: choice };
-	const screen = await pickScreen(app, places.others);
+	const screen = await pickScreen(app, screensToOffer(places.others, yours));
 	return screen === null ? null : { places, screen };
 }
 
@@ -127,6 +127,8 @@ export class Presentation {
 		private readonly render: () => Promise<Slide[] | null>,
 		private readonly places: Places | null,
 		private readonly screen: Screen | null,
+		/** The keys of your own screens, for a screen coming back during the talk. */
+		private readonly yours: string[],
 		private readonly finished: () => void,
 	) {
 		this.listenIn(window);
@@ -248,7 +250,7 @@ export class Presentation {
 			try {
 				const places = await placesHere();
 				if (places === null) return;
-				const screen = screenToReturnTo(places.others, this.placedOn);
+				const screen = screenToReturnTo(places.others, this.placedOn, this.yours);
 				if (screen !== null) {
 					tried = true;
 					await this.place(places, screen);

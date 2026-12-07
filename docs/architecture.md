@@ -22,12 +22,12 @@ describes those steps.
 | `src/core/talk.ts` | Pairing slides with notes, moving through them, scaling, what each key does, whether a slide fits, runs into its bottom margin or is cut off, and which note gets a button. |
 | `src/core/layout.ts` | What counts as an image block, whether a slide puts its one image beside its text or lets it fill the slide, and which image is too wide to stand beside text. |
 | `src/core/templates.ts` | The built-in `Default.css`, which templates the template folder holds and what the settings tab says about it, which one a note gets, and how a template's CSS is kept to the slides and finds its pictures. |
-| `src/core/screens.ts` | How a window gets to another screen here, and which screen. |
+| `src/core/screens.ts` | How a window gets to another screen here, which screen, how a screen is known from day to day, and which are yours. |
 | `src/core/dither.ts` | A photo dithered as small-press does it, which images are, and the file behind an image's address. |
 | `src/commands/template.ts` | A note's template: asks for one when the note doesn't name one, reads its CSS file, and writes the choice in the note. |
 | `src/commands/render.ts` | A note as slides: checks the settings, picks the pandoc, lists lost citations, runs pandoc and pairs the result with the notes. |
 | `src/commands/presentation.ts` | A talk in progress: its two windows, keys, idle block, hiding and editing, and screens coming and going. |
-| `src/commands/placement.ts` | Moving the window, through niri or the window itself. |
+| `src/commands/placement.ts` | Moving the window, through niri or the window itself, and every screen that's on, for **Your screens**. |
 | `src/commands/pdf.ts` | The PDF. |
 | `src/ui/views.ts` | The slideshow and the notes tab. |
 | `src/ui/preview.ts` | The tab with every slide. |
@@ -97,6 +97,7 @@ Obsidian and decide nothing.
 - **A template's `url()`s are made absolute** from its file's folder (`absoluteUrls`, `folderAddress`). Chromium
   ignored the `baseURL` option of `CSSStyleSheet` when this was tested, so relative addresses would load from
   `app://obsidian.md`.
-- **The settings tab is built again** when the layout is ready and when anything in the template folder, or a folder
-  around it, is added, deleted or renamed (`changesTemplates`). Obsidian builds a declarative tab when it's added and on `update()`, and not when
-  you open it, so its list of templates would otherwise be from before the vault was read.
+- **The settings tab is built again** when the layout is ready, when anything in the template folder, or a folder
+  around it, is added, deleted or renamed (`changesTemplates`), and when a screen comes or goes, after asking which
+  screens are on (`refreshScreens`). Obsidian builds a declarative tab when it's added and on `update()`, and not when
+  you open it, so its lists would otherwise be from before the vault was read.

@@ -44,7 +44,8 @@ Take the Floor does only a few things:
   makes slides, it writes the files pandoc needs to a temporary folder and removes them
   afterwards. When you agree to download the built-in pandoc, it also writes that to your cache
   folder, and deletes it again if it ever stops matching its hash.
-- It stores its settings in its own `data.json`.
+- It stores its settings in its own `data.json`, with the names of the screens you mark as yours,
+  and their serial numbers on niri.
 
 [Section 10 of the README](README.md#10-network-and-file-disclosure) has the details. Anything
 that does one of these is a security problem:

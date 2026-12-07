@@ -37,6 +37,28 @@ describe('loadSettings', () => {
 	});
 });
 
+describe('loadSettings yourScreens', () => {
+	it('has none at first', () => {
+		expect(loadSettings(null).yourScreens).toEqual([]);
+	});
+
+	it('keeps each screen once, trimmed, with its key as its name when it has none', () => {
+		expect(
+			loadSettings({
+				yourScreens: [{ key: ' LG 210 ', label: ' LG (DP-4) ' }, { key: 'LG 210', label: 'again' }, { key: 'Epson' }],
+			}).yourScreens,
+		).toEqual([
+			{ key: 'LG 210', label: 'LG (DP-4)' },
+			{ key: 'Epson', label: 'Epson' },
+		]);
+	});
+
+	it('drops what is not a screen', () => {
+		expect(loadSettings({ yourScreens: [null, 'LG', { label: 'no key' }, { key: ' ' }] }).yourScreens).toEqual([]);
+		expect(loadSettings({ yourScreens: 'LG' }).yourScreens).toEqual([]);
+	});
+});
+
 describe('loadSettings templateFolder', () => {
 	it('looks in Templates/Take the Floor at first', () => {
 		expect(loadSettings(null).templateFolder).toBe('Templates/Take the Floor');

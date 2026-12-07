@@ -1,6 +1,7 @@
 // Settings are addresses, not opinions: where pandoc is, which bibliography,
-// which style, and which folder holds the templates. How a note becomes a
-// slideshow is the product and stays in code.
+// which style, which folder holds the templates, and which screens are yours.
+// How a note becomes a slideshow is the product and stays in code.
+import type { YourScreen } from './screens';
 
 /**
  * Stamped on every save, and bumped when a saved key is renamed or its meaning
@@ -31,6 +32,8 @@ export interface Settings {
 	csl: string;
 	/** The folder in the vault whose CSS files are the templates, each named after its file. A note picks one with its `presentation` property. */
 	templateFolder: string;
+	/** The screens you marked as yours, which the slides leave alone while another screen is there. */
+	yourScreens: YourScreen[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -41,10 +44,23 @@ export const DEFAULT_SETTINGS: Settings = {
 	keyProperty: 'citekey',
 	csl: '',
 	templateFolder: 'Templates/Take the Floor',
+	yourScreens: [],
 };
 
 function text(value: unknown): string | undefined {
 	return typeof value === 'string' ? value.trim() : undefined;
+}
+
+/** Every screen saved as yours with a key, each once. One without a name gets its key as its name. */
+function yourScreens(value: unknown): YourScreen[] {
+	if (!Array.isArray(value)) return [];
+	const screens = value.flatMap((item: unknown) => {
+		if (typeof item !== 'object' || item === null) return [];
+		const key = text((item as Record<string, unknown>).key);
+		if (!key) return [];
+		return [{ key, label: text((item as Record<string, unknown>).label) || key }];
+	});
+	return screens.filter((screen, i) => screens.findIndex((other) => other.key === screen.key) === i);
 }
 
 /**
@@ -68,5 +84,6 @@ export function loadSettings(data: unknown): Settings {
 		keyProperty: address('keyProperty'),
 		csl: optional('csl'),
 		templateFolder: address('templateFolder'),
+		yourScreens: yourScreens(saved.yourScreens),
 	};
 }

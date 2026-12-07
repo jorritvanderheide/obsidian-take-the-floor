@@ -30,6 +30,9 @@ What changed in each release of Take the Floor, newest first.
   It all shows on the screen, so the Speaker notes tab, the preview and the PDF now say it runs into the
   bottom margin, and the preview marks it in orange. A slide that really is cut off still gets the
   red mark and the same message as before.
+- Mark your own screens, like the monitor on your desk, under Settings → Take the Floor → **Your
+  screens**. While another screen is there too, such as a projector, the slides go to that one without
+  asking, also when its cable comes out and back in.
 - With one screen, the Speaker notes tab says so, and that a projector showing the same screen shows
   your notes too.
 - After a cable comes out with more than one other screen, the slideshow goes back to the screen it

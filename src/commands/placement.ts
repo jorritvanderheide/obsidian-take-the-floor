@@ -3,7 +3,7 @@
 import { execFile } from 'child_process';
 import { remote, type BrowserWindow } from 'electron';
 import type { WorkspaceWindowInitData } from 'obsidian';
-import { otherOutputs, placeAbove, placing, windowTitled, type NiriOutput, type NiriWindow, type NiriWorkspace, type Screen } from '../core/screens';
+import { electronScreen, niriScreens, otherOutputs, placeAbove, placing, windowTitled, type NiriOutput, type NiriWindow, type NiriWorkspace, type Screen } from '../core/screens';
 
 /** How long the compositor has to say it has a window that was just opened. */
 const FIND_TRIES = 30;
@@ -89,7 +89,7 @@ function electronPlaces(): Places {
 	const here = remote.screen.getDisplayMatching(main.getBounds()).id;
 	const displays = remote.screen.getAllDisplays().filter((display) => display.id !== here);
 	return {
-		others: displays.map((display, index) => ({ id: String(display.id), label: display.label || `Screen ${index + 2} (${display.bounds.width}×${display.bounds.height})` })),
+		others: displays.map((display, index) => electronScreen(display, index + 2)),
 		opening: async (screen) => {
 			const display = displays.find((each) => String(each.id) === screen.id);
 			await Promise.resolve();
@@ -108,6 +108,16 @@ function electronPlaces(): Places {
 		},
 		lost: () => Promise.resolve(),
 	};
+}
+
+/**
+ * Every screen that's on, the one Obsidian is on too, for marking your own in
+ * the settings tab. Through niri when it's running, which knows a monitor's
+ * serial, and otherwise through Electron.
+ */
+export async function allScreens(): Promise<Screen[]> {
+	if (process.env.NIRI_SOCKET) return niriScreens(await niriJson<Record<string, NiriOutput>>('outputs'));
+	return remote.screen.getAllDisplays().map((display, index) => electronScreen(display, index + 1));
 }
 
 /** The places the slideshow can go here, or null when only you can move it. */

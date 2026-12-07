@@ -3,8 +3,16 @@
 
 /** A screen to show the slides on, as you'd recognise it. */
 export interface Screen {
-	/** What the compositor or Electron knows it by. */
+	/** What the compositor or Electron knows it by now. */
 	id: string;
+	label: string;
+	/** What it's known by from one day to the next, to remember it as one of your screens. Empty when nothing tells it apart. */
+	key: string;
+}
+
+/** A screen you marked as yours, with its name for when it isn't connected. */
+export interface YourScreen {
+	key: string;
 	label: string;
 }
 
@@ -26,6 +34,7 @@ export interface NiriOutput {
 	name: string;
 	make: string;
 	model: string;
+	serial?: string | null;
 	/** Where it is on the desktop, or null when it's switched off. */
 	logical?: unknown;
 }
@@ -50,12 +59,38 @@ export function windowTitled(windows: NiriWindow[], title: string): NiriWindow |
 	return named.find((window) => window.is_focused) ?? named[0] ?? null;
 }
 
+/**
+ * A screen as niri reports it, known from day to day by its make, model and
+ * serial, as niri's own config and Weinig's trusted outputs know a monitor, so
+ * it's the same screen on any connector. Without a serial, by make and model.
+ */
+export function niriScreen(name: string, output: NiriOutput): Screen {
+	const key = [output.make, output.model, output.serial].filter((part) => part && part !== 'Unknown').join(' ');
+	return { id: name, label: `${output.make} ${output.model} (${name})`, key: key || name };
+}
+
+/** Every screen niri has switched on. */
+export function niriScreens(outputs: Record<string, NiriOutput>): Screen[] {
+	return Object.entries(outputs)
+		.filter(([, output]) => output.logical !== null)
+		.map(([name, output]) => niriScreen(name, output));
+}
+
+/**
+ * A screen as Electron reports it, known from day to day by its name. Without
+ * one, which is common on Linux, nothing tells it apart, since its size is the
+ * same as many a projector's, so it can't be remembered. `number` is its place
+ * in the list, to call it something.
+ */
+export function electronScreen(display: { id: number; label: string; bounds: { width: number; height: number } }, number: number): Screen {
+	const size = `${display.bounds.width}×${display.bounds.height}`;
+	return { id: String(display.id), label: display.label || `Screen ${number} (${size})`, key: display.label };
+}
+
 /** Every screen that's switched on but the one `home` is on, or all of them when that's not known. */
 export function otherOutputs(outputs: Record<string, NiriOutput>, workspaces: NiriWorkspace[], home: NiriWindow | null): Screen[] {
 	const here = workspaces.find((workspace) => workspace.id === home?.workspace_id)?.output ?? null;
-	return Object.entries(outputs)
-		.filter(([name, output]) => name !== here && output.logical !== null)
-		.map(([name, output]) => ({ id: name, label: `${output.make} ${output.model} (${name})` }));
+	return niriScreens(outputs).filter((screen) => screen.id !== here);
 }
 
 /**
@@ -79,18 +114,45 @@ export function stillThere(others: Screen[] | null, placedOn: Screen | null): bo
 
 /**
  * The screen to go back to when one comes back during a talk: the one the
- * slideshow was on, when it's that one, or the only other screen. Null when
- * there's a choice to make, since nobody asked for one in the middle of a talk.
+ * slideshow was on, when it's that one, or the screen it would go to now. Null
+ * when there's a choice to make, since nobody asked for one in the middle of a
+ * talk.
  */
-export function screenToReturnTo(others: Screen[], placedOn: Screen | null): Screen | null {
+export function screenToReturnTo(others: Screen[], placedOn: Screen | null, yours: string[] = []): Screen | null {
 	const before = placedOn && others.find((screen) => screen.id === placedOn.id);
 	if (before) return before;
-	const choice = screenToUse(others);
+	const choice = screenToUse(others, yours);
 	return choice === 'ask' ? null : choice;
 }
 
-/** The screen to use without asking, null for none at all, or `ask` when there's a choice to make. */
-export function screenToUse(others: Screen[]): Screen | null | 'ask' {
-	if (others.length > 1) return 'ask';
-	return others[0] ?? null;
+/**
+ * The screen to use without asking, null for none at all, or `ask` when there's
+ * a choice to make. `yours` are the keys of your own screens, which are left
+ * out while another screen is there: at a desk with a projector, the slides go
+ * to the projector. With only your own, they count like any other.
+ */
+export function screenToUse(others: Screen[], yours: string[] = []): Screen | null | 'ask' {
+	const choices = screensToOffer(others, yours);
+	if (choices.length > 1) return 'ask';
+	return choices[0] ?? null;
+}
+
+/** The screens the slides may go to, and the picker offers: the ones that aren't yours, when there are any. */
+export function screensToOffer(others: Screen[], yours: string[]): Screen[] {
+	const theirs = others.filter((screen) => screen.key === '' || !yours.includes(screen.key));
+	return theirs.length > 0 ? theirs : others;
+}
+
+/**
+ * Each screen for the settings tab, once: the ones connected now, then the ones
+ * you marked that aren't, by the name they had when you marked them.
+ */
+export function screenList(connected: Screen[], yours: YourScreen[]): { key: string; label: string; connected: boolean; yours: boolean }[] {
+	const keys = new Set(yours.map((screen) => screen.key));
+	// One that can't be remembered is listed too, so it's clear why it has no switch.
+	const now = connected.filter((screen, i) => screen.key === '' || connected.findIndex((other) => other.key === screen.key) === i);
+	return [
+		...now.map((screen) => ({ key: screen.key, label: screen.label, connected: true, yours: keys.has(screen.key) })),
+		...yours.filter((screen) => !now.some((other) => other.key === screen.key)).map((screen) => ({ ...screen, connected: false, yours: true })),
+	];
 }

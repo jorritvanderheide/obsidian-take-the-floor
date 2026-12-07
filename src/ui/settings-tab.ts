@@ -1,12 +1,17 @@
 import { existsSync } from 'fs';
 import { homedir } from 'os';
-import { FileSystemAdapter, PluginSettingTab, type App, type SettingDefinitionItem } from 'obsidian';
+import { FileSystemAdapter, PluginSettingTab, type App, type Setting, type SettingDefinitionItem } from 'obsidian';
 import { keyPropertyStatus, papersFolderStatus, settingPath, stylePath } from 'obsidian-citation-core';
+import { allScreens } from '../commands/placement';
+import { screenList, type Screen } from '../core/screens';
 import { loadSettings, type Settings } from '../core/settings';
 import { sameFolder, templateFolderStatus, templatesIn } from '../core/templates';
 import type TakeTheFloor from '../main';
 
 export class SettingsTab extends PluginSettingTab {
+	/** The screens that are on, as last asked: asking niri takes a moment, and the tab is built at once. */
+	private screens: Screen[] = [];
+
 	constructor(
 		app: App,
 		private readonly plugin: TakeTheFloor,
@@ -23,6 +28,52 @@ export class SettingsTab extends PluginSettingTab {
 		this.plugin.settings = loadSettings({ ...this.plugin.settings, [key]: value });
 		await this.plugin.saveSettings();
 		this.update();
+	}
+
+	/** Ask again which screens are on, and build the tab with them. A failure lists only the screens marked before. */
+	async refreshScreens(): Promise<void> {
+		try {
+			this.screens = await allScreens();
+		} catch (error) {
+			console.error(error);
+			this.screens = [];
+		}
+		this.update();
+	}
+
+	/** Mark a screen as yours, or not. */
+	private async markScreen(screen: { key: string; label: string }, yours: boolean): Promise<void> {
+		const others = this.plugin.settings.yourScreens.filter((each) => each.key !== screen.key);
+		this.plugin.settings = loadSettings({ ...this.plugin.settings, yourScreens: yours ? [...others, { key: screen.key, label: screen.label }] : others });
+		await this.plugin.saveSettings();
+		this.update();
+	}
+
+	private yourScreens(): SettingDefinitionItem {
+		const list = screenList(this.screens, this.plugin.settings.yourScreens);
+		return {
+			type: 'group',
+			heading: 'Screens',
+			items: [
+				{
+					name: 'Your screens',
+					desc:
+						'Turn on the screens that are yours, like the monitor on your desk. When another screen is there too, such as a projector, the slides go to that one without asking. With only your screens, the slides go to one of them as before.' +
+						(list.length === 0 ? ' Take the Floor sees no screens right now.' : ''),
+				},
+				...list.map((screen) =>
+					screen.key === ''
+						? { name: screen.label, desc: "Your system doesn't give this screen a name, so Take the Floor can't tell it from another one the same size, and can't remember it." }
+						: {
+								name: screen.label,
+								desc: screen.connected ? 'Connected now.' : 'Not connected now. Turn it off to forget it.',
+								render: (setting: Setting) => {
+									setting.addToggle((toggle) => toggle.setValue(screen.yours).onChange((value) => void this.markScreen(screen, value)));
+								},
+							},
+				),
+			],
+		};
 	}
 
 	/** A setting that must agree with something outside the plugin says when it does not. */
@@ -117,6 +168,7 @@ export class SettingsTab extends PluginSettingTab {
 					},
 				],
 			},
+			this.yourScreens(),
 		];
 	}
 }
