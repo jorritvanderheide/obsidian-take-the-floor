@@ -2,7 +2,7 @@
 
 What changed in each release of Take the Floor, newest first.
 
-## Unreleased
+## 0.3.0
 
 - Templates give some talks a look of their own. Each CSS file in `Templates/Take the Floor` is a
   template, named after the file, and Settings → Take the Floor → **Template folder** can point
