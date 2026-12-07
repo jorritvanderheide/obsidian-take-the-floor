@@ -2,7 +2,7 @@
 
 What changed in each release of Take the Floor, newest first.
 
-## Unreleased
+## 0.3.1
 
 - The plugin's styles now pass the community store's CSS checks without a warning. The slides
   look and behave the same as before.
