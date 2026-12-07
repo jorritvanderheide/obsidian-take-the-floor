@@ -12,6 +12,17 @@ export interface Block {
 }
 
 /**
+ * Whether a block counts as an image: a figure with an image in it, or a
+ * paragraph that holds one image and nothing else. `children` are the names of
+ * what's in it apart from white space, as the browser gives them: `IMG`,
+ * `#text`, `A`. An image in a line of text is part of the text.
+ */
+export function isImageBlock(tag: string, children: string[], containsImage: boolean): boolean {
+	if (tag === 'figure') return containsImage;
+	return tag === 'p' && children.length === 1 && children[0] === 'IMG';
+}
+
+/**
  * - `beside`: `image` is the block that goes beside the text, and `text` the
  *   blocks of the text, in their order.
  * - `alone`: `image` is the only thing on the slide, apart from its title and

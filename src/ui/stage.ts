@@ -3,7 +3,7 @@
 import { readFile } from 'fs/promises';
 import { sanitizeHTMLToDom } from 'obsidian';
 import { DITHER_SIZE, dithered, imageFile, wantsDither } from '../core/dither';
-import { layoutOf, staysBeside, widthOf } from '../core/layout';
+import { isImageBlock, layoutOf, staysBeside, widthOf } from '../core/layout';
 import { contentEnd, fit, fitOf, fitsOf, type Fit, type Fits, type Slide } from '../core/talk';
 import { scopedCss, type TemplateRules } from '../core/templates';
 
@@ -89,12 +89,14 @@ function loaded(image: HTMLImageElement): Promise<void> {
 	});
 }
 
-/** A figure, or a paragraph with one image in it and nothing else. */
+/** Whether a block counts as an image, as `isImageBlock` says. */
 function isImage(block: HTMLElement): boolean {
-	if (block.tagName === 'FIGURE') return block.querySelector('img') !== null;
-	if (block.tagName !== 'P') return false;
 	const children = Array.from(block.childNodes).filter((node) => !(node.nodeType === Node.TEXT_NODE && (node.textContent ?? '').trim() === ''));
-	return children.length === 1 && children[0]?.nodeName === 'IMG';
+	return isImageBlock(
+		block.tagName.toLowerCase(),
+		children.map((node) => node.nodeName),
+		block.querySelector('img') !== null,
+	);
 }
 
 /** Each photo dithered once, by its address and size, for every stage in every window. */

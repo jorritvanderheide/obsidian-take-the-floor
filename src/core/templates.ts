@@ -11,7 +11,6 @@ export interface Template {
 
 /** A template read from its file: its rules as the browser serialised them, with their addresses made whole. */
 export interface TemplateRules {
-	name: string;
 	rules: string[];
 }
 
@@ -36,6 +35,13 @@ function folderPrefix(folder: string): string {
 export function inFolder(path: string, folder: string): boolean {
 	const prefix = folderPrefix(folder);
 	return `${path}/`.startsWith(prefix);
+}
+
+/** What the settings tab says about the template folder: whether it's there, and which templates it holds. */
+export function templateFolderStatus(folder: string, exists: boolean, names: string[]): string {
+	if (!exists) return `There's no folder at ${folder} yet. Take the Floor makes it the first time you present or export a PDF, with ${DEFAULT_TEMPLATE.file} in it.`;
+	if (names.length === 0) return 'It has no CSS files yet, so every talk looks like your theme.';
+	return `Templates in it now: ${names.join(', ')}.`;
 }
 
 /**

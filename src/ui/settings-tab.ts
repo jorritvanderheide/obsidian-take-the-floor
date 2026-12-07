@@ -3,7 +3,7 @@ import { homedir } from 'os';
 import { FileSystemAdapter, normalizePath, PluginSettingTab, type App, type SettingDefinitionItem } from 'obsidian';
 import { keyPropertyStatus, papersFolderStatus, settingPath, stylePath } from 'obsidian-citation-core';
 import { loadSettings, type Settings } from '../core/settings';
-import { templatesIn } from '../core/templates';
+import { templateFolderStatus, templatesIn } from '../core/templates';
 import type TakeTheFloor from '../main';
 
 export class SettingsTab extends PluginSettingTab {
@@ -44,10 +44,9 @@ export class SettingsTab extends PluginSettingTab {
 	/** Which templates the folder holds, so you can see a file was found. */
 	private templateStatus(): string {
 		const folder = this.plugin.settings.templateFolder;
-		if (this.app.vault.getFolderByPath(normalizePath(folder)) === null) return ` There's no folder at ${folder} yet. Take the Floor makes it the first time you present or export a PDF, with Default.css in it.`;
+		const exists = this.app.vault.getFolderByPath(normalizePath(folder)) !== null;
 		const names = templatesIn(this.app.vault.getFiles().map((file) => file.path), folder).map((template) => template.name);
-		if (names.length === 0) return ' It has no CSS files yet, so every talk looks like your theme.';
-		return ` Templates in it now: ${names.join(', ')}.`;
+		return ` ${templateFolderStatus(folder, exists, names)}`;
 	}
 
 	private papersStatus(): string {

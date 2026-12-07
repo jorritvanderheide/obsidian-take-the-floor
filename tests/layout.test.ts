@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layoutOf, staysBeside, widthOf, type Block } from '../src/core/layout';
+import { isImageBlock, layoutOf, staysBeside, widthOf, type Block } from '../src/core/layout';
 
 const heading: Block = { tag: 'h2', image: false, foot: false };
 const title: Block = { tag: 'h1', image: false, foot: false };
@@ -45,6 +45,27 @@ describe('layoutOf', () => {
 	it('does nothing on the title slide or the closing slide', () => {
 		expect(layoutOf([title, image, text], false)).toBeNull();
 		expect(layoutOf([heading, image, text], true)).toBeNull();
+	});
+});
+
+describe('isImageBlock', () => {
+	it('counts a paragraph with one image and nothing else', () => {
+		expect(isImageBlock('p', ['IMG'], true)).toBe(true);
+	});
+
+	it('leaves an image in a line of text to the text', () => {
+		expect(isImageBlock('p', ['#text', 'IMG'], true)).toBe(false);
+		expect(isImageBlock('p', ['IMG', 'IMG'], true)).toBe(false);
+		expect(isImageBlock('p', ['A'], true)).toBe(false);
+	});
+
+	it('counts a figure with an image in it, caption and all', () => {
+		expect(isImageBlock('figure', ['IMG', 'FIGCAPTION'], true)).toBe(true);
+		expect(isImageBlock('figure', ['FIGCAPTION'], false)).toBe(false);
+	});
+
+	it('counts nothing else', () => {
+		expect(isImageBlock('ul', ['LI'], true)).toBe(false);
 	});
 });
 

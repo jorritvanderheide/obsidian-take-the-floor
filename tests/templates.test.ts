@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { absoluteUrls, changesTemplates, DEFAULT_TEMPLATE, folderAddress, inFolder, scopedCss, templateFor, templatesIn, type Template } from '../src/core/templates';
+import { absoluteUrls, changesTemplates, DEFAULT_TEMPLATE, folderAddress, inFolder, templateFolderStatus, scopedCss, templateFor, templatesIn, type Template } from '../src/core/templates';
 
 const conference: Template = { name: 'Conference', css: 'Templates/conference.css' };
 const lab: Template = { name: 'Lab meeting', css: 'Templates/lab.css' };
@@ -93,6 +93,20 @@ describe('changesTemplates', () => {
 	it('leaves out a folder beside it', () => {
 		expect(changesTemplates('Notes', 'Templates/Take the Floor')).toBe(false);
 		expect(changesTemplates('Templates/Loose Ends/Draft.md', 'Templates/Take the Floor')).toBe(false);
+	});
+});
+
+describe('templateFolderStatus', () => {
+	it('says the folder comes on first use when it is not there', () => {
+		expect(templateFolderStatus('Slides', false, [])).toBe("There's no folder at Slides yet. Take the Floor makes it the first time you present or export a PDF, with Default.css in it.");
+	});
+
+	it('says an empty folder leaves every talk in the theme', () => {
+		expect(templateFolderStatus('Slides', true, [])).toMatch(/no CSS files yet/);
+	});
+
+	it('names the templates it holds', () => {
+		expect(templateFolderStatus('Slides', true, ['Default', 'Weinig'])).toBe('Templates in it now: Default, Weinig.');
 	});
 });
 

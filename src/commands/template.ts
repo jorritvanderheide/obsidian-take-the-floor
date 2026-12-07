@@ -75,5 +75,5 @@ async function rulesOf(context: Context, template: Template): Promise<TemplateRu
 	const sheet = new CSSStyleSheet();
 	sheet.replaceSync(await readFile(path, 'utf8'));
 	const base = folderAddress(Platform.resourcePathPrefix, path);
-	return { name: template.name, rules: Array.from(sheet.cssRules, (rule) => absoluteUrls(rule.cssText, base)) };
+	return { rules: Array.from(sheet.cssRules, (rule) => absoluteUrls(rule.cssText, base)) };
 }
