@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clock, fit, keyAction, isPresentation, isTooLong, moved, tooLongMessage, withNotes } from '../src/core/talk';
+import { clock, fit, fitMessage, fitOf, fitsOf, keyAction, isPresentation, moved, withNotes } from '../src/core/talk';
 
 describe('withNotes', () => {
 	const slide = (html: string, closing = false) => ({ html, closing });
@@ -88,25 +88,63 @@ describe('clock', () => {
 	});
 });
 
-describe('isTooLong', () => {
-	it('leaves a pixel for rounding', () => {
-		expect(isTooLong(1081, 1080)).toBe(false);
-		expect(isTooLong(1082, 1080)).toBe(true);
+describe('fitOf', () => {
+	// A 1080 pixel slide whose bottom margin starts at 1000.
+	it('fits when the content ends above the margin, even ending on it', () => {
+		expect(fitOf(726, 1000, 1080)).toBe('fits');
+		expect(fitOf(1000, 1000, 1080)).toBe('fits');
+	});
+
+	it('runs into the margin when the content ends in it, still on the slide', () => {
+		expect(fitOf(1052, 1000, 1080)).toBe('margin');
+		expect(fitOf(1080, 1000, 1080)).toBe('margin');
+	});
+
+	it('is cut off when the content ends past the edge', () => {
+		expect(fitOf(1134, 1000, 1080)).toBe('cut');
+	});
+
+	it('leaves a pixel for rounding at both lines', () => {
+		expect(fitOf(1001, 1000, 1080)).toBe('fits');
+		expect(fitOf(1002, 1000, 1080)).toBe('margin');
+		expect(fitOf(1081, 1000, 1080)).toBe('margin');
+		expect(fitOf(1082, 1000, 1080)).toBe('cut');
+	});
+
+	it('has no margin to run into when the slide has none', () => {
+		expect(fitOf(1080, 1080, 1080)).toBe('fits');
+		expect(fitOf(1090, 1080, 1080)).toBe('cut');
 	});
 });
 
-describe('tooLongMessage', () => {
+describe('fitsOf', () => {
+	it('numbers the slides from 1', () => {
+		expect(fitsOf(['fits', 'margin', 'cut', 'fits', 'margin'])).toEqual({ cut: [3], margin: [2, 5] });
+		expect(fitsOf([])).toEqual({ cut: [], margin: [] });
+	});
+});
+
+describe('fitMessage', () => {
 	it('says nothing when they all fit', () => {
-		expect(tooLongMessage([])).toBe('');
+		expect(fitMessage({ cut: [], margin: [] })).toBe('');
 	});
 
-	it('names one', () => {
-		expect(tooLongMessage([3])).toBe('Slide 3 is too long, so its end is cut off.');
+	it('names one cut off', () => {
+		expect(fitMessage({ cut: [3], margin: [] })).toBe('Slide 3 is too long, so its end is cut off.');
 	});
 
-	it('names several', () => {
-		expect(tooLongMessage([3, 7])).toBe('Slides 3 and 7 are too long, so their ends are cut off.');
-		expect(tooLongMessage([1, 3, 7])).toBe('Slides 1, 3 and 7 are too long, so their ends are cut off.');
+	it('names several cut off', () => {
+		expect(fitMessage({ cut: [3, 7], margin: [] })).toBe('Slides 3 and 7 are too long, so their ends are cut off.');
+		expect(fitMessage({ cut: [1, 3, 7], margin: [] })).toBe('Slides 1, 3 and 7 are too long, so their ends are cut off.');
+	});
+
+	it('names those in the margin', () => {
+		expect(fitMessage({ cut: [], margin: [4] })).toBe('Slide 4 runs into the bottom margin. It all shows, but close to the edge.');
+		expect(fitMessage({ cut: [], margin: [4, 6] })).toBe('Slides 4 and 6 run into the bottom margin. They all show, but close to the edge.');
+	});
+
+	it('says what is cut off first', () => {
+		expect(fitMessage({ cut: [6], margin: [5, 8] })).toBe('Slide 6 is too long, so its end is cut off. Slides 5 and 8 run into the bottom margin. They all show, but close to the edge.');
 	});
 });
 

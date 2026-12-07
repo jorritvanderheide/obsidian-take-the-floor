@@ -1,8 +1,8 @@
 // A tab with every slide of a note, as you write it.
 import { ItemView, TFile, type WorkspaceLeaf } from 'obsidian';
-import { tooLongMessage, type Slide } from '../core/talk';
+import { fitMessage, fitsOf, type Fit, type Slide } from '../core/talk';
 import type { TemplateRules } from '../core/templates';
-import { applyTemplate, createStage, ditherImages, fitStage, showOnStage, stageTooLong } from './stage';
+import { applyTemplate, createStage, ditherImages, fitStage, showOnStage, stageFit } from './stage';
 
 export const PREVIEW_VIEW = 'take-the-floor-preview';
 
@@ -84,7 +84,7 @@ export class PreviewView extends ItemView {
 		this.untemplate();
 		this.untemplate = applyTemplate(this.list, template);
 		this.frames = [];
-		const numbers: number[] = [];
+		const each: Fit[] = [];
 		for (const [index, slide] of slides.entries()) {
 			const item = this.list.createDiv({ cls: 'take-the-floor-preview-slide' });
 			const caption = item.createDiv({ cls: 'take-the-floor-notes-caption', text: String(index + 1) });
@@ -93,16 +93,20 @@ export class PreviewView extends ItemView {
 			showOnStage(stage, slide.html);
 			void ditherImages(stage);
 			this.frames.push({ frame, stage });
-			if (await stageTooLong(stage)) {
-				numbers.push(index + 1);
+			const fit = await stageFit(stage);
+			each.push(fit);
+			if (fit === 'cut') {
 				frame.addClass('take-the-floor-frame-too-long');
 				caption.setText(`${index + 1}: too long, its end is cut off`);
+			} else if (fit === 'margin') {
+				frame.addClass('take-the-floor-frame-margin');
+				caption.setText(`${index + 1}: runs into the bottom margin`);
 			}
 			if (mine !== this.latest) return;
 		}
 		this.onResize();
 		this.list.scrollTop = top;
-		const said = tooLongMessage(numbers);
+		const said = fitMessage(fitsOf(each));
 		this.message.setText(said);
 		this.message.toggle(said !== '');
 	}

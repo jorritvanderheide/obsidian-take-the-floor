@@ -18,7 +18,7 @@ describes those steps.
 | Path | What it holds |
 | --- | --- |
 | `src/core/settings.ts` | The settings shape, defaults and loading. |
-| `src/core/talk.ts` | Pairing slides with notes, moving through them, scaling, what each key does, what counts as too long, and which note gets a button. |
+| `src/core/talk.ts` | Pairing slides with notes, moving through them, scaling, what each key does, whether a slide fits, runs into its bottom margin or is cut off, and which note gets a button. |
 | `src/core/templates.ts` | Which template a note gets, which names are allowed, and how a template's CSS is kept to the slides and finds its pictures. |
 | `src/core/screens.ts` | How a window gets to another screen here, and which screen. |
 | `src/core/dither.ts` | A photo dithered as small-press does it, which images are, and the file behind an image's address. |
@@ -75,6 +75,9 @@ Obsidian and decide nothing.
 - **The PDF is printed from the main window** with the class `print`, because Obsidian's print styles hide everything
   else. The page size is an option to `printToPDF`, since `@page` in the stylesheet would change Obsidian's own Export
   to PDF.
+- **A slide's fit is measured from where its last box ends** (`stageFit`), against its height and where its bottom
+  padding starts. `scrollHeight` would count that padding and the last box's margin as well, so a slide whose text
+  only reaches into the margin, and shows in full, would count as cut off.
 - **`Slide.html` goes through `sanitizeHTMLToDom`,** as a note can hold raw HTML.
 - **A template's CSS goes in through `adoptedStyleSheets`.** The store's lint forbids adding a `<style>` or `<link>`
   element. Each place that shows slides (the slideshow, the notes tab's slides, the preview, the PDF and its measuring)

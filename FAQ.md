@@ -139,6 +139,12 @@ it out of the block. If there's none, it's a bug, so please open an issue with t
 There's more on that slide than fits. The notes tab, the preview and the PDF's message say which one. Split
 it with a `---`. A slide that cites many works has a long foot too.
 
+### "Slide … runs into the bottom margin. It all shows, but close to the edge."
+
+Everything on that slide is still visible, but it reaches into the empty space your theme or snippet keeps
+at the bottom of a slide. It can look cramped on a projector. Take something out, or split the slide with a
+`---`. If it looks fine to you, you can leave it.
+
 ### A link came out as plain text
 
 The link's key isn't in your bibliography, or the note it links to has no key. Before a talk, Take the

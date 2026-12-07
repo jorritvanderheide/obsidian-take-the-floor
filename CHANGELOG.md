@@ -13,6 +13,10 @@ What changed in each release of Take the Floor, newest first.
   asks which to use, and puts your choice in that property. It's the one thing Take the Floor writes in
   your vault. **No template** uses your theme and isn't saved.
 - A note with a template's name in its `presentation` property also gets the Present button.
+- A slide whose text only reaches into the empty margin at the bottom no longer counts as cut off.
+  It all shows on the screen, so the notes tab, the preview and the PDF now say it runs into the
+  bottom margin, and the preview marks it in orange. A slide that really is cut off still gets the
+  red mark and the same message as before.
 
 ## 0.2.0
 

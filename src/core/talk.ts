@@ -51,17 +51,49 @@ export function clock(ms: number): string {
 	return `${Math.floor(minutes / 60)}:${two(minutes % 60)}:${two(seconds % 60)}`;
 }
 
-/** Whether what's on a slide is taller than the slide, with a pixel to spare for rounding. */
-export function isTooLong(content: number, room: number): boolean {
-	return content > room + 1;
+/**
+ * How a slide's content sits on it: it fits, it runs into the bottom margin
+ * (all of it shows, but close to the edge), or it goes past the edge and its
+ * end is cut off.
+ */
+export type Fit = 'fits' | 'margin' | 'cut';
+
+/**
+ * Where a slide's content ends, against its own edges, all in the slide's
+ * pixels: `end` is the bottom of its last box, `margin` where its bottom
+ * padding starts, `height` its height. A pixel is allowed for rounding.
+ */
+export function fitOf(end: number, margin: number, height: number): Fit {
+	if (end > height + 1) return 'cut';
+	if (end > margin + 1) return 'margin';
+	return 'fits';
 }
 
-/** What to say about the slides that don't fit, by their numbers from 1, or nothing when they all do. */
-export function tooLongMessage(numbers: number[]): string {
-	const [only] = numbers;
-	if (only === undefined) return '';
-	if (numbers.length === 1) return `Slide ${only} is too long, so its end is cut off.`;
-	return `Slides ${numbers.slice(0, -1).join(', ')} and ${numbers[numbers.length - 1]} are too long, so their ends are cut off.`;
+/** The slides that don't fit, by their numbers from 1. */
+export interface Fits {
+	cut: number[];
+	margin: number[];
+}
+
+/** Each slide's fit, in order, as the numbers of those that don't. */
+export function fitsOf(each: Fit[]): Fits {
+	const numbers = (fit: Fit) => each.flatMap((one, index) => (one === fit ? [index + 1] : []));
+	return { cut: numbers('cut'), margin: numbers('margin') };
+}
+
+/** `3`, `3 and 7`, `1, 3 and 7`. */
+function listed(numbers: number[]): string {
+	return numbers.length === 1 ? String(numbers[0]) : `${numbers.slice(0, -1).join(', ')} and ${numbers[numbers.length - 1]}`;
+}
+
+/** What to say about the slides that don't fit, or nothing when they all do. What's cut off comes first. */
+export function fitMessage({ cut, margin }: Fits): string {
+	const said: string[] = [];
+	if (cut.length === 1) said.push(`Slide ${listed(cut)} is too long, so its end is cut off.`);
+	if (cut.length > 1) said.push(`Slides ${listed(cut)} are too long, so their ends are cut off.`);
+	if (margin.length === 1) said.push(`Slide ${listed(margin)} runs into the bottom margin. It all shows, but close to the edge.`);
+	if (margin.length > 1) said.push(`Slides ${listed(margin)} run into the bottom margin. They all show, but close to the edge.`);
+	return said.join(' ');
 }
 
 /** What a key does during a talk. */

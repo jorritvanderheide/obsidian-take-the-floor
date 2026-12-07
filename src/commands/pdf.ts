@@ -6,9 +6,9 @@ import { basename } from 'path';
 import { remote, shell } from 'electron';
 import { FileSystemAdapter, Notice, type TFile } from 'obsidian';
 import { ExportError, insideVault, withExtension } from 'obsidian-citation-core';
-import { tooLongMessage, type Slide } from '../core/talk';
+import { fitMessage, type Fits, type Slide } from '../core/talk';
 import type { TemplateRules } from '../core/templates';
-import { applyTemplate, createStage, ditherImages, showOnStage, slidesTooLong, stageTooLong } from '../ui/stage';
+import { applyTemplate, createStage, ditherImages, showOnStage, slidesFit, stageFit } from '../ui/stage';
 import type { Context } from '../context';
 import { renderTalk } from './render';
 import { templateOf } from './template';
@@ -38,22 +38,22 @@ export async function exportPdf(context: Context, file: TFile): Promise<void> {
 	}
 
 	const progress = new Notice(`Exporting ${basename(output)}…`, 0);
-	let tooLong: number[];
+	let fits: Fits;
 	try {
-		tooLong = await measured(slides, chosen.template);
+		fits = await measured(slides, chosen.template);
 		await writeFile(output, await printed(slides, chosen.template));
 	} finally {
 		progress.hide();
 	}
-	exported(output, tooLongMessage(tooLong));
+	exported(output, fitMessage(fits));
 }
 
-/** The numbers of the slides that don't fit, in the template they're printed in. */
-async function measured(slides: Slide[], template: TemplateRules | null): Promise<number[]> {
+/** How the slides fit, in the template they're printed in. */
+async function measured(slides: Slide[], template: TemplateRules | null): Promise<Fits> {
 	const parent = activeDocument.body.createDiv();
 	const untemplate = applyTemplate(parent, template);
 	try {
-		return await slidesTooLong(parent, slides);
+		return await slidesFit(parent, slides);
 	} finally {
 		untemplate();
 		parent.remove();
@@ -72,7 +72,7 @@ async function printed(slides: Slide[], template: TemplateRules | null): Promise
 			showOnStage(stage, slide.html);
 			// Before printing: a PDF keeps what's on the page at that moment.
 			await ditherImages(stage, false);
-			await stageTooLong(stage);
+			await stageFit(stage);
 		}
 		sheets.removeClass('take-the-floor-preparing');
 		return await remote.getCurrentWebContents().printToPDF({ printBackground: true, pageSize: PAGE, margins: { top: 0, bottom: 0, left: 0, right: 0 } });

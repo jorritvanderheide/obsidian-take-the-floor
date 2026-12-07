@@ -2,7 +2,7 @@
 import { remote, type BrowserWindow } from 'electron';
 import { Notice, View, type App, type EventRef, type WorkspaceLeaf, type WorkspaceWindowInitData } from 'obsidian';
 import { screenToUse, type Screen } from '../core/screens';
-import { keyAction, moved, type Slide } from '../core/talk';
+import { keyAction, moved, type Fits, type Slide } from '../core/talk';
 import type { TemplateRules } from '../core/templates';
 import { pickScreen } from '../ui/screen-picker';
 import { NOTES_VIEW, SLIDESHOW_VIEW } from '../ui/views';
@@ -46,8 +46,8 @@ export class Presentation {
 	blank = false;
 	/** When the clock started. */
 	readonly startedAt = Date.now();
-	/** The numbers of the slides that don't fit, once they've been measured. */
-	tooLongSlides: number[] = [];
+	/** The slides that don't fit, once they've been measured. */
+	fits: Fits = { cut: [], margin: [] };
 	/** What you need to know during the talk, in the notes tab: a notice can land in the slideshow's window, behind the slides and in front of nobody. */
 	message = '';
 	private readonly listeners = new Set<() => void>();
@@ -338,8 +338,8 @@ export class Presentation {
 	}
 
 	/** What measuring the slides found. */
-	tooLong(numbers: number[]): void {
-		this.tooLongSlides = numbers;
+	measured(fits: Fits): void {
+		this.fits = fits;
 		this.changed();
 	}
 

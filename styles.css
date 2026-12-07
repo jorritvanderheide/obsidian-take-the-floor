@@ -89,6 +89,10 @@
 	border-color: var(--text-error);
 }
 
+.take-the-floor-frame-margin {
+	border-color: var(--text-warning);
+}
+
 .take-the-floor-room.take-the-floor-blank,
 .take-the-floor-frame.take-the-floor-blank {
 	background: #000;

@@ -3,7 +3,7 @@
 import { readFile } from 'fs/promises';
 import { sanitizeHTMLToDom } from 'obsidian';
 import { DITHER_SIZE, dithered, imageFile, wantsDither } from '../core/dither';
-import { fit, isTooLong, type Slide } from '../core/talk';
+import { fit, fitOf, fitsOf, type Fit, type Fits, type Slide } from '../core/talk';
 import { scopedCss, type TemplateRules } from '../core/templates';
 
 const STAGE = { width: 1920, height: 1080 };
@@ -136,24 +136,35 @@ export function fitStage(stage: HTMLElement, around: HTMLElement): void {
 	stage.setCssProps({ '--take-the-floor-scale': String(scale), '--take-the-floor-left': `${left}px`, '--take-the-floor-top': `${top}px` });
 }
 
-/** Whether what's on a stage doesn't fit, once its images have their size. */
-export async function stageTooLong(stage: HTMLElement): Promise<boolean> {
+/**
+ * How what's on a stage fits on its slide, once its images have their size.
+ * Measured from where the slide's last box ends, and not its `scrollHeight`,
+ * which counts the bottom padding and the last box's margin too, so a slide
+ * whose text only reaches into the margin would count as cut off.
+ */
+export async function stageFit(stage: HTMLElement): Promise<Fit> {
 	await Promise.all(Array.from(stage.querySelectorAll('img')).map((image) => image.decode().catch(() => undefined)));
-	const slide = stage.querySelector('.slide');
-	return slide !== null && isTooLong(slide.scrollHeight, slide.clientHeight);
+	const slide = stage.querySelector<HTMLElement>('.slide');
+	if (slide === null) return 'fits';
+	// Offsets are before the stage's scale. A box's is from the slide unless the slide isn't positioned.
+	const top = (box: HTMLElement) => (box.offsetParent === slide ? box.offsetTop : box.offsetTop - slide.offsetTop);
+	const ends = Array.from(slide.children).flatMap((box) => (box.instanceOf(HTMLElement) ? [top(box) + box.offsetHeight] : []));
+	const height = slide.clientHeight;
+	const padding = parseFloat(slide.win.getComputedStyle(slide).paddingBottom) || 0;
+	return fitOf(Math.max(0, ...ends), height - padding, height);
 }
 
-/** The numbers, from 1, of the slides that don't fit, measured out of sight in `parent`'s window. */
-export async function slidesTooLong(parent: HTMLElement, slides: Slide[]): Promise<number[]> {
+/** How each slide fits, measured out of sight in `parent`'s window. */
+export async function slidesFit(parent: HTMLElement, slides: Slide[]): Promise<Fits> {
 	const stage = createStage(parent);
 	stage.addClass('take-the-floor-measure');
-	const numbers: number[] = [];
-	for (const [index, slide] of slides.entries()) {
+	const each: Fit[] = [];
+	for (const slide of slides) {
 		showOnStage(stage, slide.html);
-		if (await stageTooLong(stage)) numbers.push(index + 1);
+		each.push(await stageFit(stage));
 	}
 	stage.remove();
-	return numbers;
+	return fitsOf(each);
 }
 
 let scopes = 0;

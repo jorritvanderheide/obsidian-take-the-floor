@@ -149,7 +149,7 @@ If you want to work on the plugin:
   the plugin. Due Credit can export it as it is.
 - **Speaker notes that stay yours** - A `%%comment%%` on a slide is what you say over it.
 - **A preview as you write** - **Preview slides** shows every slide, and marks one that's
-  too long to fit.
+  cut off at the bottom or comes close to the edge.
 - **Your look** - Slides follow your Obsidian theme, and your CSS snippets reach them.
   [Section 6.3](#63-changing-how-slides-look) has the names.
 - **A template for each kind of talk** - A template is a CSS file that only the talks using it
@@ -206,8 +206,9 @@ Directly under a line of text, `---` makes that line a heading, as it does in Ob
 it needs the blank line. Indented, or in a `:::` block, it stays a line on the slide. At
 the very top of a note, it starts the note's properties.
 
-A slide with too much on it is cut off at the bottom. The notes tab and the preview say
-which one it is.
+A slide with too much on it is cut off at the bottom. The notes tab, the preview and the
+PDF's message say which one it is. They also name a slide that runs into the empty margin at
+the bottom: all of it still shows, but close to the edge, which can look cramped in the room.
 
 ### 6.2 Keys during a talk
 

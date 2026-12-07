@@ -1,8 +1,8 @@
 // The two sides of a talk: the slides for the room, the notes for you.
 import { Component, ItemView, MarkdownRenderer, setIcon, type WorkspaceLeaf } from 'obsidian';
 import type { Presentation } from '../commands/presentation';
-import { clock, tooLongMessage, type Slide } from '../core/talk';
-import { applyTemplate, createStage, ditherImages, fitStage, showOnStage, slidesTooLong } from './stage';
+import { clock, fitMessage, type Slide } from '../core/talk';
+import { applyTemplate, createStage, ditherImages, fitStage, showOnStage, slidesFit } from './stage';
 
 export const SLIDESHOW_VIEW = 'take-the-floor-slideshow';
 export const NOTES_VIEW = 'take-the-floor-notes';
@@ -71,8 +71,8 @@ export class SlideshowView extends ItemView {
 		if (!this.room || this.measured === talk.slides) return;
 		const slides = talk.slides;
 		this.measured = slides;
-		const numbers = await slidesTooLong(this.room, slides);
-		if (talk.slides === slides) talk.tooLong(numbers);
+		const fits = await slidesFit(this.room, slides);
+		if (talk.slides === slides) talk.measured(fits);
 	}
 
 	private show(talk: Presentation): void {
@@ -195,7 +195,7 @@ export class NotesView extends ItemView {
 		this.heading.setText(`Slide ${talk.index + 1} of ${talk.slides.length}`);
 		this.message?.setText(talk.message);
 		this.message?.toggle(talk.message !== '');
-		const warning = tooLongMessage(talk.tooLongSlides);
+		const warning = fitMessage(talk.fits);
 		this.warning?.setText(warning);
 		this.warning?.toggle(warning !== '');
 
