@@ -2,6 +2,11 @@
 
 What changed in each release of Take the Floor, newest first.
 
+## Unreleased
+
+- The plugin's styles now pass the community store's CSS checks without a warning. The slides
+  look and behave the same as before.
+
 ## 0.3.0
 
 - Templates give some talks a look of their own. Each CSS file in `Templates/Take the Floor` is a

@@ -54,6 +54,8 @@ function arrange(stage: HTMLElement): Promise<void> {
 	inOrder[0]?.before(box);
 	const imageColumn = box.createDiv({ cls: 'slide-image' });
 	imageColumn.append(imageBlock);
+	// Leaves room for the caption under the image (`styles.css`).
+	imageColumn.toggleClass('slide-captioned', imageBlock.querySelector('figcaption') !== null);
 	if (layout.kind === 'beside') {
 		const textColumn = createDiv({ cls: 'slide-text' });
 		textColumn.append(...text);

@@ -87,7 +87,7 @@ Obsidian and decide nothing.
   gets a class of its own and a stylesheet its window made, since a stylesheet can only be adopted by the document that
   made it. `scopedCss` nests each rule under that class, so the CSS can't reach anything else, and a talk and a preview
   with different templates can share a window. `@font-face` and `@keyframes` stay at the top, where they work. The
-  slideshow's room has a `display: contents` element around it, so a rule for `.take-the-floor-room` still applies.
+  slideshow's room has an element around it that covers it exactly, so a rule for `.take-the-floor-room` still applies.
 - **An image beside text is laid out in two steps.** `showOnStage` puts the image and the text in their columns
   at once (`arrange`, as `layoutOf` says), so a slide is never drawn with its text under the image first. The image's
   shape is only known once it's loaded: then it goes on the box as `--take-the-floor-image-ratio`, or an image too

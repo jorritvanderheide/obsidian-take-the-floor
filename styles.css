@@ -11,20 +11,42 @@
 
 /* A dialog or menu you open in the slideshow's window comes over the slides, where you can see it
    and close it: under them, it would hold on to the clicker's keys unseen. A notice stays under
-   them, out of the room's sight. */
-body:has(.take-the-floor-room) :is(.modal-container, .menu, .suggestion-container) {
+   them, out of the room's sight. They're opened after the slideshow, so they come after its box on
+   the body. */
+body > .take-the-floor-scope ~ :is(.modal-container, .menu, .suggestion-container) {
 	z-index: 1001;
 }
 
-/* Around the slideshow, for its template, without a box of its own. */
+/* Around a stage or the room, for its template. It covers what's around it exactly, so the stage
+   still lies on its frame. */
 .take-the-floor-scope {
-	display: contents;
+	position: absolute;
+	inset: 0;
 }
 
-/* The pointer only while it moves: views.ts adds take-the-floor-pointer. */
-.take-the-floor-room:not(.take-the-floor-pointer),
-.take-the-floor-room:not(.take-the-floor-pointer) * {
-	cursor: none !important;
+/* A layer over the room, whatever is on a slide: without the pointer while it's still, and black
+   while the slides are hidden. Whatever a theme, snippet or template gives the room or a slide
+   stays under it. */
+.take-the-floor-cover {
+	display: none;
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+}
+
+.take-the-floor-room:not(.take-the-floor-pointer) > .take-the-floor-cover,
+.take-the-floor-room.take-the-floor-blank > .take-the-floor-cover {
+	display: block;
+}
+
+/* The pointer only while it moves: views.ts adds take-the-floor-pointer. The room still gets the
+   moves over its layer. */
+.take-the-floor-room:not(.take-the-floor-pointer) > .take-the-floor-cover {
+	cursor: none;
+}
+
+.take-the-floor-room.take-the-floor-blank > .take-the-floor-cover {
+	background: #000;
 }
 
 /* A slide is laid out at one size and scaled, so it looks the same on every screen. */
@@ -115,8 +137,9 @@ body:has(.take-the-floor-room) :is(.modal-container, .menu, .suggestion-containe
 }
 
 /* Room under the image for a caption: two lines at the size below, unless a snippet or template
-   sets --take-the-floor-caption-room, on the stage like the other variables. */
-.take-the-floor-stage .slide-image:has(figcaption) {
+   sets --take-the-floor-caption-room, on the stage like the other variables. stage.ts marks the
+   image's box when it has one. */
+.take-the-floor-stage .slide-image.slide-captioned {
 	--take-the-floor-caption-space: var(--take-the-floor-caption-room, 96px);
 }
 
@@ -176,13 +199,7 @@ body:has(.take-the-floor-room) :is(.modal-container, .menu, .suggestion-containe
 	border-color: var(--text-warning);
 }
 
-/* Black whatever a theme, snippet or template gives the room: its rules come later than these,
-   and the room sees whatever wins. */
-.take-the-floor-room.take-the-floor-blank {
-	background: #000 !important;
-}
-
-/* Empty while hidden, but a CSS snippet can still give it a background. */
+/* Nothing of the slide while it's hidden, under the black layer too. */
 .take-the-floor-room.take-the-floor-blank .take-the-floor-stage {
 	visibility: hidden;
 }
@@ -240,8 +257,8 @@ body:has(.take-the-floor-room) :is(.modal-container, .menu, .suggestion-containe
 		transform: none;
 		background: var(--background-primary);
 		print-color-adjust: exact;
-		break-inside: avoid;
-		break-after: page;
+		page-break-inside: avoid;
+		page-break-after: always;
 	}
 }
 

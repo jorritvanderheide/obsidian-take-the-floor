@@ -53,6 +53,8 @@ export class SlideshowView extends ItemView {
 		this.untemplate = applyTemplate(this.around, talk.template);
 		this.room = this.around.createDiv({ cls: 'take-the-floor-room' });
 		this.stage = createStage(this.room);
+		// Over the slide: hides the pointer while it's still, and the slides while they're hidden.
+		this.room.createDiv({ cls: 'take-the-floor-cover' });
 		// The pointer shows while you move it, to point at something, and never sits still on a slide.
 		this.registerDomEvent(this.room, 'mousemove', () => {
 			this.room?.addClass('take-the-floor-pointer');
