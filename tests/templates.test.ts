@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { absoluteUrls, folderAddress, nameProblem, newName, scopedCss, templateFor, type Template } from '../src/core/templates';
+import { absoluteUrls, folderAddress, inFolder, scopedCss, templateFor, templatesIn, type Template } from '../src/core/templates';
 
 const conference: Template = { name: 'Conference', css: 'Templates/conference.css' };
 const lab: Template = { name: 'Lab meeting', css: 'Templates/lab.css' };
@@ -32,44 +32,49 @@ describe('templateFor', () => {
 		const year: Template = { name: '2024', css: 'a.css' };
 		expect(templateFor(2024, [year])).toEqual({ kind: 'use', template: year });
 	});
+});
 
-	it('ignores a template that has no name yet', () => {
-		expect(templateFor(true, [{ name: '', css: 'a.css' }])).toEqual({ kind: 'use', template: null });
-		expect(templateFor('', [{ name: '', css: 'a.css' }, conference])).toEqual({ kind: 'ask', missing: null });
+describe('templatesIn', () => {
+	const folder = 'Templates/Take the Floor';
+
+	it('makes a template of each CSS file in the folder, named after the file and sorted by name', () => {
+		expect(templatesIn(['Templates/Take the Floor/Lab meeting.css', 'Templates/Take the Floor/Conference.CSS', 'Templates/Take the Floor/logo.png', 'Talk.md'], folder)).toEqual([
+			{ name: 'Conference', css: 'Templates/Take the Floor/Conference.CSS' },
+			{ name: 'Lab meeting', css: 'Templates/Take the Floor/Lab meeting.css' },
+		]);
+	});
+
+	it('leaves out files in a folder inside it, and in folders that only start the same', () => {
+		expect(templatesIn(['Templates/Take the Floor/fonts/inter.css', 'Templates/Take the Floor 2/Other.css', 'Templates/Conference.css'], folder)).toEqual([]);
+	});
+
+	it('reads the folder without minding slashes around it', () => {
+		expect(templatesIn(['Templates/Take the Floor/Lab.css'], '/Templates/Take the Floor/')).toEqual([{ name: 'Lab', css: 'Templates/Take the Floor/Lab.css' }]);
+	});
+
+	it('takes the vault itself when the folder is only a slash', () => {
+		expect(templatesIn(['Lab.css', 'Templates/Conference.css'], '/')).toEqual([{ name: 'Lab', css: 'Lab.css' }]);
+	});
+
+	it('leaves out true and false, which the property already means, and a file with no name', () => {
+		expect(templatesIn(['Templates/Take the Floor/True.css', 'Templates/Take the Floor/false.css', 'Templates/Take the Floor/.css'], folder)).toEqual([]);
+	});
+
+	it('uses one of two names that differ only in capitals', () => {
+		expect(templatesIn(['Templates/Take the Floor/lab.css', 'Templates/Take the Floor/Lab.css'], folder)).toHaveLength(1);
 	});
 });
 
-describe('nameProblem', () => {
-	it('accepts a new name', () => {
-		expect(nameProblem('Defence', 2, [conference, lab, { name: '', css: '' }])).toBeNull();
+describe('inFolder', () => {
+	it('counts the folder itself and anything in it, however deep', () => {
+		expect(inFolder('Templates/Take the Floor', 'Templates/Take the Floor/')).toBe(true);
+		expect(inFolder('Templates/Take the Floor/Conference.css', 'Templates/Take the Floor')).toBe(true);
+		expect(inFolder('Templates/Take the Floor/fonts/inter.css', 'Templates/Take the Floor')).toBe(true);
 	});
 
-	it('accepts the name a template already has', () => {
-		expect(nameProblem('Conference', 0, [conference, lab])).toBeNull();
-	});
-
-	it('wants a name', () => {
-		expect(nameProblem(' ', 0, [conference])).toMatch(/needs a name/);
-	});
-
-	it('refuses true and false, which the property already means', () => {
-		expect(nameProblem('True', 0, [conference])).toMatch(/true or false/);
-		expect(nameProblem('false', 0, [conference])).toMatch(/true or false/);
-	});
-
-	it('refuses a name another template has, whatever its capitals', () => {
-		expect(nameProblem('lab meeting ', 0, [conference, lab])).toBe('Another template is already called lab meeting.');
-	});
-});
-
-describe('newName', () => {
-	it('counts on from the templates there are', () => {
-		expect(newName([])).toBe('Template 1');
-		expect(newName([conference])).toBe('Template 2');
-	});
-
-	it('skips a name that is taken', () => {
-		expect(newName([{ name: 'template 2', css: '' }])).toBe('Template 3');
+	it('leaves out a folder that only starts the same, and the folder around it', () => {
+		expect(inFolder('Templates/Take the Floor 2/Other.css', 'Templates/Take the Floor')).toBe(false);
+		expect(inFolder('Templates', 'Templates/Take the Floor')).toBe(false);
 	});
 });
 

@@ -4,10 +4,11 @@ What changed in each release of Take the Floor, newest first.
 
 ## Unreleased
 
-- Templates give some talks a look of their own. A template is a name and a CSS file, which you add
-  under Settings → Take the Floor → **Templates**. Its rules reach only the slides of the talks that
-  use it, on the screen, in your notes tab, in the preview and in the PDF. A picture next to the CSS
-  file, like a logo, is found from there.
+- Templates give some talks a look of their own. Each CSS file in `Templates/Take the Floor` is a
+  template, named after the file, and Settings → Take the Floor → **Template folder** can point
+  somewhere else. Its rules reach only the slides of the talks that use it, on the screen, in your
+  notes tab, in the preview and in the PDF. A picture next to the CSS file, like a logo, is found
+  from there.
 - A note picks its template with its `presentation` property, like `presentation: Conference`. When
   you have templates and press Present or export a PDF for a note that doesn't name one, Take the Floor
   asks which to use, and puts your choice in that property. It's the one thing Take the Floor writes in

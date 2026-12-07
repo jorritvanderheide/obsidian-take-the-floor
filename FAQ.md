@@ -50,26 +50,18 @@ with `/` or `~`.
 
 Use the name of a style Zotero has installed, such as `apa`, or the full path to a `.csl` file.
 
-### "… asks for the template …, and there are no templates yet."
+### "… asks for the template …, and your template folder has no CSS files yet."
 
-The note's `presentation` property names a template, and Settings → Take the Floor → **Templates** is
-empty. That happens with a note from another computer, or from a vault template. Add a template by that
-name, or change the property to `presentation: true` to use your theme.
+The note's `presentation` property names a template, and the folder in Settings → Take the Floor →
+**Template folder** has no CSS files. That happens with a note from another computer, or from a vault
+template. Add a CSS file by that name to the folder, like `Conference.css` for
+`presentation: Conference`, or change the property to `presentation: true` to use your theme.
 
 ### "… asks for the template …, and there's no template by that name."
 
 **Preview slides** says this when the note's `presentation` property names a template you don't have,
-for example after you renamed it. Fix the name in the property, or press **Present**, which asks which
-template to use and puts it there.
-
-### "There's no CSS file where the template … says."
-
-The template's CSS file was moved, renamed or deleted. Choose it again in Settings → Take the Floor →
-**Templates**. The path it looked for is in the brackets at the end.
-
-### "The template … has no CSS file yet."
-
-The template has a name but no file. Choose one in Settings → Take the Floor → **Templates**.
+for example after you renamed its CSS file. Fix the name in the property, or press **Present**, which
+asks which template to use and puts it there.
 
 ### "The properties of … have a mistake in them, so Take the Floor can't present it."
 
@@ -165,8 +157,9 @@ that only some talks get, make a template instead.
 ### How do I give one talk a different look from the others?
 
 Make a template for it, as [section 6.4 of the README](README.md#64-templates) shows. A template is a CSS
-file with a name. The first time you present a note, Take the Floor asks which template to use, and puts
-its name in the note's `presentation` property. You can also type it there yourself.
+file in your template folder, `Templates/Take the Floor` at first. The first time you present a note,
+Take the Floor asks which template to use, and puts its name in the note's `presentation` property. You
+can also type it there yourself.
 
 ### Why does my template change nothing outside the slides?
 

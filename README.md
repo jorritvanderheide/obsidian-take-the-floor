@@ -102,10 +102,10 @@ of how it works:
 - *Shell Execution* is pandoc and `niri`. Take the Floor starts them directly, without
   a shell in between, and starts nothing else.
 - *Direct Filesystem Access* is for what Obsidian can't do for a plugin. Take the Floor
-  reads your bibliography, citation style and templates wherever you keep them, and checks that
-  the files in your settings exist. It puts the files pandoc needs in a temporary
-  folder, keeps the built-in pandoc in your cache folder, and writes the PDF you asked
-  for.
+  reads your bibliography and citation style wherever you keep them, and the CSS file of a
+  talk's template. It checks that the files in your settings exist. It puts the files
+  pandoc needs in a temporary folder, keeps the built-in pandoc in your cache folder, and
+  writes the PDF you asked for.
 
 Every change is tested. Every release is built in public on GitHub, and you
 can check that the file you installed is the one GitHub built.
@@ -154,7 +154,8 @@ If you want to work on the plugin:
   [Section 6.3](#63-changing-how-slides-look) has the names.
 - **A template for each kind of talk** - A template is a CSS file that only the talks using it
   get, like your university's look for a conference and a plain one for the lab meeting. Pick one
-  the first time you present a note, and the note remembers it. [Section 6.4](#64-templates) shows how.
+  the first time you present a note, and the note remembers it. Each CSS file in
+  `Templates/Take the Floor` is one. [Section 6.4](#64-templates) shows how.
 
 ### 5.2 Citations
 
@@ -286,9 +287,11 @@ dithered once, and a PDF has the same photos as the screen.
 
 ### 6.4 Templates
 
-A template gives some talks a look of their own. Add one under Settings → Take the Floor →
-**Templates**, with a name and a CSS file from your vault, such as `Templates/Conference.css`.
-The file uses the names from [section 6.3](#63-changing-how-slides-look), just like a snippet:
+A template gives some talks a look of their own. Each CSS file in the folder
+`Templates/Take the Floor` is a template, named after the file: `Conference.css` is the template
+called Conference. You can choose another folder under Settings → Take the Floor →
+**Template folder**. The file uses the names from [section 6.3](#63-changing-how-slides-look),
+just like a snippet:
 
 ```css
 .take-the-floor-stage {
@@ -311,11 +314,15 @@ slides needs `&` where the slides are, like `.theme-dark & .slide`.
 
 A note picks its template with its `presentation` property:
 
-- **`presentation: Conference`** uses the template called Conference. Capitals don't matter.
+- **`presentation: Conference`** uses `Conference.css`. Capitals don't matter.
 - **`presentation: true`, or no property,** asks which template to use when you press Present or
   export a PDF. Your choice goes in the note's `presentation` property, so it doesn't ask again.
   Choose **No template** to use your theme alone, which isn't saved.
-- **With no templates,** every talk looks like your theme, and nothing asks.
+- **With no CSS files in the folder,** every talk looks like your theme, and nothing asks.
+
+Only the CSS files directly in the folder count, so a font's CSS can go in a folder inside it.
+A file called `true.css` or `false.css` is left out, because `presentation: true` already means
+a note is a presentation.
 
 **Preview slides** never asks. It shows a note that doesn't name a template in your theme. The
 template is read when you press Present, so a change to its CSS file shows in your next talk.
@@ -370,15 +377,9 @@ During a talk:
 
 **Templates**
 
-None at first. Add one with the + button, and give it:
-
-| Setting | |
-| --- | --- |
-| **Name** | What a note's `presentation` property says to use this template, like `presentation: Conference`. Two templates can't have the same name, and `true` and `false` can't be names. |
-| **CSS file** | How the slides look in this template, with the same names as a CSS snippet. Start typing to choose a .css file from your vault. The file can also be outside it, with a path starting with `/` or `~`. |
-
-Drag a template to change where it is in the list you choose from, or delete it with its button. Its
-CSS file stays where it is, and a note that names it is asked again which template to use.
+| Setting | Default | |
+| --- | --- | --- |
+| **Template folder** | `Templates/Take the Floor` | Each CSS file in this folder is a template for your slides, with the same names as a CSS snippet. A note with `presentation: Conference` in its properties uses `Conference.css`. |
 
 <br/>
 
@@ -431,13 +432,14 @@ anywhere. It connects to the internet for two things:
 - **Notes:** The note you present, preview or export, as far as you've typed it. Also the citation
   keys of the notes it links to, and the images it shows. When your slide style dithers photos, it
   reads those image files from your vault too, to make the grey version.
-- **Templates:** The CSS file of the template a talk uses, when you present, preview or export it.
+- **Templates:** The names of the files in your **Template folder**, to see which templates you
+  have, and the CSS file of the template a talk uses, when you present, preview or export it.
 - **Bibliography:** The `.bib` file you set in **Bibliography**.
 - **Citation style:** From Zotero's styles folder (`~/Zotero/styles`), or the `.csl` file you set.
 - **Obsidian's settings:** Whether strict line breaks are on, from the vault's `app.json`.
 - **The settings tab:** The path and properties of every note, while it's open, to say when your
-  **Papers folder** has no notes or no note has your **Citation key property**. Also the paths of
-  the .css files in your vault, to suggest one for a template, and whether each template's file is there.
+  **Papers folder** has no notes or no note has your **Citation key property**. Also the names of
+  the files in your **Template folder**, to list your templates.
 - **Open notes:** The properties of each open note, to see whether it has a `presentation` property.
 - **Your screens:** The screens Obsidian can see, when you press Present and when one comes or goes.
 - **On niri:** The list of screens, workspaces and windows, with each window's title, of all your

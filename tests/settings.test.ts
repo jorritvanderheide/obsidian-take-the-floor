@@ -37,24 +37,13 @@ describe('loadSettings', () => {
 	});
 });
 
-describe('loadSettings templates', () => {
-	it('has none at first', () => {
-		expect(loadSettings(null).templates).toEqual([]);
+describe('loadSettings templateFolder', () => {
+	it('looks in Templates/Take the Floor at first', () => {
+		expect(loadSettings(null).templateFolder).toBe('Templates/Take the Floor');
 	});
 
-	it('keeps them in their order, trimmed', () => {
-		expect(loadSettings({ templates: [{ name: ' Conference ', css: ' Templates/conference.css ' }, { name: 'Lab', css: 'lab.css' }] }).templates).toEqual([
-			{ name: 'Conference', css: 'Templates/conference.css' },
-			{ name: 'Lab', css: 'lab.css' },
-		]);
-	});
-
-	it('keeps one whose name is being typed again, with its file', () => {
-		expect(loadSettings({ templates: [{ name: '', css: 'a.css' }] }).templates).toEqual([{ name: '', css: 'a.css' }]);
-	});
-
-	it('drops what is not a template, and reads a wrong value as empty', () => {
-		expect(loadSettings({ templates: [null, 'x', { name: 3 }] }).templates).toEqual([{ name: '', css: '' }]);
-		expect(loadSettings({ templates: 'Conference' }).templates).toEqual([]);
+	it('keeps a folder of your own, trimmed, and falls back when it is blanked', () => {
+		expect(loadSettings({ templateFolder: ' Slides ' }).templateFolder).toBe('Slides');
+		expect(loadSettings({ templateFolder: ' ' }).templateFolder).toBe('Templates/Take the Floor');
 	});
 });

@@ -5,6 +5,7 @@ import { chooseScreen, Presentation } from './commands/presentation';
 import { renderTalk } from './commands/render';
 import { templateOf } from './commands/template';
 import { loadSettings, type Settings } from './core/settings';
+import { inFolder } from './core/templates';
 import { SettingsTab } from './ui/settings-tab';
 import { decorate, undecorate } from './ui/title-bar';
 import { PREVIEW_VIEW, PreviewView } from './ui/preview';
@@ -20,7 +21,19 @@ export default class TakeTheFloor extends Plugin {
 
 	async onload() {
 		this.settings = loadSettings(await this.loadData());
-		this.addSettingTab(new SettingsTab(this.app, this));
+		const settingsTab = new SettingsTab(this.app, this);
+		this.addSettingTab(settingsTab);
+		// Obsidian builds the tab once, so it says which templates there are only
+		// if it's built again when the vault is read and when the folder changes.
+		this.app.workspace.onLayoutReady(() => {
+			settingsTab.update();
+			const changed = (...paths: string[]) => {
+				if (paths.some((path) => inFolder(path, this.settings.templateFolder))) settingsTab.update();
+			};
+			this.registerEvent(this.app.vault.on('create', (file) => changed(file.path)));
+			this.registerEvent(this.app.vault.on('delete', (file) => changed(file.path)));
+			this.registerEvent(this.app.vault.on('rename', (file, oldPath) => changed(file.path, oldPath)));
+		});
 
 		this.registerView(SLIDESHOW_VIEW, (leaf) => new SlideshowView(leaf, () => this.presentation));
 		this.registerView(NOTES_VIEW, (leaf) => new NotesView(leaf, () => this.presentation));

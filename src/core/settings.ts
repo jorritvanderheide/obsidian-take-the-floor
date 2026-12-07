@@ -1,7 +1,6 @@
 // Settings are addresses, not opinions: where pandoc is, which bibliography,
-// which style, and each template's CSS file. How a note becomes a slideshow is
-// the product and stays in code.
-import type { Template } from './templates';
+// which style, and which folder holds the templates. How a note becomes a
+// slideshow is the product and stays in code.
 
 /**
  * Stamped on every save, and bumped when a saved key is renamed or its meaning
@@ -30,8 +29,8 @@ export interface Settings {
 	 * a `.csl` file. Empty is pandoc's built-in Chicago author-date.
 	 */
 	csl: string;
-	/** Each a name and a CSS file, in the order they're offered. A note picks one with its `presentation` property. */
-	templates: Template[];
+	/** The folder in the vault whose CSS files are the templates, each named after its file. A note picks one with its `presentation` property. */
+	templateFolder: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -41,25 +40,11 @@ export const DEFAULT_SETTINGS: Settings = {
 	literatureFolder: 'Literature',
 	keyProperty: 'citekey',
 	csl: '',
-	templates: [],
+	templateFolder: 'Templates/Take the Floor',
 };
 
 function text(value: unknown): string | undefined {
 	return typeof value === 'string' ? value.trim() : undefined;
-}
-
-/**
- * Every template saved, in its order. One without a name is kept, so clearing
- * a name to type a new one doesn't lose its file. Nothing uses it until it has
- * a name.
- */
-function templates(value: unknown): Template[] {
-	if (!Array.isArray(value)) return [];
-	return value.flatMap((item: unknown) => {
-		if (typeof item !== 'object' || item === null) return [];
-		const { name, css } = item as Record<string, unknown>;
-		return [{ name: text(name) ?? '', css: text(css) ?? '' }];
-	});
 }
 
 /**
@@ -72,7 +57,7 @@ function templates(value: unknown): Template[] {
  */
 export function loadSettings(data: unknown): Settings {
 	const saved = (data ?? {}) as Record<string, unknown>;
-	const address = (key: 'pandocPath' | 'literatureFolder' | 'keyProperty') => text(saved[key]) || DEFAULT_SETTINGS[key];
+	const address = (key: 'pandocPath' | 'literatureFolder' | 'keyProperty' | 'templateFolder') => text(saved[key]) || DEFAULT_SETTINGS[key];
 	const optional = (key: 'bibliography' | 'csl') => text(saved[key]) ?? DEFAULT_SETTINGS[key];
 
 	return {
@@ -82,6 +67,6 @@ export function loadSettings(data: unknown): Settings {
 		literatureFolder: address('literatureFolder'),
 		keyProperty: address('keyProperty'),
 		csl: optional('csl'),
-		templates: templates(saved.templates),
+		templateFolder: address('templateFolder'),
 	};
 }

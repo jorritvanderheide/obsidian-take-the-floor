@@ -19,7 +19,7 @@ describes those steps.
 | --- | --- |
 | `src/core/settings.ts` | The settings shape, defaults and loading. |
 | `src/core/talk.ts` | Pairing slides with notes, moving through them, scaling, what each key does, whether a slide fits, runs into its bottom margin or is cut off, and which note gets a button. |
-| `src/core/templates.ts` | Which template a note gets, which names are allowed, and how a template's CSS is kept to the slides and finds its pictures. |
+| `src/core/templates.ts` | Which templates the template folder holds, which one a note gets, and how a template's CSS is kept to the slides and finds its pictures. |
 | `src/core/screens.ts` | How a window gets to another screen here, and which screen. |
 | `src/core/dither.ts` | A photo dithered as small-press does it, which images are, and the file behind an image's address. |
 | `src/commands/template.ts` | A note's template: asks for one when the note doesn't name one, reads its CSS file, and writes the choice in the note. |
@@ -41,9 +41,9 @@ Obsidian and decide nothing.
 
 ## Pressing Present
 
-1. `templateOf` reads the note's `presentation` property with `templateFor`. When there are templates and it names none
-   of them, it asks, and writes the one you pick there, after its CSS file has been read. That and every other failure
-   happen before a window opens.
+1. `templateOf` finds the templates with `templatesIn`, and reads the note's `presentation` property with `templateFor`.
+   When there are templates and it names none of them, it asks, and writes the one you pick there, after its CSS file
+   has been read. That and every other failure happen before a window opens.
 2. `renderTalk` does everything else that can fail. `slidesOf` takes the speaker notes out
    and marks the breaks, `prepare` reads the rest, and pandoc runs with `slideArgs`.
 3. `withNotes` pairs pandoc's slides with the notes. If the counts differ it stops, because a note would show
@@ -88,7 +88,6 @@ Obsidian and decide nothing.
 - **A template's `url()`s are made absolute** from its file's folder (`absoluteUrls`, `folderAddress`). Chromium
   ignored the `baseURL` option of `CSSStyleSheet` when this was tested, so relative addresses would load from
   `app://obsidian.md`.
-- **The settings tab saves a template's name and file without building the tab again,** because that takes the cursor
-  out of the field. Each handler on the list reads the templates when it runs, since the list built earlier would
-  undo what was typed since. A row that opens a page of its own was tried: Obsidian gives it no delete button, and it
-  finds the open page by its name, so renaming a template emptied the page.
+- **The settings tab is built again** when the layout is ready and when anything in the template folder is added,
+  deleted or renamed (`inFolder`). Obsidian builds a declarative tab when it's added and on `update()`, and not when
+  you open it, so its list of templates would otherwise be from before the vault was read.

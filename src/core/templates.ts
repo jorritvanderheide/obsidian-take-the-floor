@@ -1,10 +1,11 @@
-// Templates: a name and a CSS file, which a note picks with its `presentation`
-// property. Which one a note gets, and how its CSS is kept to the slides.
+// Templates: the CSS files in the template folder, each named after its file,
+// which a note picks with its `presentation` property. Which ones there are,
+// which one a note gets, and how its CSS is kept to the slides.
 
 export interface Template {
-	/** What a note's `presentation` property says to use it. */
+	/** What a note's `presentation` property says to use it: the file's name without `.css`. */
 	name: string;
-	/** The CSS file: a path relative to the vault, or an absolute one or one starting with `~`. */
+	/** The CSS file, as a path in the vault. */
 	css: string;
 }
 
@@ -25,34 +26,48 @@ export type TemplateChoice = { kind: 'use'; template: Template | null } | { kind
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
+/** What every path in `folder` starts with, without minding slashes around it: nothing for the vault itself. */
+function folderPrefix(folder: string): string {
+	const base = folder.replace(/^\/+|\/+$/g, '');
+	return base === '' ? '' : `${base}/`;
+}
+
+/** Whether `path` is the folder itself or anything in it, so a change there can change which templates there are. */
+export function inFolder(path: string, folder: string): boolean {
+	const prefix = folderPrefix(folder);
+	return `${path}/`.startsWith(prefix);
+}
+
+/**
+ * The templates in `folder`, from the paths of the vault's files: each CSS file
+ * directly in it, sorted by name. `true.css` and `false.css` are left out,
+ * because `presentation: true` already means a note is a presentation. Of two
+ * files whose names differ only in capitals, the first is used.
+ */
+export function templatesIn(paths: string[], folder: string): Template[] {
+	const prefix = folderPrefix(folder);
+	const found: Template[] = [];
+	for (const css of paths) {
+		if (!css.startsWith(prefix)) continue;
+		const name = /^([^/]+)\.css$/i.exec(css.slice(prefix.length))?.[1]?.trim() ?? '';
+		if (name === '' || same(name, 'true') || same(name, 'false')) continue;
+		found.push({ name, css });
+	}
+	found.sort((a, b) => a.name.localeCompare(b.name) || a.css.localeCompare(b.css));
+	return found.filter((template, i) => !found.slice(0, i).some((other) => same(other.name, template.name)));
+}
+
 /**
  * `presentation: true`, or no property, asks when there are templates. A name
  * is matched without minding capitals. A number counts as a name, since that's
  * how YAML reads `presentation: 2024`.
  */
 export function templateFor(value: unknown, templates: Template[]): TemplateChoice {
-	const named = templates.filter((template) => template.name !== '');
 	const name = typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
-	if (name === '') return named.length > 0 ? { kind: 'ask', missing: null } : { kind: 'use', template: null };
-	const found = named.find((template) => same(template.name, name));
+	if (name === '') return templates.length > 0 ? { kind: 'ask', missing: null } : { kind: 'use', template: null };
+	const found = templates.find((template) => same(template.name, name));
 	if (found) return { kind: 'use', template: found };
-	return named.length > 0 ? { kind: 'ask', missing: name } : { kind: 'unknown', name };
-}
-
-/** What's wrong with a template's name, for the settings tab, or null when nothing is. */
-export function nameProblem(name: string, index: number, templates: Template[]): string | null {
-	if (name.trim() === '') return 'A template needs a name. You put it in a note’s presentation property to use the template.';
-	if (same(name, 'true') || same(name, 'false')) return 'A template can’t be called true or false, because presentation: true already means a note is a presentation.';
-	if (templates.some((other, i) => i !== index && same(other.name, name))) return `Another template is already called ${name.trim()}.`;
-	return null;
-}
-
-/** A name for a new template that no other has yet. */
-export function newName(templates: Template[]): string {
-	for (let n = templates.length + 1; ; n++) {
-		const name = `Template ${n}`;
-		if (!templates.some((template) => same(template.name, name))) return name;
-	}
+	return templates.length > 0 ? { kind: 'ask', missing: name } : { kind: 'unknown', name };
 }
 
 /** Kept at the top: they name something for the whole window, and inside a style rule they'd be dropped. */
