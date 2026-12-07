@@ -2,7 +2,7 @@
 import { Component, ItemView, MarkdownRenderer, setIcon, type WorkspaceLeaf } from 'obsidian';
 import type { Presentation } from '../commands/presentation';
 import { clock, tooLongMessage, type Slide } from '../core/talk';
-import { createStage, ditherImages, fitStage, showOnStage, slidesTooLong } from './stage';
+import { applyTemplate, createStage, ditherImages, fitStage, showOnStage, slidesTooLong } from './stage';
 
 export const SLIDESHOW_VIEW = 'take-the-floor-slideshow';
 export const NOTES_VIEW = 'take-the-floor-notes';
@@ -13,12 +13,15 @@ const POINTER_STILL = 3000;
 type Current = () => Presentation | null;
 
 export class SlideshowView extends ItemView {
+	/** Around the room, for the template: its rules apply inside it, so also to the room. */
+	private around: HTMLElement | null = null;
 	private room: HTMLElement | null = null;
 	private stage: HTMLElement | null = null;
 	/** The slides last measured for fit: they change while the screen is blank. */
 	private measured: Slide[] | null = null;
 	private stop: (() => void) | null = null;
 	private pointerTimer = 0;
+	private untemplate: () => void = () => undefined;
 
 	constructor(
 		leaf: WorkspaceLeaf,
@@ -44,7 +47,9 @@ export class SlideshowView extends ItemView {
 		if (talk === null) return;
 		// On the window's body and not in the view, over everything Obsidian and the
 		// theme draw: a theme's frames and margins are on the containers around a view.
-		this.room = this.leaf.getContainer().win.document.body.createDiv({ cls: 'take-the-floor-room' });
+		this.around = this.leaf.getContainer().win.document.body.createDiv({ cls: 'take-the-floor-scope' });
+		this.untemplate = applyTemplate(this.around, talk.template);
+		this.room = this.around.createDiv({ cls: 'take-the-floor-room' });
 		this.stage = createStage(this.room);
 		// The pointer shows while you move it, to point at something, and never sits still on a slide.
 		this.registerDomEvent(this.room, 'mousemove', () => {
@@ -86,7 +91,8 @@ export class SlideshowView extends ItemView {
 	async onClose(): Promise<void> {
 		this.stop?.();
 		window.clearTimeout(this.pointerTimer);
-		this.room?.remove();
+		this.untemplate();
+		this.around?.remove();
 		this.current()?.end();
 		await Promise.resolve();
 	}
@@ -104,6 +110,7 @@ export class NotesView extends ItemView {
 	private body: HTMLElement | null = null;
 	private rendered: Component | null = null;
 	private stop: (() => void) | null = null;
+	private untemplate: () => void = () => undefined;
 
 	constructor(
 		leaf: WorkspaceLeaf,
@@ -145,6 +152,8 @@ export class NotesView extends ItemView {
 		this.warning = this.contentEl.createDiv({ cls: 'take-the-floor-notes-message' });
 
 		const frames = this.contentEl.createDiv({ cls: 'take-the-floor-notes-frames' });
+		// The slides only: your notes below them keep the look of the rest of Obsidian.
+		this.untemplate = applyTemplate(frames, talk.template);
 		const frame = (caption: string, cls: string) => {
 			const box = frames.createDiv({ cls: ['take-the-floor-notes-slide', cls] });
 			const label = box.createDiv({ cls: 'take-the-floor-notes-caption', text: caption });
@@ -219,6 +228,7 @@ export class NotesView extends ItemView {
 
 	async onClose(): Promise<void> {
 		this.stop?.();
+		this.untemplate();
 		this.current()?.end();
 		await Promise.resolve();
 	}

@@ -9,6 +9,11 @@
 	background: var(--background-primary);
 }
 
+/* Around the slideshow, for its template, without a box of its own. */
+.take-the-floor-scope {
+	display: contents;
+}
+
 /* The pointer only while it moves: views.ts adds take-the-floor-pointer. */
 .take-the-floor-room:not(.take-the-floor-pointer),
 .take-the-floor-room:not(.take-the-floor-pointer) * {
@@ -254,4 +259,9 @@
 .take-the-floor-present-icon svg {
 	width: var(--icon-s);
 	height: var(--icon-s);
+}
+
+/* Under No template in the template picker. */
+.take-the-floor-picker-note {
+	color: var(--text-muted);
 }

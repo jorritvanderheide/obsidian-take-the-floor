@@ -36,3 +36,25 @@ describe('loadSettings', () => {
 		expect(loadSettings({ version: 0 }).version).toBe(SETTINGS_VERSION);
 	});
 });
+
+describe('loadSettings templates', () => {
+	it('has none at first', () => {
+		expect(loadSettings(null).templates).toEqual([]);
+	});
+
+	it('keeps them in their order, trimmed', () => {
+		expect(loadSettings({ templates: [{ name: ' Conference ', css: ' Templates/conference.css ' }, { name: 'Lab', css: 'lab.css' }] }).templates).toEqual([
+			{ name: 'Conference', css: 'Templates/conference.css' },
+			{ name: 'Lab', css: 'lab.css' },
+		]);
+	});
+
+	it('keeps one whose name is being typed again, with its file', () => {
+		expect(loadSettings({ templates: [{ name: '', css: 'a.css' }] }).templates).toEqual([{ name: '', css: 'a.css' }]);
+	});
+
+	it('drops what is not a template, and reads a wrong value as empty', () => {
+		expect(loadSettings({ templates: [null, 'x', { name: 3 }] }).templates).toEqual([{ name: '', css: '' }]);
+		expect(loadSettings({ templates: 'Conference' }).templates).toEqual([]);
+	});
+});

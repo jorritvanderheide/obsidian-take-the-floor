@@ -50,6 +50,27 @@ with `/` or `~`.
 
 Use the name of a style Zotero has installed, such as `apa`, or the full path to a `.csl` file.
 
+### "… asks for the template …, and there are no templates yet."
+
+The note's `presentation` property names a template, and Settings → Take the Floor → **Templates** is
+empty. That happens with a note from another computer, or from a vault template. Add a template by that
+name, or change the property to `presentation: true` to use your theme.
+
+### "… asks for the template …, and there's no template by that name."
+
+**Preview slides** says this when the note's `presentation` property names a template you don't have,
+for example after you renamed it. Fix the name in the property, or press **Present**, which asks which
+template to use and puts it there.
+
+### "There's no CSS file where the template … says."
+
+The template's CSS file was moved, renamed or deleted. Choose it again in Settings → Take the Floor →
+**Templates**. The path it looked for is in the brackets at the end.
+
+### "The template … has no CSS file yet."
+
+The template has a name but no file. Choose one in Settings → Take the Floor → **Templates**.
+
 ### "The properties of … have a mistake in them, so Take the Floor can't present it."
 
 The block at the top of your note isn't valid. Open the note in source mode, where Obsidian shows
@@ -104,8 +125,8 @@ talk, write `***`.
 
 ### Why has this note no Present button?
 
-The button shows on a note with the property `presentation: true`, because plenty of notes have a `---`
-that's only a divider. **Present** still works on any note, from the command palette, the ribbon or the
+The button shows on a note with the property `presentation: true`, or with the name of a template there,
+because plenty of notes have a `---` that's only a divider. **Present** still works on any note, from the command palette, the ribbon or the
 note's right-click menu.
 
 ### "Take the Floor found … slides in …, and pandoc made a different number, so your notes could show over the wrong slide."
@@ -132,7 +153,26 @@ notes, PDFs and Dataview, Tasks and Bases blocks are left out. An image of the d
 ### How do I make my slides light on a dark theme, or add a logo?
 
 Add a CSS snippet with the names in [section 6.3 of the README](README.md#63-changing-how-slides-look).
-Slides follow your theme, which may be hard to read on a projector, so check it in the room.
+Slides follow your theme, which may be hard to read on a projector, so check it in the room. For a look
+that only some talks get, make a template instead.
+
+### How do I give one talk a different look from the others?
+
+Make a template for it, as [section 6.4 of the README](README.md#64-templates) shows. A template is a CSS
+file with a name. The first time you present a note, Take the Floor asks which template to use, and puts
+its name in the note's `presentation` property. You can also type it there yourself.
+
+### Why does my template change nothing outside the slides?
+
+Its rules only reach the slides of a talk that uses it, so a rule for `body` or the rest of Obsidian
+does nothing. Start each rule from `.take-the-floor-stage`, as in the README. A rule that depends on
+something outside the slides, like a dark theme, needs `&` where the slides are: `.theme-dark & .slide`.
+
+### Can I stop it from asking which template to use?
+
+It asks when you have templates and a note doesn't name one. Name a template in the note's `presentation`
+property, or in the note template you make new talks from, and it won't ask. **No template** isn't saved,
+so a note that should use your theme alone is asked again each time.
 
 ### Why does the reference appear twice?
 

@@ -1,7 +1,8 @@
 # Architecture
 
 Take the Floor reads a note, has pandoc make slides of it, and shows those in a window of their own,
-with the notes in a tab in the main window. It writes nothing in the vault, and talks to nothing but
+with the notes in a tab in the main window. It writes nothing in the vault but a template you pick for a note, in that
+note's `presentation` property, and talks to nothing but
 pandoc and, on niri, `niri`, except to download the built-in pandoc, once, when there's none installed, and
 to load what a slide has from the web.
 
@@ -18,17 +19,19 @@ describes those steps.
 | --- | --- |
 | `src/core/settings.ts` | The settings shape, defaults and loading. |
 | `src/core/talk.ts` | Pairing slides with notes, moving through them, scaling, what each key does, what counts as too long, and which note gets a button. |
+| `src/core/templates.ts` | Which template a note gets, which names are allowed, and how a template's CSS is kept to the slides and finds its pictures. |
 | `src/core/screens.ts` | How a window gets to another screen here, and which screen. |
 | `src/core/dither.ts` | A photo dithered as small-press does it, which images are, and the file behind an image's address. |
+| `src/commands/template.ts` | A note's template: asks for one when the note doesn't name one, reads its CSS file, and writes the choice in the note. |
 | `src/commands/render.ts` | A note as slides: checks the settings, picks the pandoc, lists lost citations, runs pandoc and pairs the result with the notes. |
 | `src/commands/presentation.ts` | A talk in progress: its two windows, keys, idle block, hiding and editing, and screens coming and going. |
 | `src/commands/placement.ts` | Moving the window, through niri or the window itself. |
 | `src/commands/pdf.ts` | The PDF. |
 | `src/ui/views.ts` | The slideshow and the notes tab. |
 | `src/ui/preview.ts` | The tab with every slide. |
-| `src/ui/stage.ts` | A slide laid out at 1920 by 1080 and scaled, measuring whether it fits, and dithering its photos when the slide style asks. |
+| `src/ui/stage.ts` | A slide laid out at 1920 by 1080 and scaled, measuring whether it fits, dithering its photos when the slide style asks, and putting a template's CSS on the slides. |
 | `src/ui/title-bar.ts` | The Present button. |
-| `src/ui/screen-picker.ts`, `src/ui/confirm.ts`, `src/ui/settings-tab.ts` | The dialogs and the settings tab. |
+| `src/ui/screen-picker.ts`, `src/ui/template-picker.ts`, `src/ui/confirm.ts`, `src/ui/settings-tab.ts` | The dialogs and the settings tab. |
 | `src/context.ts` | What a command gets from the plugin. |
 | `src/main.ts` | Registers the views, commands and menu items. |
 | `src/modules.d.ts` | What esbuild bundles from the core, and the part of Electron used here. |
@@ -38,12 +41,15 @@ Obsidian and decide nothing.
 
 ## Pressing Present
 
-1. `renderTalk` does everything that can fail, before a window opens. `slidesOf` takes the speaker notes out
+1. `templateOf` reads the note's `presentation` property with `templateFor`. When there are templates and it names none
+   of them, it asks, and writes the one you pick there, after its CSS file has been read. That and every other failure
+   happen before a window opens.
+2. `renderTalk` does everything else that can fail. `slidesOf` takes the speaker notes out
    and marks the breaks, `prepare` reads the rest, and pandoc runs with `slideArgs`.
-2. `withNotes` pairs pandoc's slides with the notes. If the counts differ it stops, because a note would show
+3. `withNotes` pairs pandoc's slides with the notes. If the counts differ it stops, because a note would show
    over the wrong slide.
-3. `chooseScreen` finds where the slides go, and asks if there's more than one place.
-4. `Presentation` asks `opening` to have the popout open on that screen, then opens it and the notes tab. `place`
+4. `chooseScreen` finds where the slides go, and asks if there's more than one place.
+5. `Presentation` asks `opening` to have the popout open on that screen, then opens it and the notes tab. `place`
    moves the window there if it isn't yet, and fills the screen. Focus then goes back to the main window.
 
 ## Why it's built this way
@@ -70,3 +76,16 @@ Obsidian and decide nothing.
   else. The page size is an option to `printToPDF`, since `@page` in the stylesheet would change Obsidian's own Export
   to PDF.
 - **`Slide.html` goes through `sanitizeHTMLToDom`,** as a note can hold raw HTML.
+- **A template's CSS goes in through `adoptedStyleSheets`.** The store's lint forbids adding a `<style>` or `<link>`
+  element. Each place that shows slides (the slideshow, the notes tab's slides, the preview, the PDF and its measuring)
+  gets a class of its own and a stylesheet its window made, since a stylesheet can only be adopted by the document that
+  made it. `scopedCss` nests each rule under that class, so the CSS can't reach anything else, and a talk and a preview
+  with different templates can share a window. `@font-face` and `@keyframes` stay at the top, where they work. The
+  slideshow's room has a `display: contents` element around it, so a rule for `.take-the-floor-room` still applies.
+- **A template's `url()`s are made absolute** from its file's folder (`absoluteUrls`, `folderAddress`). Chromium
+  ignored the `baseURL` option of `CSSStyleSheet` when this was tested, so relative addresses would load from
+  `app://obsidian.md`.
+- **The settings tab saves a template's name and file without building the tab again,** because that takes the cursor
+  out of the field. Each handler on the list reads the templates when it runs, since the list built earlier would
+  undo what was typed since. A row that opens a page of its own was tried: Obsidian gives it no delete button, and it
+  finds the open page by its name, so renaming a template emptied the page.

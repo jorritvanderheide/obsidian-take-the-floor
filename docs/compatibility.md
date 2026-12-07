@@ -18,18 +18,19 @@ They're in the plugin's `data.json`, in the shape in [Settings](settings.md#shap
 
 ## Your notes
 
-- **Nothing is written in the vault** but the plugin's own settings. A change to that goes in the README's disclosure and
-  `SECURITY.md` in the same release.
+- **Nothing is written in the vault** but the plugin's own settings, and a template you pick in the note's `presentation`
+  property. A change to that goes in the README's disclosure and `SECURITY.md` in the same release.
 - **`---`:** alone at the start of a line, with a blank line or a heading above it or at the start of the note, starts a
   slide. Reading it differently is breaking, because a talk would fall apart differently. So is `***` starting one.
 - **`%%comments%%`** are the speaker notes. They never reach a slide or a file, and letting one out is breaking and a
   security problem. So is showing an `<!-- HTML comment -->` anywhere.
-- **The property `presentation: true`** gives a note its Present button. Renaming it is breaking, as templates hold it.
+- **The property `presentation`** gives a note its Present button when it's `true` or a template's name. Renaming it is
+  breaking, as note templates hold it, and so is reading a name differently: capitals and spaces around it don't count.
   **Present** keeps working on any note.
 - **Citations** read as the core reads them, and Due Credit's
   [Citations](https://codeberg.org/BW20/obsidian-due-credit/src/branch/main/docs/citations.md) lists every form.
 
-## CSS snippets
+## CSS snippets and templates
 
 The names in [section 6.3 of the README](../README.md#63-changing-how-slides-look) are promised: `.take-the-floor-stage`,
 `.slide`, `.slide.references`, `.slide-foot`, `.slide-reference` and `.slide-note`, and that a slide is laid out at 1920 by
@@ -37,6 +38,9 @@ The names in [section 6.3 of the README](../README.md#63-changing-how-slides-loo
 
 So is dithering: the property `--take-the-floor-dither: on`, the word `nodither` in an image's description, and the
 look itself, six greys with an 8×8 ordered pattern at no more than 800 pixels, the same as small-press.
+
+A template's CSS uses the same names, and reaches only the slides of a talk that uses it. Letting it reach anything else
+is breaking. So is making a relative `url()` in it load from anywhere but its file's folder.
 
 ## Commands
 

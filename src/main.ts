@@ -3,6 +3,7 @@ import { ExportError } from 'obsidian-citation-core';
 import { exportPdf } from './commands/pdf';
 import { chooseScreen, Presentation } from './commands/presentation';
 import { renderTalk } from './commands/render';
+import { templateOf } from './commands/template';
 import { loadSettings, type Settings } from './core/settings';
 import { SettingsTab } from './ui/settings-tab';
 import { decorate, undecorate } from './ui/title-bar';
@@ -23,7 +24,15 @@ export default class TakeTheFloor extends Plugin {
 
 		this.registerView(SLIDESHOW_VIEW, (leaf) => new SlideshowView(leaf, () => this.presentation));
 		this.registerView(NOTES_VIEW, (leaf) => new NotesView(leaf, () => this.presentation));
-		this.registerView(PREVIEW_VIEW, (leaf) => new PreviewView(leaf, (file, first) => renderTalk(this, file, { download: first, missing: false })));
+		this.registerView(
+			PREVIEW_VIEW,
+			(leaf) =>
+				new PreviewView(leaf, async (file, first) => {
+					const chosen = await templateOf(this, file, false);
+					const slides = await renderTalk(this, file, { download: first, missing: false });
+					return chosen && slides && { slides, template: chosen.template };
+				}),
+		);
 
 		// Obsidian brings a window back on the next launch, and a talk doesn't come back with it.
 		this.app.workspace.onLayoutReady(() => {
@@ -149,11 +158,13 @@ export default class TakeTheFloor extends Plugin {
 		this.starting = true;
 		this.attempt(
 			(async () => {
+				const chosen = await templateOf(this, file, true);
+				if (chosen === null) return;
 				const slides = await renderTalk(this, file);
 				if (slides === null) return;
 				const where = await chooseScreen(this.app);
 				if (where === null) return;
-				this.presentation = new Presentation(this.app, slides, file.path, () => renderTalk(this, file, { download: false, missing: false }), where.places, where.screen, () => {
+				this.presentation = new Presentation(this.app, slides, chosen.template, file.path, () => renderTalk(this, file, { download: false, missing: false }), where.places, where.screen, () => {
 					this.presentation = null;
 					this.decorate();
 				});

@@ -1,15 +1,16 @@
 // A tab with every slide of a note, as you write it.
 import { ItemView, TFile, type WorkspaceLeaf } from 'obsidian';
 import { tooLongMessage, type Slide } from '../core/talk';
-import { createStage, ditherImages, fitStage, showOnStage, stageTooLong } from './stage';
+import type { TemplateRules } from '../core/templates';
+import { applyTemplate, createStage, ditherImages, fitStage, showOnStage, stageTooLong } from './stage';
 
 export const PREVIEW_VIEW = 'take-the-floor-preview';
 
 /** Time after the note is saved, for typing that goes on. */
 const SETTLE = 1000;
 
-/** Renders a note's slides. `first` is when you just asked, and it may ask you things back; afterwards it never does. */
-export type Render = (file: TFile, first: boolean) => Promise<Slide[] | null>;
+/** Renders a note's slides, with its template. `first` is when you just asked, and it may ask you things back; afterwards it never does. */
+export type Render = (file: TFile, first: boolean) => Promise<{ slides: Slide[]; template: TemplateRules | null } | null>;
 
 export class PreviewView extends ItemView {
 	private file: TFile | null = null;
@@ -19,6 +20,7 @@ export class PreviewView extends ItemView {
 	/** The newest render wins: a slower one that started earlier is dropped. */
 	private latest = 0;
 	private waiting = 0;
+	private untemplate: () => void = () => undefined;
 
 	constructor(
 		leaf: WorkspaceLeaf,
@@ -65,9 +67,9 @@ export class PreviewView extends ItemView {
 	private async refresh(first: boolean): Promise<void> {
 		if (!this.file || !this.list || !this.message) return;
 		const mine = ++this.latest;
-		let slides: Slide[] | null;
+		let made: Awaited<ReturnType<Render>>;
 		try {
-			slides = await this.render(this.file, first);
+			made = await this.render(this.file, first);
 		} catch (error) {
 			if (mine !== this.latest) return;
 			// What's there stays, so a mistake halfway through a line doesn't empty the tab.
@@ -75,9 +77,12 @@ export class PreviewView extends ItemView {
 			this.message.show();
 			return;
 		}
-		if (mine !== this.latest || slides === null) return;
+		if (mine !== this.latest || made === null) return;
+		const { slides, template } = made;
 		const top = this.list.scrollTop;
 		this.list.empty();
+		this.untemplate();
+		this.untemplate = applyTemplate(this.list, template);
 		this.frames = [];
 		const numbers: number[] = [];
 		for (const [index, slide] of slides.entries()) {
@@ -108,6 +113,7 @@ export class PreviewView extends ItemView {
 
 	async onClose(): Promise<void> {
 		window.clearTimeout(this.waiting);
+		this.untemplate();
 		await Promise.resolve();
 	}
 }

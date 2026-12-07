@@ -84,9 +84,10 @@ has no internet.
 
 ## 3 Safety and quality
 
-Take the Floor writes nothing in your vault. Presenting reads your note and shows it.
-The only file it writes for you is a PDF you ask for, in a place you pick outside the
-vault. Your speaker notes are taken out of the note before anything else happens, so
+Presenting reads your note and shows it, without changing it. The one thing Take the
+Floor writes in your vault is the name of a template, when you pick one for a talk, in
+that note's `presentation` property. The only file it writes for you is a PDF you ask
+for, in a place you pick outside the vault. Your speaker notes are taken out of the note before anything else happens, so
 they can't end up on a slide or in a PDF. [Section 10](#10-network-and-file-disclosure)
 lists exactly what it reads and writes.
 
@@ -101,7 +102,7 @@ of how it works:
 - *Shell Execution* is pandoc and `niri`. Take the Floor starts them directly, without
   a shell in between, and starts nothing else.
 - *Direct Filesystem Access* is for what Obsidian can't do for a plugin. Take the Floor
-  reads your bibliography and citation style wherever you keep them, and checks that
+  reads your bibliography, citation style and templates wherever you keep them, and checks that
   the files in your settings exist. It puts the files pandoc needs in a temporary
   folder, keeps the built-in pandoc in your cache folder, and writes the PDF you asked
   for.
@@ -151,6 +152,9 @@ If you want to work on the plugin:
   too long to fit.
 - **Your look** - Slides follow your Obsidian theme, and your CSS snippets reach them.
   [Section 6.3](#63-changing-how-slides-look) has the names.
+- **A template for each kind of talk** - A template is a CSS file that only the talks using it
+  get, like your university's look for a conference and a plain one for the lab meeting. Pick one
+  the first time you present a note, and the note remembers it. [Section 6.4](#64-templates) shows how.
 
 ### 5.2 Citations
 
@@ -279,7 +283,43 @@ To keep one image as it is, such as a chart that needs its colours, put `nodithe
 description: `![[chart.png|nodither]]`. An image from the web always stays as it is. Each photo is
 dithered once, and a PDF has the same photos as the screen.
 
-### 6.4 Getting to the other screen
+### 6.4 Templates
+
+A template gives some talks a look of their own. Add one under Settings → Take the Floor →
+**Templates**, with a name and a CSS file from your vault, such as `Templates/Conference.css`.
+The file uses the names from [section 6.3](#63-changing-how-slides-look), just like a snippet:
+
+```css
+.take-the-floor-stage {
+  background: white url(logo.png) no-repeat right 40px top 40px / 160px;
+  color: #1a1a1a;
+  --h1-color: #c00000;
+  font-family: "Source Sans 3", sans-serif;
+}
+
+.take-the-floor-room {
+  background: white;
+}
+```
+
+Its rules reach only the slides of a talk that uses it, on the screen, in your notes tab, in
+**Preview slides** and in the PDF. A picture next to the CSS file, like `logo.png` above, is
+found from there. Fonts installed on your computer work, and so does `@font-face` with a font
+file next to the CSS file. `@import` doesn't. A rule that depends on something outside the
+slides needs `&` where the slides are, like `.theme-dark & .slide`.
+
+A note picks its template with its `presentation` property:
+
+- **`presentation: Conference`** uses the template called Conference. Capitals don't matter.
+- **`presentation: true`, or no property,** asks which template to use when you press Present or
+  export a PDF. Your choice goes in the note's `presentation` property, so it doesn't ask again.
+  Choose **No template** to use your theme alone, which isn't saved.
+- **With no templates,** every talk looks like your theme, and nothing asks.
+
+**Preview slides** never asks. It shows a note that doesn't name a template in your theme. The
+template is read when you press Present, so a change to its CSS file shows in your next talk.
+
+### 6.5 Getting to the other screen
 
 - **On niri, Windows, macOS and X11,** the slides go to the other screen by themselves and
   fill it. With more than one other screen, it asks which. I test this on niri. I haven't
@@ -327,6 +367,18 @@ During a talk:
 | **Citation key property** | `citekey` | The property that holds a paper note's citation key. A link to a note with one cites that key, whatever the note is called. When Better BibTeX changes a key, your links keep working once the property has the new one. Paper Trail writes `citekey`. |
 | **Citation style** | Chicago author-date | The name of a style Zotero has installed, such as `apa` or `ieee`, or the path to a .csl file. Leave it empty for Chicago author-date. |
 
+**Templates**
+
+None at first. Add one with the + button, and give it:
+
+| Setting | |
+| --- | --- |
+| **Name** | What a note's `presentation` property says to use this template, like `presentation: Conference`. Two templates can't have the same name, and `true` and `false` can't be names. |
+| **CSS file** | How the slides look in this template, with the same names as a CSS snippet. Start typing to choose a .css file from your vault. The file can also be outside it, with a path starting with `/` or `~`. |
+
+Drag a template to change where it is in the list you choose from, or delete it with its button. Its
+CSS file stays where it is, and a note that names it is asked again which template to use.
+
 <br/>
 
 ## 9 Works well with
@@ -353,6 +405,8 @@ property, so a link to one of them cites that paper on your slide.
 
 [Loose Ends](https://community.obsidian.md/plugins/loose-ends) makes new notes from templates.
 A template with `presentation: true` in its properties gives every new talk its Present button.
+With the name of one of your slide templates there instead, like `presentation: Conference`, every
+new talk uses that look too.
 
 <br/>
 
@@ -376,12 +430,14 @@ anywhere. It connects to the internet for two things:
 - **Notes:** The note you present, preview or export, as far as you've typed it. Also the citation
   keys of the notes it links to, and the images it shows. When your slide style dithers photos, it
   reads those image files from your vault too, to make the grey version.
+- **Templates:** The CSS file of the template a talk uses, when you present, preview or export it.
 - **Bibliography:** The `.bib` file you set in **Bibliography**.
 - **Citation style:** From Zotero's styles folder (`~/Zotero/styles`), or the `.csl` file you set.
 - **Obsidian's settings:** Whether strict line breaks are on, from the vault's `app.json`.
 - **The settings tab:** The path and properties of every note, while it's open, to say when your
-  **Papers folder** has no notes or no note has your **Citation key property**.
-- **Open notes:** The properties of each open note, to see whether it has `presentation: true`.
+  **Papers folder** has no notes or no note has your **Citation key property**. Also the paths of
+  the .css files in your vault, to suggest one for a template, and whether each template's file is there.
+- **Open notes:** The properties of each open note, to see whether it has a `presentation` property.
 - **Your screens:** The screens Obsidian can see, when you press Present and when one comes or goes.
 - **On niri:** The list of screens, workspaces and windows, with each window's title, of all your
   apps, to find the slideshow and the screen it goes to. Nothing keeps them.
@@ -392,7 +448,14 @@ anywhere. It connects to the internet for two things:
 
 ### 10.2 What it writes
 
-Take the Floor writes nothing in your vault, apart from its settings.
+Take the Floor writes nothing in your vault, apart from its settings and this one property:
+
+- **A note's template:** When you press Present or export a PDF for a note that doesn't name a
+  template, and you pick one, its name goes in that note's `presentation` property. Obsidian writes
+  it, as when you edit a property yourself, and nothing else in the note changes. When you choose
+  **No template**, or there are no templates, nothing is written.
+
+And outside your vault:
 
 - **The PDF:** Only the file you pick in the save dialog, never inside your vault.
 - **The built-in pandoc:** when you agree to download it, `pandoc-3.13.wasm` in your user cache
@@ -401,8 +464,8 @@ Take the Floor writes nothing in your vault, apart from its settings.
   `~/Library/Caches/obsidian-citation-core` on macOS, and `obsidian-citation-core\Cache` in
   `%LOCALAPPDATA%` on Windows. If you also use Due Credit or In the Open, they use the same file.
   You can delete it. It's downloaded again, if you agree, the next time it's needed.
-- **Temporary files:** Each time it makes slides, the files that come with it (pandoc's filters, a
-  template and a font), the note's properties and pandoc's result go in a temporary folder. With the built-in pandoc, the note's text
+- **Temporary files:** Each time it makes slides, the files that come with it (pandoc's filters, its
+  own template and a font), the note's properties and pandoc's result go in a temporary folder. With the built-in pandoc, the note's text
   goes in a second one. Both are removed afterwards.
 
 ### 10.3 What it stores

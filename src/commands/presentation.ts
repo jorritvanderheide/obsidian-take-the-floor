@@ -3,6 +3,7 @@ import { remote, type BrowserWindow } from 'electron';
 import { Notice, View, type App, type EventRef, type WorkspaceLeaf, type WorkspaceWindowInitData } from 'obsidian';
 import { screenToUse, type Screen } from '../core/screens';
 import { keyAction, moved, type Slide } from '../core/talk';
+import type { TemplateRules } from '../core/templates';
 import { pickScreen } from '../ui/screen-picker';
 import { NOTES_VIEW, SLIDESHOW_VIEW } from '../ui/views';
 import { placesHere, type Places } from './placement';
@@ -109,6 +110,8 @@ export class Presentation {
 	constructor(
 		private readonly app: App,
 		public slides: Slide[],
+		/** Fixed for the talk, like the slides: a change to its file shows next time. */
+		readonly template: TemplateRules | null,
 		readonly source: string,
 		private readonly render: () => Promise<Slide[] | null>,
 		private readonly places: Places | null,

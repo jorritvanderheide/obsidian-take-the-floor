@@ -57,9 +57,16 @@ describe('isPresentation', () => {
 		expect(isPresentation({ presentation: true, tags: ['type/record'] })).toBe(true);
 	});
 
-	it('says no to one with it off, or anything else in it', () => {
+	it('says yes to one that names its template', () => {
+		expect(isPresentation({ presentation: 'Conference' })).toBe(true);
+		expect(isPresentation({ presentation: 2024 })).toBe(true);
+	});
+
+	it('says no to one with it off, empty, or anything else in it', () => {
 		expect(isPresentation({ presentation: false })).toBe(false);
-		expect(isPresentation({ presentation: 'yes' })).toBe(false);
+		expect(isPresentation({ presentation: ' ' })).toBe(false);
+		expect(isPresentation({ presentation: null })).toBe(false);
+		expect(isPresentation({ presentation: ['Conference'] })).toBe(false);
 	});
 
 	it('says no to one without, and while Obsidian has not read the note yet', () => {

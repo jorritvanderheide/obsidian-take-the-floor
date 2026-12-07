@@ -31,9 +31,11 @@ Take the Floor does only a few things:
   own HTML sanitizer. An image, video, embedded page or style from the web on a slide is loaded
   from that site.
 - It reads that note and the citation keys of the notes it links to, the image files on its slides
-  when a slide style dithers them, your bibliography, your citation style, whether strict line breaks are on in your vault's settings, the properties of
+  when a slide style dithers them, your bibliography, your citation style, the CSS file of the template a talk uses, whether strict line breaks are on in your vault's settings, the properties of
   your open notes, and the folders on your PATH, to find pandoc. The settings tab reads the path
   and properties of every note.
+- When you pick a template for a note that doesn't name one, it writes the template's name in that
+  note's `presentation` property, through Obsidian, and nothing else in the note.
 - It writes a PDF to the file you pick in the save dialog, never inside your vault. Each time it
   makes slides, it writes the files pandoc needs to a temporary folder and removes them
   afterwards. When you agree to download the built-in pandoc, it also writes that to your cache
@@ -44,7 +46,9 @@ Take the Floor does only a few things:
 that does one of these is a security problem:
 
 - makes Take the Floor run a program other than pandoc and `niri`,
-- makes it write somewhere you didn't choose, or anything in your vault but its settings,
+- makes it write somewhere you didn't choose, or anything in your vault but its settings and a
+  template you picked, in that note's `presentation` property,
+- lets a template's CSS reach anything outside the slides of the talk that uses it,
 - lets the text of a note change what pandoc reads, writes or runs,
 - runs a script from a note in the slideshow window or the preview,
 - puts your speaker notes or HTML comments on a slide or in a PDF,

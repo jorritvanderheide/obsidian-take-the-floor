@@ -32,12 +32,14 @@ export function fit(room: { width: number; height: number }, slide: { width: num
 }
 
 /**
- * Whether a note says it's a presentation, for showing it a Present button.
+ * Whether a note says it's a presentation, for showing it a Present button:
+ * `presentation: true`, or the name of a template (`templateFor` reads it).
  * Its `---` lines can't say so, because a normal note uses them as dividers.
  * This only decides what to offer: Present works on any note.
  */
 export function isPresentation(frontmatter: Record<string, unknown> | undefined): boolean {
-	return frontmatter?.presentation === true;
+	const value = frontmatter?.presentation;
+	return value === true || typeof value === 'number' || (typeof value === 'string' && value.trim() !== '');
 }
 
 /** Time passed, as a clock shows it: `4:07`, and `1:02:03` past the hour. */

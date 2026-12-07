@@ -4,6 +4,7 @@ import { readFile } from 'fs/promises';
 import { sanitizeHTMLToDom } from 'obsidian';
 import { DITHER_SIZE, dithered, imageFile, wantsDither } from '../core/dither';
 import { fit, isTooLong, type Slide } from '../core/talk';
+import { scopedCss, type TemplateRules } from '../core/templates';
 
 const STAGE = { width: 1920, height: 1080 };
 
@@ -153,4 +154,27 @@ export async function slidesTooLong(parent: HTMLElement, slides: Slide[]): Promi
 	}
 	stage.remove();
 	return numbers;
+}
+
+let scopes = 0;
+
+/**
+ * A template's rules on the slides inside `el`, until the function this returns
+ * takes them off. Through a stylesheet `el`'s own window adopts, which only that
+ * window can make, since a plugin may not add a `<style>` element. Each call
+ * has a class of its own, so a talk and a preview with different templates can
+ * share a window.
+ */
+export function applyTemplate(el: HTMLElement, template: TemplateRules | null): () => void {
+	if (template === null) return () => undefined;
+	const scope = `take-the-floor-template-${++scopes}`;
+	const doc = el.doc;
+	const sheet = new (el.win as Window & { CSSStyleSheet: typeof CSSStyleSheet }).CSSStyleSheet();
+	sheet.replaceSync(scopedCss(template.rules, `.${scope}`));
+	el.addClass(scope);
+	doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, sheet];
+	return () => {
+		el.removeClass(scope);
+		doc.adoptedStyleSheets = doc.adoptedStyleSheets.filter((each) => each !== sheet);
+	};
 }
