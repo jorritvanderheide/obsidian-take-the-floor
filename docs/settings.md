@@ -16,8 +16,8 @@ The settings shape, defaults and loading are in `src/core/settings.ts`.
 | `yourScreens` | `[]` | No screens of yours: any other screen can get the slides |
 
 The templates aren't stored: `templatesIn` finds them from the vault's file paths each time they're needed. Each CSS
-file directly in the folder is one, named after the file without `.css`, sorted by name. `true.css` and `false.css`
-are left out, and of two names that differ only in capitals, one is used.
+file directly in the folder is one, named after the file without `.css`, sorted by name. `true.css`, `false.css` and
+`theme.css` are left out, and of two names that differ only in capitals, one is used.
 
 Each of `yourScreens` is `{ key, label }`: what the screen is known by from day to day, and its name for when it isn't
 connected. On niri the key is its make, model and serial (`niriScreen`), as niri's config and Weinig's trusted outputs

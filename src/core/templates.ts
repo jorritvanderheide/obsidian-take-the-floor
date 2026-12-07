@@ -73,10 +73,19 @@ export function changesTemplates(path: string, folder: string): boolean {
 }
 
 /**
+ * What `presentation` says for your theme without a template, as **No
+ * template** in the picker writes it, so that note isn't asked again.
+ */
+export const THEME = 'theme';
+
+/** Words the `presentation` property already has a meaning for, so no template can be called them. */
+const TAKEN = ['true', 'false', THEME];
+
+/**
  * The templates in `folder`, from the paths of the vault's files: each CSS file
- * directly in it, sorted by name. `true.css` and `false.css` are left out,
- * because `presentation: true` already means a note is a presentation. Of two
- * files whose names differ only in capitals, the first is used.
+ * directly in it, sorted by name. `true.css`, `false.css` and `theme.css` are
+ * left out, because the property already means something by those words. Of
+ * two files whose names differ only in capitals, the first is used.
  */
 export function templatesIn(paths: string[], folder: string): Template[] {
 	const prefix = folderPrefix(folder);
@@ -84,7 +93,7 @@ export function templatesIn(paths: string[], folder: string): Template[] {
 	for (const css of paths) {
 		if (!css.toLowerCase().startsWith(prefix)) continue;
 		const name = /^([^/]+)\.css$/i.exec(css.slice(prefix.length))?.[1]?.trim() ?? '';
-		if (name === '' || same(name, 'true') || same(name, 'false')) continue;
+		if (name === '' || TAKEN.some((word) => same(name, word))) continue;
 		found.push({ name, css });
 	}
 	found.sort((a, b) => a.name.localeCompare(b.name) || a.css.localeCompare(b.css));
@@ -93,12 +102,14 @@ export function templatesIn(paths: string[], folder: string): Template[] {
 
 /**
  * `presentation: true`, or no property, asks when there are templates. So do
- * the words true and false, which is how a property typed as text holds them. A
+ * the words true and false, which is how a property typed as text holds them.
+ * `presentation: theme` is your theme without a template, and never asks. A
  * name is matched without minding capitals. A number counts as a name, since
  * that's how YAML reads `presentation: 2024`.
  */
 export function templateFor(value: unknown, templates: Template[], ask = true): TemplateChoice {
 	const written = typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
+	if (same(written, THEME)) return { kind: 'use', template: null };
 	const name = same(written, 'true') || same(written, 'false') ? '' : written;
 	// Without asking, as in the preview, a note that names none shows in the theme.
 	if (name === '') return templates.length > 0 && ask ? { kind: 'ask', missing: null } : { kind: 'use', template: null };

@@ -37,8 +37,8 @@ Take the Floor does only a few things:
 - When you present or export and your template folder isn't there, it makes it, with the
   built-in `Default.css` in it. It never changes a file that's already there.
 - When you pick a template for a note that doesn't name one of your templates, it writes the
-  template's name in that note's `presentation` property, in place of what was there, through
-  Obsidian, and nothing else in the note. Obsidian writes the properties out again, which drops a
+  template's name, or `theme` for **No template**, in that note's `presentation` property, in
+  place of what was there, through Obsidian, and nothing else in the note. Obsidian writes the properties out again, which drops a
   `#` comment in them.
 - It writes a PDF to the file you pick in the save dialog, never inside your vault. Each time it
   makes slides, it writes the files pandoc needs to a temporary folder and removes them

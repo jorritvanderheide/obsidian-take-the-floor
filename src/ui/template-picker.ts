@@ -31,7 +31,7 @@ class TemplatePicker extends SuggestModal<Template | null> {
 			return;
 		}
 		el.createDiv({ text: 'No template' });
-		el.createEl('small', { text: 'Your theme alone. This isn’t saved, so you’re asked again next time.', cls: 'take-the-floor-picker-note' });
+		el.createEl('small', { text: 'Your theme alone, saved as presentation: theme.', cls: 'take-the-floor-picker-note' });
 	}
 
 	onChooseSuggestion(template: Template | null): void {

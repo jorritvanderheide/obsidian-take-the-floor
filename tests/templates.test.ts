@@ -40,6 +40,12 @@ describe('templateFor', () => {
 		expect(templateFor('conference', [conference], false)).toEqual({ kind: 'use', template: conference });
 	});
 
+	it('uses the theme for presentation: theme, whatever the templates, and never asks', () => {
+		expect(templateFor('theme', [conference])).toEqual({ kind: 'use', template: null });
+		expect(templateFor(' Theme ', [])).toEqual({ kind: 'use', template: null });
+		expect(templateFor('theme', [conference], false)).toEqual({ kind: 'use', template: null });
+	});
+
 	it('reads a number as the name YAML made it', () => {
 		const year: Template = { name: '2024', css: 'a.css' };
 		expect(templateFor(2024, [year])).toEqual({ kind: 'use', template: year });
@@ -72,8 +78,8 @@ describe('templatesIn', () => {
 		expect(templatesIn(['Lab.css', 'Templates/Conference.css'], '/')).toEqual([{ name: 'Lab', css: 'Lab.css' }]);
 	});
 
-	it('leaves out true and false, which the property already means, and a file with no name', () => {
-		expect(templatesIn(['Templates/Take the Floor/True.css', 'Templates/Take the Floor/false.css', 'Templates/Take the Floor/.css'], folder)).toEqual([]);
+	it('leaves out true, false and theme, which the property already means, and a file with no name', () => {
+		expect(templatesIn(['Templates/Take the Floor/True.css', 'Templates/Take the Floor/false.css', 'Templates/Take the Floor/Theme.css', 'Templates/Take the Floor/.css'], folder)).toEqual([]);
 	});
 
 	it('uses one of two names that differ only in capitals', () => {

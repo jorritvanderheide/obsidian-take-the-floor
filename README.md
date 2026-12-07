@@ -355,7 +355,8 @@ A note picks its template with its `presentation` property:
 - **`presentation: Conference`** uses `Conference.css`. Capitals don't matter.
 - **`presentation: true`, or no property,** asks which template to use when you press Present or
   export a PDF. Your choice goes in the note's `presentation` property, so it doesn't ask again.
-  Choose **No template** to use your theme alone, which isn't saved.
+- **`presentation: theme`** uses your theme alone, without a template. **No template** in the
+  list writes this, so that talk isn't asked again either.
 - **If Obsidian shows the property as a checkbox,** a template's name in it is marked as the wrong
   type. It still works. To have it show as text, change the property's type to Text, in the menu
   of its icon in the note's properties.
@@ -365,8 +366,8 @@ A note picks its template with its `presentation` property:
 
 Only the CSS files directly in the folder count, so font files and pictures can go in a folder
 inside it, like `url(fonts/Source.woff2)`.
-A file called `true.css` or `false.css` is left out, because `presentation: true` already means
-a note is a presentation.
+A file called `true.css`, `false.css` or `theme.css` is left out, because the `presentation`
+property already means something by those words.
 
 **Preview slides** never asks. It shows a note that doesn't name a template in your theme. The
 template is read when you press Present, so a change to its CSS file shows in your next talk. In
@@ -521,10 +522,11 @@ Take the Floor writes nothing in your vault, apart from its settings and these t
   never changed. When the folder is there, even empty, nothing is written.
 - **A note's template:** When you press Present or export a PDF for a note that doesn't name one
   of your templates, and you pick one, its name goes in that note's `presentation` property, in
-  place of what was there, such as `true` or a name you don't have. Obsidian writes it, as when you
+  place of what was there, such as `true` or a name you don't have. **No template** puts `theme`
+  there. Obsidian writes it, as when you
   edit a property yourself, and nothing else in the note changes. Obsidian does write the
-  properties out again, which drops a `#` comment in them. When you choose
-  **No template**, or there are no templates, nothing is written.
+  properties out again, which drops a `#` comment in them. When there are no templates, nothing
+  is written.
 
 And outside your vault:
 

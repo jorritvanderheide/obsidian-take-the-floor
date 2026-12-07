@@ -216,9 +216,9 @@ the slides, as in `.theme-dark & .slide`.
 ### Can I stop it from asking which template to use?
 
 It asks when you have templates and a note doesn't name one. Name a template in the note's `presentation`
-property, or in the note template you make new talks from, and it won't ask. **No template** isn't saved,
-so for a note that should use your theme alone you're asked again each time. To never be asked, take the CSS
-files out of your template folder and keep the empty folder. A note that already names a template then
+property, or in the note template you make new talks from, and it won't ask. For your theme alone, choose
+**No template**, which puts `presentation: theme` in the note, or type that there yourself. To never be
+asked, take the CSS files out of your template folder and keep the empty folder. A note that already names a template then
 stops with "… asks for the template …, and your template folder has no CSS files yet.", so take the
 name out of its `presentation` property.
 
