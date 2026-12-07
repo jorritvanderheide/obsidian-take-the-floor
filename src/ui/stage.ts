@@ -3,7 +3,7 @@
 import { readFile } from 'fs/promises';
 import { sanitizeHTMLToDom } from 'obsidian';
 import { DITHER_SIZE, dithered, imageFile, wantsDither } from '../core/dither';
-import { isImageBlock, layoutOf, staysBeside, widthOf } from '../core/layout';
+import { isImageBlock, keepsLayout, layoutOf, widthOf } from '../core/layout';
 import { contentEnd, fit, fitOf, fitsOf, type Fit, type Fits, type Slide } from '../core/talk';
 import { scopedCss, type TemplateRules } from '../core/templates';
 
@@ -66,7 +66,7 @@ function arrange(stage: HTMLElement): Promise<void> {
 	const shaped = () => {
 		if (!box.isConnected || image.naturalWidth === 0) return;
 		const ratio = image.naturalWidth / image.naturalHeight;
-		if (layout.kind === 'alone' || staysBeside(ratio)) box.setCssProps({ '--take-the-floor-image-ratio': String(ratio) });
+		if (keepsLayout(layout, ratio)) box.setCssProps({ '--take-the-floor-image-ratio': String(ratio) });
 		else box.replaceWith(...inOrder);
 	};
 	// An image already loaded has its size now, so it's laid out before the slide is drawn.
@@ -227,6 +227,7 @@ export async function stageFit(stage: HTMLElement): Promise<Fit> {
 	await Promise.all(Array.from(stage.querySelectorAll('img')).map(loaded));
 	const slide = stage.querySelector<HTMLElement>('.slide');
 	if (slide === null) return 'fits';
+	await fontsLoaded(slide);
 	// Offsets are before the stage's scale. A box's is from the slide unless the slide isn't positioned.
 	const top = (box: HTMLElement) => (box.offsetParent === slide ? box.offsetTop : box.offsetTop - slide.offsetTop);
 	// The box around a laid out image keeps its height, and what's in it can run past that.
@@ -238,6 +239,36 @@ export async function stageFit(stage: HTMLElement): Promise<Fit> {
 	const height = slide.clientHeight;
 	const padding = parseFloat(slide.win.getComputedStyle(slide).paddingBottom) || 0;
 	return fitOf(contentEnd(boxes), height - padding, height);
+}
+
+/**
+ * Once the fonts a slide uses have loaded, so it's measured in them: a
+ * template's own font only starts loading when text uses it, which is why the
+ * slide is laid out first. At most a few seconds, so a font that never comes
+ * can't hold up a talk.
+ */
+export async function fontsLoaded(el: HTMLElement): Promise<void> {
+	el.getBoundingClientRect();
+	await Promise.race([el.doc.fonts.ready, new Promise((resolve) => window.setTimeout(resolve, FONT_WAIT))]);
+}
+
+const FONT_WAIT = 3000;
+
+/**
+ * Once each address has loaded, or failed to, so a picture a template puts in
+ * a slide's background is in the PDF. At most a few seconds, like the fonts.
+ */
+export async function picturesLoaded(urls: string[]): Promise<void> {
+	const each = urls.map(
+		(url) =>
+			new Promise<void>((resolve) => {
+				const picture = new Image();
+				picture.addEventListener('load', () => resolve(), { once: true });
+				picture.addEventListener('error', () => resolve(), { once: true });
+				picture.src = url;
+			}),
+	);
+	await Promise.race([Promise.all(each), new Promise((resolve) => window.setTimeout(resolve, FONT_WAIT))]);
 }
 
 /** How each slide fits, measured out of sight in `parent`'s window. */

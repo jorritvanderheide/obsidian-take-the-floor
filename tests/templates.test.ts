@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { absoluteUrls, changesTemplates, DEFAULT_TEMPLATE, folderAddress, inFolder, templateFolderStatus, scopedCss, templateFor, templatesIn, type Template } from '../src/core/templates';
+import { absoluteUrls, changesTemplates, DEFAULT_TEMPLATE, folderAddress, hiddenFolder, inFolder, templateFolderStatus, urlsIn, scopedCss, templateFor, templatesIn, type Template } from '../src/core/templates';
 
 const conference: Template = { name: 'Conference', css: 'Templates/conference.css' };
 const lab: Template = { name: 'Lab meeting', css: 'Templates/lab.css' };
@@ -96,7 +96,35 @@ describe('changesTemplates', () => {
 	});
 });
 
+describe('hiddenFolder', () => {
+	it('knows a folder Obsidian leaves out, or one inside it', () => {
+		expect(hiddenFolder('.slides')).toBe(true);
+		expect(hiddenFolder('.config/snippets')).toBe(true);
+		expect(hiddenFolder('Templates/.drafts')).toBe(true);
+	});
+
+	it('takes any other folder, a dot inside a name included', () => {
+		expect(hiddenFolder('Templates/Take the Floor')).toBe(false);
+		expect(hiddenFolder('Talks v2.0')).toBe(false);
+	});
+});
+
+describe('urlsIn', () => {
+	it('lists each address a template loads once', () => {
+		const rules = ['.a { background: url("app://x/logo.png"); }', '@font-face { src: url("app://x/f.woff2"); }', '.b { background: url("app://x/logo.png"), url(#grad); }'];
+		expect(urlsIn(rules)).toEqual(['app://x/logo.png', 'app://x/f.woff2']);
+	});
+
+	it('leaves out an address in the page', () => {
+		expect(urlsIn(['.a { fill: url("#gradient"); }'])).toEqual([]);
+	});
+});
+
 describe('templateFolderStatus', () => {
+	it('warns about a folder Obsidian leaves out', () => {
+		expect(templateFolderStatus('.slides', true, [])).toMatch(/^⚠ Obsidian doesn't show folders whose name starts with a dot/);
+	});
+
 	it('says the folder comes on first use when it is not there', () => {
 		expect(templateFolderStatus('Slides', false, [])).toBe("There's no folder at Slides yet. Take the Floor makes it the first time you present or export a PDF, with Default.css in it.");
 	});

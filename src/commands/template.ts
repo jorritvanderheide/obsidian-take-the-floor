@@ -2,7 +2,7 @@
 import { readFile } from 'fs/promises';
 import { FileSystemAdapter, getFrontMatterInfo, normalizePath, parseYaml, Platform, type App, type TFile } from 'obsidian';
 import { ExportError } from 'obsidian-citation-core';
-import { absoluteUrls, DEFAULT_TEMPLATE, folderAddress, templateFor, templatesIn, type Template, type TemplateRules } from '../core/templates';
+import { absoluteUrls, DEFAULT_TEMPLATE, folderAddress, hiddenFolder, templateFor, templatesIn, type Template, type TemplateRules } from '../core/templates';
 import { pickTemplate } from '../ui/template-picker';
 import { brokenProperties } from './render';
 import type { Context } from '../context';
@@ -24,6 +24,9 @@ export async function templateOf(context: Context, file: TFile, ask: boolean): P
 	const choice = templateFor(app.metadataCache.getFileCache(file)?.frontmatter?.presentation, templates);
 	if (choice.kind === 'use') return { template: choice.template && (await rulesOf(context, choice.template)) };
 	if (choice.kind === 'unknown') {
+		if (hiddenFolder(settings.templateFolder)) {
+			throw new ExportError(`${file.basename} asks for the template ${choice.name}, and Take the Floor can't find templates in ${settings.templateFolder}, because Obsidian doesn't show folders whose name starts with a dot. Choose another folder in Settings → Take the Floor → Template folder.`);
+		}
 		throw new ExportError(`${file.basename} asks for the template ${choice.name}, and your template folder has no CSS files yet. Add ${choice.name}.css to ${settings.templateFolder}, or take the name out of the note's presentation property.`);
 	}
 	if (!ask) {
@@ -45,11 +48,14 @@ export async function templateOf(context: Context, file: TFile, ask: boolean): P
 
 /**
  * The template folder with the built-in template in it, when the folder isn't
- * there. Only then, so a template you deleted from it stays deleted.
+ * there. Only then, so a template you deleted from it stays deleted. Asked of
+ * the disk, which also knows a folder Obsidian's list doesn't, such as one
+ * written with other capitals on a disk that ignores them. Nothing is written
+ * in a folder Obsidian doesn't show, where the template couldn't be found.
  */
 async function seed(app: App, folder: string): Promise<void> {
 	const path = normalizePath(folder);
-	if (app.vault.getAbstractFileByPath(path)) return;
+	if (hiddenFolder(path) || (await app.vault.adapter.exists(path))) return;
 	await app.vault.createFolder(path);
 	await app.vault.create(normalizePath(`${folder}/${DEFAULT_TEMPLATE.file}`), DEFAULT_TEMPLATE.content);
 }

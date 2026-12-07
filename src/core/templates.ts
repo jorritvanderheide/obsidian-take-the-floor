@@ -37,8 +37,18 @@ export function inFolder(path: string, folder: string): boolean {
 	return `${path}/`.startsWith(prefix);
 }
 
+/**
+ * Whether Obsidian leaves a folder out of the vault, as it does one whose name,
+ * or the name of a folder around it, starts with a dot. Templates there can't
+ * be found, and the plugin writes nothing there.
+ */
+export function hiddenFolder(folder: string): boolean {
+	return folder.split(/[/\\]/).some((part) => part.startsWith('.'));
+}
+
 /** What the settings tab says about the template folder: whether it's there, and which templates it holds. */
 export function templateFolderStatus(folder: string, exists: boolean, names: string[]): string {
+	if (hiddenFolder(folder)) return `⚠ Obsidian doesn't show folders whose name starts with a dot, so Take the Floor can't find templates in ${folder}. Choose a folder in your vault.`;
 	if (!exists) return `There's no folder at ${folder} yet. Take the Floor makes it the first time you present or export a PDF, with ${DEFAULT_TEMPLATE.file} in it.`;
 	if (names.length === 0) return 'It has no CSS files yet, so every talk looks like your theme.';
 	return `Templates in it now: ${names.join(', ')}.`;
@@ -192,6 +202,16 @@ const WINDOW_WIDE = /^@(?:font-face|keyframes|counter-style|font-feature-values|
  */
 export function scopedCss(rules: string[], scope: string): string {
 	return rules.map((rule) => (WINDOW_WIDE.test(rule) ? rule : `${scope} { ${rule} }`)).join('\n');
+}
+
+/**
+ * The addresses a template's rules load, as `absoluteUrls` left them, each
+ * once, so a PDF can wait for its pictures before it's printed. Not one to an
+ * element in the page (`url(#gradient)`).
+ */
+export function urlsIn(rules: string[]): string[] {
+	const urls = rules.flatMap((rule) => Array.from(rule.matchAll(/url\("((?:[^"\\]|\\.)*)"\)/g), (match) => (match[1] ?? '').replace(/\\(.)/g, '$1')));
+	return [...new Set(urls.filter((url) => url !== '' && !url.startsWith('#')))];
 }
 
 /**

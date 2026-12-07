@@ -77,13 +77,12 @@
 }
 
 .take-the-floor-stage .slide-split {
-	--take-the-floor-gap: 80px;
-	gap: var(--take-the-floor-gap);
+	gap: var(--take-the-floor-gap, 80px);
 }
 
 .take-the-floor-stage .slide-image {
 	--take-the-floor-image-width: min(
-		calc((100cqh - var(--take-the-floor-caption-room, 0px)) * var(--take-the-floor-image-ratio, 1.5)),
+		calc((100cqh - var(--take-the-floor-caption-space, 0px)) * var(--take-the-floor-image-ratio, 1.5)),
 		var(--take-the-floor-image-widest),
 		var(--take-the-floor-image-most, 100cqw)
 	);
@@ -93,8 +92,8 @@
 }
 
 .take-the-floor-stage .slide-split > .slide-image {
-	--take-the-floor-image-widest: calc((100cqw - var(--take-the-floor-gap)) * 2 / 3);
-	flex: 0 0 max(var(--take-the-floor-image-width), calc((100cqw - var(--take-the-floor-gap)) / 3));
+	--take-the-floor-image-widest: calc((100cqw - var(--take-the-floor-gap, 80px)) * 2 / 3);
+	flex: 0 0 max(var(--take-the-floor-image-width), calc((100cqw - var(--take-the-floor-gap, 80px)) / 3));
 	align-items: center;
 }
 
@@ -108,10 +107,10 @@
 	margin: 0;
 }
 
-/* Room under the image for a caption of two lines at the size below. A template with larger
-   captions sets more. */
+/* Room under the image for a caption: two lines at the size below, unless a snippet or template
+   sets --take-the-floor-caption-room, on the stage like the other variables. */
 .take-the-floor-stage .slide-image:has(figcaption) {
-	--take-the-floor-caption-room: 96px;
+	--take-the-floor-caption-space: var(--take-the-floor-caption-room, 96px);
 }
 
 /* A caption under an image: smaller, in the theme's muted colour. */

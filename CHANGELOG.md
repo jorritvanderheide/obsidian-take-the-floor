@@ -14,6 +14,8 @@ What changed in each release of Take the Floor, newest first.
   room than a landscape one. An image more than twice as wide as it's tall stays above or below the text,
   and an image on its own fills the slide without running off it. A width in your note, like
   `![[photo.jpg|500]]`, is the most it takes.
+- Checking whether slides fit, and exporting a PDF, now wait for the fonts your slides use. A PDF also
+  waits for the pictures a template loads, like a logo, so they're in it.
 - A caption under an image is smaller than the text, in your theme's muted colour, and the image
   leaves room for it.
 - The first time you present or export a PDF, Take the Floor makes the template folder with one

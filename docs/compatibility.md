@@ -25,8 +25,9 @@ They're in the plugin's `data.json`, in the shape in [Settings](settings.md#shap
   slide. Reading it differently is breaking, because a talk would fall apart differently. So is `***` starting one.
 - **`%%comments%%`** are the speaker notes. They never reach a slide or a file, and letting one out is breaking and a
   security problem. So is showing an `<!-- HTML comment -->` anywhere.
-- **The property `presentation`** gives a note its Present button when it's `true` or a template's name. Renaming it is
-  breaking, as note templates hold it, and so is reading a name differently: capitals and spaces around it don't count.
+- **The property `presentation`** gives a note its Present button when it's `true`, any name or a number, and not when it's
+  `false` or empty. The words `true` and `false` count as the values. Renaming it is breaking, as note templates hold it,
+  and so is reading a name differently: capitals and spaces around it don't count.
   **Present** keeps working on any note.
 - **Citations** read as the core reads them, and Due Credit's
   [Citations](https://codeberg.org/BW20/obsidian-due-credit/src/branch/main/docs/citations.md) lists every form.

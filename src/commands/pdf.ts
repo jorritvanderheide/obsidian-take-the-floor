@@ -7,8 +7,8 @@ import { remote, shell } from 'electron';
 import { FileSystemAdapter, Notice, type TFile } from 'obsidian';
 import { ExportError, insideVault, withExtension } from 'obsidian-citation-core';
 import { fitMessage, type Fits, type Slide } from '../core/talk';
-import type { TemplateRules } from '../core/templates';
-import { applyTemplate, createStage, ditherImages, showOnStage, slidesFit, stageFit } from '../ui/stage';
+import { urlsIn, type TemplateRules } from '../core/templates';
+import { applyTemplate, createStage, ditherImages, fontsLoaded, picturesLoaded, showOnStage, slidesFit, stageFit } from '../ui/stage';
 import type { Context } from '../context';
 import { renderTalk } from './render';
 import { templateOf } from './template';
@@ -74,7 +74,10 @@ async function printed(slides: Slide[], template: TemplateRules | null): Promise
 			await ditherImages(stage, false);
 			await stageFit(stage);
 		}
+		// What a template loads itself, its pictures and fonts, is only drawn once it's there.
+		await picturesLoaded(urlsIn(template?.rules ?? []));
 		sheets.removeClass('take-the-floor-preparing');
+		await fontsLoaded(sheets);
 		return await remote.getCurrentWebContents().printToPDF({ printBackground: true, pageSize: PAGE, margins: { top: 0, bottom: 0, left: 0, right: 0 } });
 	} finally {
 		untemplate();

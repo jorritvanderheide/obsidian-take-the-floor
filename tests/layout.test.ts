@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isImageBlock, layoutOf, staysBeside, widthOf, type Block } from '../src/core/layout';
+import { isImageBlock, keepsLayout, layoutOf, staysBeside, widthOf, type Block } from '../src/core/layout';
 
 const heading: Block = { tag: 'h2', image: false, foot: false };
 const title: Block = { tag: 'h1', image: false, foot: false };
@@ -78,6 +78,17 @@ describe('staysBeside', () => {
 
 	it('puts a panorama above or below it', () => {
 		expect(staysBeside(3)).toBe(false);
+	});
+});
+
+describe('keepsLayout', () => {
+	it('keeps an image alone whatever its shape', () => {
+		expect(keepsLayout({ kind: 'alone', image: 1 }, 3)).toBe(true);
+	});
+
+	it('keeps an image beside text unless it is too wide', () => {
+		expect(keepsLayout({ kind: 'beside', image: 1, text: [2] }, 1.5)).toBe(true);
+		expect(keepsLayout({ kind: 'beside', image: 1, text: [2] }, 3)).toBe(false);
 	});
 });
 

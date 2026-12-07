@@ -63,6 +63,12 @@ The note's `presentation` property names a template, and the folder in Settings 
 template. Add a CSS file by that name to the folder, like `Conference.css` for
 `presentation: Conference`, or take the name out of the note's `presentation` property.
 
+### "… asks for the template …, and Take the Floor can't find templates in …, because Obsidian doesn't show folders whose name starts with a dot."
+
+Settings → Take the Floor → **Template folder** points at a folder like `.slides`, which Obsidian
+keeps out of your vault, so its files can't be read as templates. Choose a folder without a dot at
+the start of its name, and move your CSS files there.
+
 ### "… asks for the template …, and there's no template by that name."
 
 **Preview slides** says this when the note's `presentation` property names a template you don't have,

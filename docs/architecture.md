@@ -97,6 +97,6 @@ Obsidian and decide nothing.
 - **A template's `url()`s are made absolute** from its file's folder (`absoluteUrls`, `folderAddress`). Chromium
   ignored the `baseURL` option of `CSSStyleSheet` when this was tested, so relative addresses would load from
   `app://obsidian.md`.
-- **The settings tab is built again** when the layout is ready and when anything in the template folder is added,
-  deleted or renamed (`inFolder`). Obsidian builds a declarative tab when it's added and on `update()`, and not when
+- **The settings tab is built again** when the layout is ready and when anything in the template folder, or a folder
+  around it, is added, deleted or renamed (`changesTemplates`). Obsidian builds a declarative tab when it's added and on `update()`, and not when
   you open it, so its list of templates would otherwise be from before the vault was read.

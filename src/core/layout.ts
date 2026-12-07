@@ -60,6 +60,11 @@ export function staysBeside(ratio: number): boolean {
 	return ratio <= WIDEST_BESIDE;
 }
 
+/** Whether a slide keeps its layout once its image's shape is known: always on its own, and beside text unless it's too wide. */
+export function keepsLayout(layout: Layout, ratio: number): boolean {
+	return layout.kind === 'alone' || staysBeside(ratio);
+}
+
 /** The most an image may take, from a width written in the note (`![[photo.jpg|500]]`), or null. */
 export function widthOf(attribute: string | null): number | null {
 	if (attribute === null || !/^\d+$/.test(attribute.trim())) return null;
