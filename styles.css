@@ -83,7 +83,7 @@
 
 .take-the-floor-stage .slide-image {
 	--take-the-floor-image-width: min(
-		calc(100cqh * var(--take-the-floor-image-ratio, 1.5)),
+		calc((100cqh - var(--take-the-floor-caption-room, 0px)) * var(--take-the-floor-image-ratio, 1.5)),
 		var(--take-the-floor-image-widest),
 		var(--take-the-floor-image-most, 100cqw)
 	);
@@ -106,6 +106,20 @@
 
 .take-the-floor-stage .slide-image > :is(p, figure) {
 	margin: 0;
+}
+
+/* Room under the image for a caption of two lines at the size below. A template with larger
+   captions sets more. */
+.take-the-floor-stage .slide-image:has(figcaption) {
+	--take-the-floor-caption-room: 96px;
+}
+
+/* A caption under an image: smaller, in the theme's muted colour. */
+.take-the-floor-stage figcaption {
+	margin-top: 16px;
+	color: var(--text-muted);
+	font-size: 28px;
+	line-height: 1.3;
 }
 
 .take-the-floor-stage :is(.slide-split, .slide-alone) > .slide-image img {
@@ -156,9 +170,11 @@
 	border-color: var(--text-warning);
 }
 
+/* Black whatever a theme, snippet or template gives the room: its rules come later than these,
+   and the room sees whatever wins. */
 .take-the-floor-room.take-the-floor-blank,
 .take-the-floor-frame.take-the-floor-blank {
-	background: #000;
+	background: #000 !important;
 }
 
 /* Empty while hidden, but a CSS snippet can still give it a background. */

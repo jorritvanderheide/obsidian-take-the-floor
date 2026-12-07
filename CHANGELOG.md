@@ -14,13 +14,15 @@ What changed in each release of Take the Floor, newest first.
   than a landscape one. An image more than twice as wide as it's tall stays above or below the text,
   and an image on its own fills the slide without running off it. A width in your note, like
   `![[photo.jpg|500]]`, is the most it takes.
+- A caption under an image is smaller than the text, in your theme's muted colour, and the image
+  leaves room for it.
 - The first time you present or export a PDF, Take the Floor makes the template folder with one
   plain template in it, `Default.css`: black on white, in your computer's own font. It's yours to
   change, copy or delete. When the folder is there, even empty, it's left alone.
 - A note picks its template with its `presentation` property, like `presentation: Conference`. When
   you have templates and press Present or export a PDF for a note that doesn't name one, Take the Floor
-  asks which to use, and puts your choice in that property. It's the one thing Take the Floor writes in
-  your vault. **No template** uses your theme and isn't saved.
+  asks which to use, and puts your choice in that property. **No template** uses your theme and isn't
+  saved.
 - A note with a template's name in its `presentation` property also gets the Present button.
 - A slide whose text only reaches into the empty margin at the bottom no longer counts as cut off.
   It all shows on the screen, so the notes tab, the preview and the PDF now say it runs into the

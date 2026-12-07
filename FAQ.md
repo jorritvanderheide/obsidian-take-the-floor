@@ -224,10 +224,11 @@ on do not disturb before a talk.
 
 ## The PDF
 
-### Why can't I save the PDF inside my vault?
+### "… is inside your vault. Take the Floor doesn't save exports there. Please save it somewhere outside the vault."
 
-Take the Floor doesn't write files in your vault, apart from the template it starts you off with. Save it
-somewhere else, and drag it in if you want it there.
+An export is a file Take the Floor makes, and your vault is for what you write. The only file it puts
+there is `Default.css`, when your template folder isn't there yet. Save the PDF somewhere else, and drag
+it in if you want it there.
 
 ### Does the PDF have my notes in it?
 

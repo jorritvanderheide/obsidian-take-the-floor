@@ -59,6 +59,26 @@ export function clock(ms: number): string {
 export type Fit = 'fits' | 'margin' | 'cut';
 
 /**
+ * Where a slide's content would end with room for all of it, from its boxes in
+ * order: `end` is the bottom of each, and `inside` the bottom of what's in it
+ * when the box keeps its height whatever it holds, like an image beside text.
+ * What runs past such a box is drawn over what comes after it, such as the
+ * references, so it pushes their end down by as much.
+ */
+export function contentEnd(boxes: { end: number; inside: number | null }[]): number {
+	let push = 0;
+	let most = 0;
+	for (const { end, inside } of boxes) {
+		most = Math.max(most, end + push);
+		if (inside !== null && inside > end) {
+			most = Math.max(most, inside + push);
+			push += inside - end;
+		}
+	}
+	return most;
+}
+
+/**
  * Where a slide's content ends, against its own edges, all in the slide's
  * pixels: `end` is the bottom of its last box, `margin` where its bottom
  * padding starts, `height` its height. A pixel is allowed for rounding.

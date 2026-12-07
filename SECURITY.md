@@ -29,15 +29,16 @@ Take the Floor does only a few things:
   move the slideshow, and give the focus back to Obsidian.
 - It shows slides in a window of Obsidian's, with what's in your note made safe by Obsidian's
   own HTML sanitizer. An image, video, embedded page or style from the web on a slide is loaded
-  from that site.
+  from that site, and so is an address starting with `https://` in a template's CSS.
 - It reads that note and the citation keys of the notes it links to, the image files on its slides
   when a slide style dithers them, your bibliography, your citation style, the names of the files in your template folder and the CSS file of the template a talk uses, whether strict line breaks are on in your vault's settings, the properties of
   your open notes, and the folders on your PATH, to find pandoc. The settings tab reads the path
   and properties of every note.
 - When you present or export and your template folder isn't there, it makes it, with the
   built-in `Default.css` in it. It never changes a file that's already there.
-- When you pick a template for a note that doesn't name one, it writes the template's name in that
-  note's `presentation` property, through Obsidian, and nothing else in the note.
+- When you pick a template for a note that doesn't name one of your templates, it writes the
+  template's name in that note's `presentation` property, in place of what was there, through
+  Obsidian, and nothing else in the note.
 - It writes a PDF to the file you pick in the save dialog, never inside your vault. Each time it
   makes slides, it writes the files pandoc needs to a temporary folder and removes them
   afterwards. When you agree to download the built-in pandoc, it also writes that to your cache
@@ -59,7 +60,7 @@ that does one of these is a security problem:
 - gives the built-in pandoc more of your disk than the vault, the folders of the files it's given
   and its temporary folders,
 - or makes Take the Floor connect anywhere other than pandoc's release on GitHub and an address in
-  your own note.
+  your own note or in a template's CSS.
 
 The plugin directory's health report warns that Take the Floor executes programs and uses the
 filesystem directly. Those are pandoc, `niri` and the files above, as

@@ -4,7 +4,7 @@ import { readFile } from 'fs/promises';
 import { sanitizeHTMLToDom } from 'obsidian';
 import { DITHER_SIZE, dithered, imageFile, wantsDither } from '../core/dither';
 import { layoutOf, staysBeside, widthOf } from '../core/layout';
-import { fit, fitOf, fitsOf, type Fit, type Fits, type Slide } from '../core/talk';
+import { contentEnd, fit, fitOf, fitsOf, type Fit, type Fits, type Slide } from '../core/talk';
 import { scopedCss, type TemplateRules } from '../core/templates';
 
 const STAGE = { width: 1920, height: 1080 };
@@ -226,12 +226,12 @@ export async function stageFit(stage: HTMLElement): Promise<Fit> {
 	// The box around a laid out image keeps its height, and what's in it can run past that.
 	const inside = (box: HTMLElement) =>
 		box.hasClass('slide-split') || box.hasClass('slide-alone')
-			? Array.from(box.querySelectorAll<HTMLElement>(':scope > * > *')).map((child) => top(box) + child.offsetTop + child.offsetHeight)
-			: [];
-	const ends = Array.from(slide.children).flatMap((box) => (box.instanceOf(HTMLElement) ? [top(box) + box.offsetHeight, ...inside(box)] : []));
+			? Math.max(0, ...Array.from(box.querySelectorAll<HTMLElement>(':scope > * > *')).map((child) => top(box) + child.offsetTop + child.offsetHeight))
+			: null;
+	const boxes = Array.from(slide.children).flatMap((box) => (box.instanceOf(HTMLElement) ? [{ end: top(box) + box.offsetHeight, inside: inside(box) }] : []));
 	const height = slide.clientHeight;
 	const padding = parseFloat(slide.win.getComputedStyle(slide).paddingBottom) || 0;
-	return fitOf(Math.max(0, ...ends), height - padding, height);
+	return fitOf(contentEnd(boxes), height - padding, height);
 }
 
 /** How each slide fits, measured out of sight in `parent`'s window. */

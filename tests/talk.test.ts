@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clock, fit, fitMessage, fitOf, fitsOf, keyAction, isPresentation, moved, withNotes } from '../src/core/talk';
+import { clock, contentEnd, fit, fitMessage, fitOf, fitsOf, keyAction, isPresentation, moved, withNotes } from '../src/core/talk';
 
 describe('withNotes', () => {
 	const slide = (html: string, closing = false) => ({ html, closing });
@@ -85,6 +85,24 @@ describe('clock', () => {
 		[-5000, '0:00'],
 	])('shows %i ms as %s', (ms, shown) => {
 		expect(clock(ms)).toBe(shown);
+	});
+});
+
+describe('contentEnd', () => {
+	it('is the end of the last box when nothing runs past one', () => {
+		expect(contentEnd([{ end: 200, inside: null }, { end: 900, inside: 700 }, { end: 1000, inside: null }])).toBe(1000);
+	});
+
+	it('counts text running past its box, even with nothing after it', () => {
+		expect(contentEnd([{ end: 200, inside: null }, { end: 1000, inside: 1100 }])).toBe(1100);
+	});
+
+	it('pushes the references down by as much as the text above runs over them', () => {
+		expect(contentEnd([{ end: 200, inside: null }, { end: 900, inside: 1000 }, { end: 1000, inside: null }])).toBe(1100);
+	});
+
+	it('is nothing for an empty slide', () => {
+		expect(contentEnd([])).toBe(0);
 	});
 });
 

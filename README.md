@@ -71,7 +71,9 @@ Take the Floor needs Obsidian 1.13 or later, on desktop. Two things are optional
 2. **Look at it.** Run **Preview slides** to see every slide in a tab, which updates
    when the note is saved.
 3. **Present it.** Run **Present**. To have a button for it in the note's title bar,
-   give the note the property `presentation: true`.
+   give the note the property `presentation: true`. The first time, Take the Floor makes
+   the folder `Templates/Take the Floor` with a plain template in it, and asks which
+   template this talk should use. [Section 6.4](#64-templates) explains.
 
 With a second screen, the slides fill it and your notes open in a tab next to your
 note. With one screen, the slides stay in a window, so you can rehearse. Before a
@@ -86,14 +88,16 @@ has no internet.
 
 Presenting reads your note and shows it, without changing it. Take the Floor writes two
 things in your vault: the name of a template, when you pick one for a talk, in that note's
-`presentation` property, and a plain template to start from, the first time you present.
+`presentation` property, and a plain template to start from, the first time you present
+or export a PDF.
 The only other file it writes for you is a PDF you ask for, in a place you pick outside
 the vault. Your speaker notes are taken out of the note before anything else happens, so
 they can't end up on a slide or in a PDF. [Section 10](#10-network-and-file-disclosure)
 lists exactly what it reads and writes.
 
 It only connects to the internet to download the built-in pandoc, when you have no
-pandoc installed and say yes, and to show what a slide has from the web, like an image.
+pandoc installed and say yes, and to show what a slide or a template has from the web,
+like an image or a font.
 The programs it starts are an installed pandoc and, when you use the niri window
 manager, `niri`, to put the slides on the other screen.
 
@@ -215,6 +219,8 @@ A slide with one image places it for you:
   in your note. Beside it, a panorama would be a thin strip.
 - **An image alone,** under the slide's title or without one, fills the room the slide has left.
 - **A width in your note,** like `![[figure.png|300]]`, is the most the image takes.
+- **A caption,** a line in italics right under the image, goes under it, smaller, and the image
+  leaves room for it.
 
 A slide with two images, or with an image in a line of text, shows them as they come.
 
@@ -261,6 +267,7 @@ Slides follow your theme. To change them, add a
 | `.slide-split` | An image beside text, with `.slide-image` and `.slide-text` in it |
 | `.slide-alone` | An image alone, with `.slide-image` in it |
 | `--take-the-floor-gap` | The space between an image and its text, 80 pixels at first |
+| `--take-the-floor-caption-room` | The room an image leaves under it for its caption, 96 pixels at first |
 | `.take-the-floor-room` | Around the slide, on a screen that isn't 16:9 |
 
 For example, to make your slides light on a dark theme, which is easier to read on many
@@ -350,7 +357,8 @@ A file called `true.css` or `false.css` is left out, because `presentation: true
 a note is a presentation.
 
 **Preview slides** never asks. It shows a note that doesn't name a template in your theme. The
-template is read when you press Present, so a change to its CSS file shows in your next talk.
+template is read when you press Present, so a change to its CSS file shows in your next talk. In
+the preview, it shows the next time you save the note.
 
 ### 6.5 Getting to the other screen
 
@@ -440,7 +448,7 @@ new talk uses that look too.
 ## 10 Network and file disclosure
 
 Take the Floor runs entirely on your computer, and doesn't send anything of yours
-anywhere. It connects to the internet for two things:
+anywhere. It connects to the internet for three things:
 
 - **The built-in pandoc:** When you have no pandoc installed and agree to download it, it gets
   `pandoc-3.13-wasm.zip` from pandoc's release on GitHub. Before keeping it, Take the Floor checks
@@ -451,6 +459,9 @@ anywhere. It connects to the internet for two things:
   page or a style in HTML you wrote in your note. That site can see your address. A talk's images
   load when it starts, to measure the slides, and when you preview or export. Images in your vault
   stay on your computer.
+- **Something from the web in a template:** A `url()` in a template's CSS that starts with
+  `https://`, such as a font or a logo, loads from that site when a talk with that template is
+  shown. That site can see your address. A file next to the CSS file stays on your computer.
 
 ### 10.1 What it reads
 
@@ -481,9 +492,10 @@ Take the Floor writes nothing in your vault, apart from its settings and these t
 - **The template folder:** When you press Present or export a PDF and your **Template folder**
   isn't there, it makes the folder, with `Default.css` in it. A file already in your vault is
   never changed. When the folder is there, even empty, nothing is written.
-- **A note's template:** When you press Present or export a PDF for a note that doesn't name a
-  template, and you pick one, its name goes in that note's `presentation` property. Obsidian writes
-  it, as when you edit a property yourself, and nothing else in the note changes. When you choose
+- **A note's template:** When you press Present or export a PDF for a note that doesn't name one
+  of your templates, and you pick one, its name goes in that note's `presentation` property, in
+  place of what was there, such as `true` or a name you don't have. Obsidian writes it, as when you
+  edit a property yourself, and nothing else in the note changes. When you choose
   **No template**, or there are no templates, nothing is written.
 
 And outside your vault:

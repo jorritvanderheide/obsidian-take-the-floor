@@ -34,7 +34,7 @@ export async function exportPdf(context: Context, file: TFile): Promise<void> {
 	const output = withExtension(answer.filePath, 'pdf');
 	// Nothing is written in the vault, as with Due Credit's exports.
 	if (insideVault(adapter.getBasePath(), output, realpathSync)) {
-		throw new ExportError(`${output} is inside your vault. Take the Floor doesn't save exports there, because it writes nothing in your vault. Please save it somewhere outside the vault.`);
+		throw new ExportError(`${output} is inside your vault. Take the Floor doesn't save exports there. Please save it somewhere outside the vault.`);
 	}
 
 	const progress = new Notice(`Exporting ${basename(output)}…`, 0);

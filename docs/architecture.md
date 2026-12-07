@@ -2,9 +2,10 @@
 
 Take the Floor reads a note, has pandoc make slides of it, and shows those in a window of their own,
 with the notes in a tab in the main window. It writes nothing in the vault but a template you pick for a note, in that
-note's `presentation` property, and talks to nothing but
+note's `presentation` property, and `Default.css` with its folder when the template folder isn't there
+(`seed`). It talks to nothing but
 pandoc and, on niri, `niri`, except to download the built-in pandoc, once, when there's none installed, and
-to load what a slide has from the web.
+to load what a slide or a template's CSS has from the web.
 
 ## Layers
 
