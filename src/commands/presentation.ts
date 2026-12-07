@@ -1,7 +1,7 @@
 // A talk in progress: its two windows, its keys, and which slide it's on.
 import { remote, type BrowserWindow } from 'electron';
 import { Notice, View, type App, type EventRef, type WorkspaceLeaf, type WorkspaceWindowInitData } from 'obsidian';
-import { screensToOffer, screenToReturnTo, screenToUse, stillThere, type Screen } from '../core/screens';
+import { inAWindow, screenGone, screensToOffer, screenToReturnTo, screenToUse, stillThere, type Screen } from '../core/screens';
 import { holdsKey, keyAction, moved, type Fits, type Slide } from '../core/talk';
 import type { TemplateRules } from '../core/templates';
 import { pickScreen } from '../ui/screen-picker';
@@ -37,9 +37,7 @@ export async function chooseScreen(app: App, yours: string[]): Promise<{ places:
 	return screen === null ? null : { places, screen };
 }
 
-const BY_HAND = "Take the Floor can't move windows on this desktop. Drag the slideshow to the other screen, and press F to make it fill the screen.";
 
-const ONE_SCREEN = "Take the Floor sees one screen, so the slides are in a window here. If a projector shows this same screen, the room sees your notes too, so set it to extend your desktop.";
 
 const moveFailed = (error: unknown) =>
 	`Take the Floor couldn't move the slideshow to the other screen, so it stays in a window here. Drag it across, and press F to make it fill the screen. (${error instanceof Error ? error.message : String(error)})`;
@@ -109,8 +107,10 @@ export class Presentation {
 		return vim && event.target instanceof Element && event.target.closest('.cm-editor') !== null;
 	}
 	private slideshowWindow: Window | null = null;
-	/** Whether the note changed since the slides were hidden, so showing them again needs pandoc. */
-	private editedWhileHidden = false;
+	/** Whether the note changed since the slides were last made, so showing them again needs pandoc. */
+	private stale = false;
+	/** The render on its way, which showing the slides again waits for. */
+	private rendering: Promise<void> | null = null;
 	/** The screen the slideshow was put on, to tell it from another going away. */
 	private placedOn: Screen | null = null;
 	private revealing = false;
@@ -166,12 +166,12 @@ export class Presentation {
 		this.app.workspace.setActiveLeaf(notes, { focus: true });
 
 		if (this.places === null) {
-			this.say(remote.screen.getAllDisplays().length > 1 ? BY_HAND : ONE_SCREEN);
+			this.say(inAWindow(false, remote.screen.getAllDisplays().length));
 			return;
 		}
 		if (this.screen !== null) await this.place(this.places, this.screen);
 		else {
-			this.say(ONE_SCREEN);
+			this.say(inAWindow(true, 1));
 			await this.home(this.places);
 		}
 	}
@@ -226,11 +226,7 @@ export class Presentation {
 		if (stillThere(places?.others ?? null, this.placedOn)) return;
 		this.slideshow.setFullScreen(false);
 		// Only where Take the Floor can move it back.
-		this.say(
-			this.places === null
-				? 'The other screen is gone, so the slideshow is in a window here, on the same slide. When the screen is back, drag the slideshow to it and press F.'
-				: 'The other screen is gone, so the slideshow is in a window here, on the same slide. It goes back when the screen does.',
-		);
+		this.say(screenGone(this.places !== null));
 		this.places?.lost(this.slideshow).catch((error: unknown) => console.error(error));
 	}
 
@@ -298,9 +294,8 @@ export class Presentation {
 	/** Nothing for the room, and the note is yours to edit: what you change shows in your notes tab. */
 	private hide(): void {
 		this.blank = true;
-		this.editedWhileHidden = false;
 		const edited = () => {
-			this.editedWhileHidden = true;
+			this.stale = true;
 			window.clearTimeout(this.settling);
 			this.settling = window.setTimeout(() => void this.refresh(), SETTLE);
 		};
@@ -318,13 +313,17 @@ export class Presentation {
 		if (!this.blank || this.revealing) return;
 		this.revealing = true;
 		this.stopWatching();
-		// Without an edit the slides are as they were, so the room doesn't wait for pandoc.
-		if (this.editedWhileHidden) {
-			const done = await Promise.race([this.refresh().then(() => true), new Promise<false>((resolve) => window.setTimeout(() => resolve(false), REVEAL_WAIT))]);
+		// What's still to be made from your changes, or is on its way. Nothing, when the
+		// slides already show the note as it is, so the room doesn't wait for pandoc.
+		const work = this.stale ? this.refresh() : this.rendering;
+		if (work) {
+			const done = await Promise.race([work.then(() => true), new Promise<false>((resolve) => window.setTimeout(() => resolve(false), REVEAL_WAIT))]);
 			if (!done) {
 				// Its answer, when it comes, is dropped: the slides don't change under the room.
+				// They're still behind the note, so hiding and showing them again tries once more.
 				this.latest++;
-				this.message = 'Making slides from your changes took too long, so they came back as they were. Hide them again to try once more.';
+				this.stale = true;
+				this.message = 'Making slides from your changes took too long, so they came back as they last were. Hide them again to try once more.';
 			}
 		}
 		this.revealing = false;
@@ -350,7 +349,19 @@ export class Presentation {
 	}
 
 	/** The note as slides again. A mistake halfway through a line keeps the last ones that worked, and says so. */
-	private async refresh(): Promise<void> {
+	private refresh(): Promise<void> {
+		// From here on the slides are being made from the note as it is now.
+		this.stale = false;
+		const run = this.makeSlides();
+		this.rendering = run;
+		void run.finally(() => {
+			if (this.rendering === run) this.rendering = null;
+		});
+		return run;
+	}
+
+	/** Makes the slides, and puts them up unless a newer render started since. */
+	private async makeSlides(): Promise<void> {
 		const mine = ++this.latest;
 		try {
 			const slides = await this.render();

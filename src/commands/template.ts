@@ -2,7 +2,7 @@
 import { readFile } from 'fs/promises';
 import { FileSystemAdapter, getFrontMatterInfo, MarkdownView, normalizePath, parseYaml, Platform, type App, type TFile } from 'obsidian';
 import { ExportError } from 'obsidian-citation-core';
-import { absoluteUrls, DEFAULT_TEMPLATE, folderAddress, hiddenFolder, templateFor, THEME, writtenName, templatesIn, type Template, type TemplateRules } from '../core/templates';
+import { absoluteUrls, DEFAULT_TEMPLATE, folderAddress, hiddenFolder, missingTemplate, templateFor, THEME, writtenName, templatesIn, type Template, type TemplateRules } from '../core/templates';
 import { pickTemplate } from '../ui/template-picker';
 import { brokenProperties } from './render';
 import type { Context } from '../context';
@@ -26,15 +26,7 @@ export async function templateOf(context: Context, file: TFile, ask: boolean): P
 	if (properties === null) throw new ExportError(brokenProperties(file.basename));
 	const choice = templateFor(properties.presentation, templates, ask);
 	if (choice.kind === 'use') return { template: choice.template && (await rulesOf(context, choice.template)) };
-	if (choice.kind === 'unknown') {
-		if (hiddenFolder(settings.templateFolder)) {
-			throw new ExportError(`${file.basename} asks for the template ${choice.name}, and Take the Floor can't find templates in ${settings.templateFolder}, because Obsidian doesn't show folders whose name starts with a dot. Choose another folder in Settings → Take the Floor → Template folder.`);
-		}
-		if (templates.length > 0) {
-			throw new ExportError(`${file.basename} asks for the template ${choice.name}, and there's no template by that name. Fix the name in the note's presentation property, or press Present to pick one.`);
-		}
-		throw new ExportError(`${file.basename} asks for the template ${choice.name}, and your template folder has no CSS files yet. Add ${choice.name}.css to ${settings.templateFolder}, or take the name out of the note's presentation property.`);
-	}
+	if (choice.kind === 'unknown') throw new ExportError(missingTemplate(file.basename, choice.name, settings.templateFolder, templates.length));
 	const picked = await pickTemplate(app, templates, choice.missing);
 	if (picked === undefined) return null;
 	// Your theme is saved too, so that note isn't asked again.

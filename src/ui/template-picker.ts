@@ -22,7 +22,8 @@ class TemplatePicker extends SuggestModal<Template | null> {
 
 	getSuggestions(query: string): (Template | null)[] {
 		const matching = this.templates.filter((template) => template.name.toLowerCase().includes(query.toLowerCase()));
-		return [...matching, null];
+		// First until you type, so Enter keeps the look a talk had before there were templates.
+		return query.trim() === '' ? [null, ...matching] : [...matching, null];
 	}
 
 	renderSuggestion(template: Template | null, el: HTMLElement): void {

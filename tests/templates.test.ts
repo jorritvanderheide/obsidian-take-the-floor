@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { absoluteUrls, changesTemplates, DEFAULT_TEMPLATE, writtenName, folderAddress, hiddenFolder, inFolder, sameFolder, templateFolderStatus, urlsIn, scopedCss, templateFor, templatesIn, type Template } from '../src/core/templates';
+import { absoluteUrls, changesTemplates, DEFAULT_TEMPLATE, missingTemplate, writtenName, folderAddress, hiddenFolder, inFolder, sameFolder, templateFolderStatus, urlsIn, scopedCss, templateFor, templatesIn, type Template } from '../src/core/templates';
 
 const conference: Template = { name: 'Conference', css: 'Templates/conference.css' };
 const lab: Template = { name: 'Lab meeting', css: 'Templates/lab.css' };
@@ -30,7 +30,7 @@ describe('templateFor', () => {
 
 	it('reads the words true and false as the values, as a property typed as text holds them', () => {
 		expect(templateFor('true', [conference])).toEqual({ kind: 'ask', missing: null });
-		expect(templateFor(' False ', [conference])).toEqual({ kind: 'ask', missing: null });
+		expect(templateFor(' False ', [conference])).toEqual({ kind: 'use', template: null });
 		expect(templateFor('true', [])).toEqual({ kind: 'use', template: null });
 	});
 
@@ -38,6 +38,11 @@ describe('templateFor', () => {
 		expect(templateFor(true, [conference], false)).toEqual({ kind: 'use', template: null });
 		expect(templateFor('Defence', [conference], false)).toEqual({ kind: 'unknown', name: 'Defence' });
 		expect(templateFor('conference', [conference], false)).toEqual({ kind: 'use', template: conference });
+	});
+
+	it('shows a note that says presentation: false in the theme, and asks nothing', () => {
+		expect(templateFor(false, [conference])).toEqual({ kind: 'use', template: null });
+		expect(templateFor('false', [conference])).toEqual({ kind: 'use', template: null });
 	});
 
 	it('uses the theme for presentation: theme, whatever the templates, and never asks', () => {
@@ -49,6 +54,20 @@ describe('templateFor', () => {
 	it('reads a number as the name YAML made it', () => {
 		const year: Template = { name: '2024', css: 'a.css' };
 		expect(templateFor(2024, [year])).toEqual({ kind: 'use', template: year });
+	});
+});
+
+describe('missingTemplate', () => {
+	it('says a hidden folder is why, first', () => {
+		expect(missingTemplate('Talk', 'lab', '.slides', 3)).toMatch(/can't find templates in \.slides, because Obsidian doesn't show folders/);
+	});
+
+	it('says the name is not there when there are other templates', () => {
+		expect(missingTemplate('Talk', 'lab', 'Templates/Take the Floor', 2)).toBe("Talk asks for the template lab, and there's no template by that name. Fix the name in the note's presentation property, or press Present to pick one.");
+	});
+
+	it('says the folder is empty when there are none', () => {
+		expect(missingTemplate('Talk', 'lab', 'Slides', 0)).toBe("Talk asks for the template lab, and your template folder has no CSS files yet. Add lab.css to Slides, or take the name out of the note's presentation property.");
 	});
 });
 

@@ -101,6 +101,19 @@ export function templatesIn(paths: string[], folder: string): Template[] {
 }
 
 /**
+ * What to say when `note` asks for the template `name` and it can't be had:
+ * the folder is one Obsidian doesn't show, the name isn't among `templates`
+ * templates, or there are none yet.
+ */
+export function missingTemplate(note: string, name: string, folder: string, templates: number): string {
+	if (hiddenFolder(folder)) {
+		return `${note} asks for the template ${name}, and Take the Floor can't find templates in ${folder}, because Obsidian doesn't show folders whose name starts with a dot. Choose another folder in Settings → Take the Floor → Template folder.`;
+	}
+	if (templates > 0) return `${note} asks for the template ${name}, and there's no template by that name. Fix the name in the note's presentation property, or press Present to pick one.`;
+	return `${note} asks for the template ${name}, and your template folder has no CSS files yet. Add ${name}.css to ${folder}, or take the name out of the note's presentation property.`;
+}
+
+/**
  * What the picker writes in a note's `presentation` property for a template:
  * its name in lower case, like a property's other values. Matching ignores
  * capitals, so `Weinig.css` is still the template a note with
@@ -113,14 +126,16 @@ export function writtenName(template: Template): string {
 /**
  * `presentation: true`, or no property, asks when there are templates. So do
  * the words true and false, which is how a property typed as text holds them.
- * `presentation: theme` is your theme without a template, and never asks. A
- * name is matched without minding capitals. A number counts as a name, since
+ * `presentation: theme` is your theme without a template, and never asks, and
+ * so is `presentation: false`, a note that said it isn't a talk, which Present
+ * shows anyway without writing anything. A name is matched without minding
+ * capitals. A number counts as a name, since
  * that's how YAML reads `presentation: 2024`.
  */
 export function templateFor(value: unknown, templates: Template[], ask = true): TemplateChoice {
 	const written = typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
-	if (same(written, THEME)) return { kind: 'use', template: null };
-	const name = same(written, 'true') || same(written, 'false') ? '' : written;
+	if (same(written, THEME) || value === false || same(written, 'false')) return { kind: 'use', template: null };
+	const name = same(written, 'true') ? '' : written;
 	// Without asking, as in the preview, a note that names none shows in the theme.
 	if (name === '') return templates.length > 0 && ask ? { kind: 'ask', missing: null } : { kind: 'use', template: null };
 	const found = templates.find((template) => same(template.name, name));

@@ -357,7 +357,10 @@ A note picks its template with its `presentation` property:
 - **`presentation: true`, or no property,** asks which template to use when you press Present or
   export a PDF. Your choice goes in the note's `presentation` property, so it doesn't ask again.
 - **`presentation: theme`** uses your theme alone, without a template. **No template** in the
-  list writes this, so that talk isn't asked again either.
+  list writes this, so that talk isn't asked again either. It comes first in the list, so Enter
+  keeps the look a talk had before you had templates.
+- **`presentation: false`** says a note isn't a talk, so it has no Present button. **Present**
+  still shows it, in your theme, and writes nothing.
 - **If Obsidian shows the property as a checkbox,** a template's name in it is marked as the wrong
   type. It still works. To have it show as text, change the property's type to Text, in the menu
   of its icon in the note's properties.

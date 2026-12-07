@@ -25,7 +25,9 @@ What changed in each release of Take the Floor, newest first.
   you have templates and press Present or export a PDF for a note that doesn't name one, Take the Floor
   asks which to use, and puts your choice in that property. **No template** uses your theme, and puts
   `presentation: theme` there, so that talk isn't asked again.
-- A note with a template's name in its `presentation` property also gets the Present button.
+- A note with a template's name, or `theme`, in its `presentation` property also gets the Present
+  button. **No template** comes first in the list of templates, so Enter keeps the look a talk had.
+  A note with `presentation: false` is shown in your theme without asking, and isn't written to.
 - A slide whose text only reaches into the empty margin at the bottom no longer counts as cut off.
   It all shows on the screen, so the Speaker notes tab, the preview and the PDF now say it runs into the
   bottom margin, and the preview marks it in orange. A slide that really is cut off still gets the

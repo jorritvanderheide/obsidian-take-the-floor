@@ -28,8 +28,8 @@ They're in the plugin's `data.json`, in the shape in [Settings](settings.md#shap
 - **`%%comments%%`** are the speaker notes. They never reach a slide or a file, and letting one out is breaking and a
   security problem. So is showing an `<!-- HTML comment -->` anywhere.
 - **The property `presentation`** gives a note its Present button when it's `true`, any name or a number, and not when it's
-  `false` or empty. The words `true` and `false` count as the values, and `theme` means your theme without a template,
-  so no template can be called any of the three. Renaming it is breaking, as note templates hold it, and so is reading
+  `false` or empty. The words `true` and `false` count as the values. `theme` means your theme without a template, and
+  `false` is shown in the theme without asking, so no template can be called any of the three. Renaming it is breaking, as note templates hold it, and so is reading
   a name or one of those words differently: capitals and spaces around it don't count.
   **Present** keeps working on any note.
 - **Citations** read as the core reads them, and Due Credit's

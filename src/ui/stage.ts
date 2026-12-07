@@ -249,10 +249,17 @@ export async function stageFit(stage: HTMLElement): Promise<Fit> {
  */
 export async function fontsLoaded(el: HTMLElement): Promise<void> {
 	el.getBoundingClientRect();
-	await Promise.race([el.doc.fonts.ready, new Promise((resolve) => window.setTimeout(resolve, FONT_WAIT))]);
+	const doc = el.doc;
+	// A font that didn't come a moment ago won't now: a PDF of forty slides doesn't wait forty times.
+	if (Date.now() - (gaveUpOn.get(doc) ?? 0) < FONT_GIVE_UP) return;
+	const loaded = await Promise.race([doc.fonts.ready.then(() => true), new Promise<false>((resolve) => window.setTimeout(() => resolve(false), FONT_WAIT))]);
+	if (!loaded) gaveUpOn.set(doc, Date.now());
 }
 
 const FONT_WAIT = 3000;
+/** How long a window's fonts aren't waited for again, after they took too long. */
+const FONT_GIVE_UP = 60000;
+const gaveUpOn = new WeakMap<Document, number>();
 
 /**
  * Once each address has loaded, or failed to, so a picture a template puts in

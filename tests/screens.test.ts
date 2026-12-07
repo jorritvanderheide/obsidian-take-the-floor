@@ -1,7 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { electronScreen, niriScreen, niriScreens, otherOutputs, placeAbove, placing, screenList, screensToOffer, screenToReturnTo, screenToUse, stillThere, windowTitled, type NiriOutput, type NiriWindow } from '../src/core/screens';
+import { inAWindow, screenGone, electronScreen, niriScreen, niriScreens, otherOutputs, placeAbove, placing, screenList, screensToOffer, screenToReturnTo, screenToUse, stillThere, windowTitled, type NiriOutput, type NiriWindow } from '../src/core/screens';
 
 const window = (id: number, title: string, focused = false): NiriWindow => ({ id, title, workspace_id: id * 10, is_focused: focused });
+
+describe('inAWindow', () => {
+	it('says to drag the slideshow where Take the Floor can\u2019t move it, with another screen', () => {
+		expect(inAWindow(false, 2)).toMatch(/^Take the Floor can't move windows on this desktop/);
+	});
+
+	it('says there is one screen otherwise, and what a mirroring projector shows', () => {
+		expect(inAWindow(false, 1)).toMatch(/^Take the Floor sees one screen/);
+		expect(inAWindow(true, 1)).toMatch(/the room sees your notes too/);
+	});
+});
+
+describe('screenGone', () => {
+	it('promises the slides go back only where Take the Floor moves them', () => {
+		expect(screenGone(true)).toMatch(/It goes back when the screen does\.$/);
+		expect(screenGone(false)).toMatch(/drag the slideshow to it and press F\.$/);
+	});
+});
 
 describe('stillThere', () => {
 	const projector = { id: 'DP-1', label: 'Projector', key: 'Epson Projector' };

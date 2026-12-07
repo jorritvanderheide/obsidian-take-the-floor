@@ -161,8 +161,8 @@ talk, write `***`.
 
 ### Why doesn't this note have a Present button?
 
-The button shows on a note with the property `presentation: true`, or with the name of a template there,
-because plenty of notes have a `---` that's only a divider. **Present** still works on any note, from the command palette, the ribbon or the
+The button shows on a note whose `presentation` property is `true`, a template's name or any other
+value apart from `false`, because plenty of notes have a `---` that's only a divider. **Present** still works on any note, from the command palette, the ribbon or the
 note's right-click menu.
 
 ### "Take the Floor found … slides in …, and pandoc made a different number, so your notes could show over the wrong slide."
@@ -256,11 +256,11 @@ the front again. While they show, the slides don't change, so nobody watches you
 Pandoc couldn't make slides from the note as it is now. The brackets say why. Fix it and carry on, or
 show the slides. The last ones that worked stay.
 
-### "Making slides from your changes took too long, so they came back as they were. Hide them again to try once more."
+### "Making slides from your changes took too long, so they came back as they last were. Hide them again to try once more."
 
 Showing the slides again waits up to ten seconds for pandoc to make them from your changes, so the room
-doesn't look at a black screen for longer. The slides are as they were before you hid them. Hide them
-again, and show them once pandoc has had more time.
+doesn't look at a black screen for longer. The slides are as pandoc last made them. Hide them again, and
+showing them makes them from your changes once more.
 
 ### Esc doesn't bring the slides back
 
