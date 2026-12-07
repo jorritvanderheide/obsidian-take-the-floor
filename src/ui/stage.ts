@@ -74,13 +74,17 @@ function arrange(stage: HTMLElement): Promise<void> {
 		shaped();
 		return Promise.resolve();
 	}
-	// Its size, once it's loaded. Not decode(), which waits while its window is out of sight.
-	return new Promise<void>((resolve) => {
-		const done = () => {
-			shaped();
-			resolve();
-		};
-		image.addEventListener('load', done, { once: true });
+	return loaded(image).then(shaped);
+}
+
+/**
+ * Once an image has loaded, or failed to, so its size is known. Not decode(),
+ * which waits for as long as its window is out of sight.
+ */
+function loaded(image: HTMLImageElement): Promise<void> {
+	if (image.complete) return Promise.resolve();
+	return new Promise((resolve) => {
+		image.addEventListener('load', () => resolve(), { once: true });
 		image.addEventListener('error', () => resolve(), { once: true });
 	});
 }
@@ -126,7 +130,7 @@ export async function ditherImages(stage: HTMLElement, waitForSize = true): Prom
 }
 
 async function ditherImage(stage: HTMLElement, image: HTMLImageElement, waitForSize: boolean): Promise<void> {
-	await image.decode().catch(() => undefined);
+	await loaded(image);
 	if (!image.isConnected || image.naturalWidth === 0) return;
 	if (!hasSize(image)) {
 		// A page being printed has its layout already, so one without a size is never shown.
@@ -218,7 +222,7 @@ export function fitStage(stage: HTMLElement, around: HTMLElement): void {
  */
 export async function stageFit(stage: HTMLElement): Promise<Fit> {
 	await arranging.get(stage);
-	await Promise.all(Array.from(stage.querySelectorAll('img')).map((image) => image.decode().catch(() => undefined)));
+	await Promise.all(Array.from(stage.querySelectorAll('img')).map(loaded));
 	const slide = stage.querySelector<HTMLElement>('.slide');
 	if (slide === null) return 'fits';
 	// Offsets are before the stage's scale. A box's is from the slide unless the slide isn't positioned.

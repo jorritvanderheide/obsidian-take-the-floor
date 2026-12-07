@@ -5,7 +5,7 @@ import { chooseScreen, Presentation } from './commands/presentation';
 import { renderTalk } from './commands/render';
 import { templateOf } from './commands/template';
 import { loadSettings, type Settings } from './core/settings';
-import { inFolder } from './core/templates';
+import { changesTemplates } from './core/templates';
 import { SettingsTab } from './ui/settings-tab';
 import { decorate, undecorate } from './ui/title-bar';
 import { PREVIEW_VIEW, PreviewView } from './ui/preview';
@@ -28,7 +28,7 @@ export default class TakeTheFloor extends Plugin {
 		this.app.workspace.onLayoutReady(() => {
 			settingsTab.update();
 			const changed = (...paths: string[]) => {
-				if (paths.some((path) => inFolder(path, this.settings.templateFolder))) settingsTab.update();
+				if (paths.some((path) => changesTemplates(path, this.settings.templateFolder))) settingsTab.update();
 			};
 			this.registerEvent(this.app.vault.on('create', (file) => changed(file.path)));
 			this.registerEvent(this.app.vault.on('delete', (file) => changed(file.path)));

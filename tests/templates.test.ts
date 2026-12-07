@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { absoluteUrls, DEFAULT_TEMPLATE, folderAddress, inFolder, scopedCss, templateFor, templatesIn, type Template } from '../src/core/templates';
+import { absoluteUrls, changesTemplates, DEFAULT_TEMPLATE, folderAddress, inFolder, scopedCss, templateFor, templatesIn, type Template } from '../src/core/templates';
 
 const conference: Template = { name: 'Conference', css: 'Templates/conference.css' };
 const lab: Template = { name: 'Lab meeting', css: 'Templates/lab.css' };
@@ -26,6 +26,12 @@ describe('templateFor', () => {
 
 	it('stops for a name when there are no templates, rather than quietly using the theme', () => {
 		expect(templateFor('Conference', [])).toEqual({ kind: 'unknown', name: 'Conference' });
+	});
+
+	it('reads the words true and false as the values, as a property typed as text holds them', () => {
+		expect(templateFor('true', [conference])).toEqual({ kind: 'ask', missing: null });
+		expect(templateFor(' False ', [conference])).toEqual({ kind: 'ask', missing: null });
+		expect(templateFor('true', [])).toEqual({ kind: 'use', template: null });
 	});
 
 	it('reads a number as the name YAML made it', () => {
@@ -78,6 +84,18 @@ describe('inFolder', () => {
 	});
 });
 
+describe('changesTemplates', () => {
+	it('counts the folder, what is in it, and a folder around it', () => {
+		expect(changesTemplates('Templates/Take the Floor/Lab.css', 'Templates/Take the Floor')).toBe(true);
+		expect(changesTemplates('Templates', 'Templates/Take the Floor')).toBe(true);
+	});
+
+	it('leaves out a folder beside it', () => {
+		expect(changesTemplates('Notes', 'Templates/Take the Floor')).toBe(false);
+		expect(changesTemplates('Templates/Loose Ends/Draft.md', 'Templates/Take the Floor')).toBe(false);
+	});
+});
+
 describe('DEFAULT_TEMPLATE', () => {
 	it('is found in the folder it is written to, as Default', () => {
 		expect(templatesIn([`Templates/Take the Floor/${DEFAULT_TEMPLATE.file}`], 'Templates/Take the Floor')).toEqual([{ name: 'Default', css: 'Templates/Take the Floor/Default.css' }]);
@@ -104,6 +122,10 @@ describe('scopedCss', () => {
 		const font = '@font-face { font-family: Uni; src: url("uni.woff2"); }';
 		const spin = '@keyframes spin { \n  0% { opacity: 0; }\n}';
 		expect(scopedCss([font, spin], '.t1')).toBe(`${font}\n${spin}`);
+	});
+
+	it('nests @property, where the browser drops it, so a template can’t change a variable of the whole window', () => {
+		expect(scopedCss(['@property --text-normal { syntax: "<color>"; inherits: false; initial-value: red; }'], '.t1')).toMatch(/^\.t1 \{ @property/);
 	});
 
 	it('nests @page too, where the browser drops it, so Obsidian’s own Export to PDF keeps its page', () => {

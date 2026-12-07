@@ -32,6 +32,11 @@ import type { Context } from '../context';
 /** Where pandoc's path is set, for the core's message when pandoc isn't there. */
 const SETTINGS = 'Settings → Take the Floor';
 
+/** What to say about a note whose properties aren't valid YAML. */
+export function brokenProperties(name: string): string {
+	return `The properties of ${name} have a mistake in them, so Take the Floor can't present it. Open the note in source mode, where Obsidian shows what's wrong.`;
+}
+
 /** What rendering may stop and ask you. A preview that updates as you type asks nothing. */
 export interface Asks {
 	/** Whether to offer the built-in pandoc when there's none. */
@@ -79,7 +84,7 @@ export async function renderTalk(context: Context, file: TFile, asks: Asks = { d
 			try {
 				return parseYaml(yaml) as unknown;
 			} catch {
-				throw new ExportError(`The properties of ${file.basename} have a mistake in them, so Take the Floor can't present it. Open the note in source mode, where Obsidian shows what's wrong.`);
+				throw new ExportError(brokenProperties(file.basename));
 			}
 		},
 	};

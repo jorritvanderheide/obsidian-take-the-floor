@@ -32,10 +32,18 @@ function folderPrefix(folder: string): string {
 	return base === '' ? '' : `${base}/`;
 }
 
-/** Whether `path` is the folder itself or anything in it, so a change there can change which templates there are. */
+/** Whether `path` is the folder itself or anything in it. */
 export function inFolder(path: string, folder: string): boolean {
 	const prefix = folderPrefix(folder);
 	return `${path}/`.startsWith(prefix);
+}
+
+/**
+ * Whether a change at `path` can change which templates there are: the
+ * template folder itself, anything in it, or a folder around it.
+ */
+export function changesTemplates(path: string, folder: string): boolean {
+	return inFolder(path, folder) || inFolder(folder, path);
 }
 
 /**
@@ -58,12 +66,14 @@ export function templatesIn(paths: string[], folder: string): Template[] {
 }
 
 /**
- * `presentation: true`, or no property, asks when there are templates. A name
- * is matched without minding capitals. A number counts as a name, since that's
- * how YAML reads `presentation: 2024`.
+ * `presentation: true`, or no property, asks when there are templates. So do
+ * the words true and false, which is how a property typed as text holds them. A
+ * name is matched without minding capitals. A number counts as a name, since
+ * that's how YAML reads `presentation: 2024`.
  */
 export function templateFor(value: unknown, templates: Template[]): TemplateChoice {
-	const name = typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
+	const written = typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
+	const name = same(written, 'true') || same(written, 'false') ? '' : written;
 	if (name === '') return templates.length > 0 ? { kind: 'ask', missing: null } : { kind: 'use', template: null };
 	const found = templates.find((template) => same(template.name, name));
 	if (found) return { kind: 'use', template: found };
@@ -160,8 +170,12 @@ export const DEFAULT_TEMPLATE = {
 `,
 };
 
-/** Kept at the top: they name something for the whole window, and inside a style rule they'd be dropped. */
-const WINDOW_WIDE = /^@(?:font-face|keyframes|property|counter-style|font-feature-values|font-palette-values)\b/i;
+/**
+ * Kept at the top: they name something for the whole window, and inside a
+ * style rule they'd be dropped. Not `@property`, which would change a
+ * variable of Obsidian's everywhere in the window, so nested it's dropped.
+ */
+const WINDOW_WIDE = /^@(?:font-face|keyframes|counter-style|font-feature-values|font-palette-values)\b/i;
 
 /**
  * A template's rules, each as the browser serialised it, applied only inside

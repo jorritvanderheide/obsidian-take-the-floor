@@ -1,9 +1,10 @@
 // Which template a note's slides use, and its CSS, read before any window opens.
 import { readFile } from 'fs/promises';
-import { FileSystemAdapter, normalizePath, Platform, type App, type TFile } from 'obsidian';
+import { FileSystemAdapter, getFrontMatterInfo, normalizePath, parseYaml, Platform, type App, type TFile } from 'obsidian';
 import { ExportError } from 'obsidian-citation-core';
 import { absoluteUrls, DEFAULT_TEMPLATE, folderAddress, templateFor, templatesIn, type Template, type TemplateRules } from '../core/templates';
 import { pickTemplate } from '../ui/template-picker';
+import { brokenProperties } from './render';
 import type { Context } from '../context';
 
 /**
@@ -29,6 +30,9 @@ export async function templateOf(context: Context, file: TFile, ask: boolean): P
 		if (choice.missing === null) return { template: null };
 		throw new ExportError(`${file.basename} asks for the template ${choice.missing}, and there's no template by that name. Fix the name in the note's presentation property, or press Present to pick one.`);
 	}
+	// The choice is written into the properties, which can't be done with a mistake in them,
+	// and Obsidian reads no properties from such a note, which is why it's asked at all.
+	if (!(await propertiesRead(app, file))) throw new ExportError(brokenProperties(file.basename));
 	const picked = await pickTemplate(app, templates, choice.missing);
 	if (picked === undefined) return null;
 	if (picked === null) return { template: null };
@@ -48,6 +52,18 @@ async function seed(app: App, folder: string): Promise<void> {
 	if (app.vault.getAbstractFileByPath(path)) return;
 	await app.vault.createFolder(path);
 	await app.vault.create(normalizePath(`${folder}/${DEFAULT_TEMPLATE.file}`), DEFAULT_TEMPLATE.content);
+}
+
+/** Whether a note's properties are valid YAML, or it has none. */
+async function propertiesRead(app: App, file: TFile): Promise<boolean> {
+	const info = getFrontMatterInfo(await app.vault.read(file));
+	if (!info.exists) return true;
+	try {
+		parseYaml(info.frontmatter);
+		return true;
+	} catch {
+		return false;
+	}
 }
 
 /** A template's rules from its file. */

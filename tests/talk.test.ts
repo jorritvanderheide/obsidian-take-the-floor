@@ -69,6 +69,11 @@ describe('isPresentation', () => {
 		expect(isPresentation({ presentation: ['Conference'] })).toBe(false);
 	});
 
+	it('reads the words true and false as the values', () => {
+		expect(isPresentation({ presentation: 'true' })).toBe(true);
+		expect(isPresentation({ presentation: 'False' })).toBe(false);
+	});
+
 	it('says no to one without, and while Obsidian has not read the note yet', () => {
 		expect(isPresentation({ tags: [] })).toBe(false);
 		expect(isPresentation(undefined)).toBe(false);

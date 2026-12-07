@@ -38,7 +38,8 @@ Take the Floor does only a few things:
   built-in `Default.css` in it. It never changes a file that's already there.
 - When you pick a template for a note that doesn't name one of your templates, it writes the
   template's name in that note's `presentation` property, in place of what was there, through
-  Obsidian, and nothing else in the note.
+  Obsidian, and nothing else in the note. Obsidian writes the properties out again, which drops a
+  `#` comment in them.
 - It writes a PDF to the file you pick in the save dialog, never inside your vault. Each time it
   makes slides, it writes the files pandoc needs to a temporary folder and removes them
   afterwards. When you agree to download the built-in pandoc, it also writes that to your cache
@@ -52,7 +53,8 @@ that does one of these is a security problem:
 - makes it write somewhere you didn't choose, or anything in your vault but its settings, a
   template you picked, in that note's `presentation` property, and `Default.css` in a template
   folder that wasn't there,
-- lets a template's CSS reach anything outside the slides of the talk that uses it,
+- lets a template's CSS reach anything outside the slides of the talk that uses it, other than
+  through a rule that puts `&` somewhere else, which the template's own author wrote,
 - lets the text of a note change what pandoc reads, writes or runs,
 - runs a script from a note in the slideshow window or the preview,
 - puts your speaker notes or HTML comments on a slide or in a PDF,

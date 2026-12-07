@@ -339,8 +339,9 @@ to start a second template. A template uses the names from
 Its rules reach only the slides of a talk that uses it, on the screen, in your notes tab, in
 **Preview slides** and in the PDF. A picture next to the CSS file, like `logo.png` above, is
 found from there. Fonts installed on your computer work, and so does `@font-face` with a font
-file next to the CSS file. `@import` doesn't. A rule that depends on something outside the
-slides needs `&` where the slides are, like `.theme-dark & .slide`.
+file next to the CSS file. `@import` and `@property` don't. A rule that depends on something
+outside the slides needs `&` where the slides are, like `.theme-dark & .slide`. A rule that puts
+`&` somewhere else can reach the rest of Obsidian, so keep it in front of the slides.
 
 A note picks its template with its `presentation` property:
 
@@ -348,6 +349,9 @@ A note picks its template with its `presentation` property:
 - **`presentation: true`, or no property,** asks which template to use when you press Present or
   export a PDF. Your choice goes in the note's `presentation` property, so it doesn't ask again.
   Choose **No template** to use your theme alone, which isn't saved.
+- **If Obsidian shows the property as a checkbox,** a template's name in it is marked as the wrong
+  type. It still works. To have it show as text, change the property's type to Text, in the menu
+  of its icon in the note's properties.
 - **With no CSS files in the folder,** every talk looks like your theme, and nothing asks. Keep
   the empty folder for this: when the folder is gone, Take the Floor makes it again with
   `Default.css`.
@@ -495,7 +499,8 @@ Take the Floor writes nothing in your vault, apart from its settings and these t
 - **A note's template:** When you press Present or export a PDF for a note that doesn't name one
   of your templates, and you pick one, its name goes in that note's `presentation` property, in
   place of what was there, such as `true` or a name you don't have. Obsidian writes it, as when you
-  edit a property yourself, and nothing else in the note changes. When you choose
+  edit a property yourself, and nothing else in the note changes. Obsidian does write the
+  properties out again, which drops a `#` comment in them. When you choose
   **No template**, or there are no templates, nothing is written.
 
 And outside your vault:

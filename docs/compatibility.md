@@ -46,7 +46,9 @@ filling the slide when it's alone, and a width in the note as the most it takes.
 `.slide-text`, `.slide-alone`, `--take-the-floor-gap` and `--take-the-floor-caption-room`, since templates style
 them.
 
-A template's CSS uses the same names, and reaches only the slides of a talk that uses it. Letting it reach anything else
+A template's CSS uses the same names, and reaches only the slides of a talk that uses it: every rule is nested under the
+talk's scope, `@page` and `@property` are dropped, and only `@font-face`, `@keyframes` and the like stay at the top. A
+rule that puts `&` somewhere else can reach out, which is the template author's own doing. Letting anything else reach out
 is breaking. So is making a relative `url()` in it load from anywhere but its file's folder.
 
 ## Commands
