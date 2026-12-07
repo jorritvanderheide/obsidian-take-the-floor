@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { absoluteUrls, folderAddress, inFolder, scopedCss, templateFor, templatesIn, type Template } from '../src/core/templates';
+import { absoluteUrls, DEFAULT_TEMPLATE, folderAddress, inFolder, scopedCss, templateFor, templatesIn, type Template } from '../src/core/templates';
 
 const conference: Template = { name: 'Conference', css: 'Templates/conference.css' };
 const lab: Template = { name: 'Lab meeting', css: 'Templates/lab.css' };
@@ -75,6 +75,23 @@ describe('inFolder', () => {
 	it('leaves out a folder that only starts the same, and the folder around it', () => {
 		expect(inFolder('Templates/Take the Floor 2/Other.css', 'Templates/Take the Floor')).toBe(false);
 		expect(inFolder('Templates', 'Templates/Take the Floor')).toBe(false);
+	});
+});
+
+describe('DEFAULT_TEMPLATE', () => {
+	it('is found in the folder it is written to, as Default', () => {
+		expect(templatesIn([`Templates/Take the Floor/${DEFAULT_TEMPLATE.file}`], 'Templates/Take the Floor')).toEqual([{ name: 'Default', css: 'Templates/Take the Floor/Default.css' }]);
+	});
+
+	it('starts every rule from a name the README promises', () => {
+		const selectors = DEFAULT_TEMPLATE.content
+			.replace(/\/\*[\s\S]*?\*\//g, '')
+			.replace(/\{[^}]*\}/g, '\n')
+			.split('\n')
+			.map((line) => line.trim())
+			.filter((line) => line !== '');
+		expect(selectors.length).toBeGreaterThan(0);
+		for (const selector of selectors) expect(selector).toMatch(/^\.take-the-floor-(stage|room)\b/);
 	});
 });
 

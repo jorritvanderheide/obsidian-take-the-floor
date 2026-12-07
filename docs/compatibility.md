@@ -18,8 +18,9 @@ They're in the plugin's `data.json`, in the shape in [Settings](settings.md#shap
 
 ## Your notes
 
-- **Nothing is written in the vault** but the plugin's own settings, and a template you pick in the note's `presentation`
-  property. A change to that goes in the README's disclosure and `SECURITY.md` in the same release.
+- **Nothing is written in the vault** but the plugin's own settings, a template you pick in the note's `presentation`
+  property, and `Default.css` in a template folder that isn't there yet. Once written, `Default.css` is the user's, so
+  changing `DEFAULT_TEMPLATE` only changes what a new folder gets. A change to that goes in the README's disclosure and `SECURITY.md` in the same release.
 - **`---`:** alone at the start of a line, with a blank line or a heading above it or at the start of the note, starts a
   slide. Reading it differently is breaking, because a talk would fall apart differently. So is `***` starting one.
 - **`%%comments%%`** are the speaker notes. They never reach a slide or a file, and letting one out is breaking and a

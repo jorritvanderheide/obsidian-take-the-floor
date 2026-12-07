@@ -171,7 +171,14 @@ something outside the slides, like a dark theme, needs `&` where the slides are:
 
 It asks when you have templates and a note doesn't name one. Name a template in the note's `presentation`
 property, or in the note template you make new talks from, and it won't ask. **No template** isn't saved,
-so a note that should use your theme alone is asked again each time.
+so a note that should use your theme alone is asked again each time. To never be asked, take the CSS
+files out of your template folder and keep the empty folder.
+
+### Where does Templates/Take the Floor come from?
+
+Take the Floor makes it the first time you present or export a PDF, with one plain template,
+`Default.css`, to start from. It's yours to change or delete. When you delete the whole folder, it's
+made again the next time, so keep the folder, even empty, if you don't want templates.
 
 ### Why does the reference appear twice?
 
@@ -219,7 +226,8 @@ on do not disturb before a talk.
 
 ### Why can't I save the PDF inside my vault?
 
-Take the Floor writes nothing in your vault. Save it somewhere else, and drag it in if you want it there.
+Take the Floor doesn't write files in your vault, apart from the template it starts you off with. Save it
+somewhere else, and drag it in if you want it there.
 
 ### Does the PDF have my notes in it?
 

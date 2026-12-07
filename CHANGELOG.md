@@ -9,6 +9,9 @@ What changed in each release of Take the Floor, newest first.
   somewhere else. Its rules reach only the slides of the talks that use it, on the screen, in your
   notes tab, in the preview and in the PDF. A picture next to the CSS file, like a logo, is found
   from there.
+- The first time you present or export a PDF, Take the Floor makes the template folder with one
+  plain template in it, `Default.css`: black on white, in your computer's own font. It's yours to
+  change, copy or delete. When the folder is there, even empty, it's left alone.
 - A note picks its template with its `presentation` property, like `presentation: Conference`. When
   you have templates and press Present or export a PDF for a note that doesn't name one, Take the Floor
   asks which to use, and puts your choice in that property. It's the one thing Take the Floor writes in

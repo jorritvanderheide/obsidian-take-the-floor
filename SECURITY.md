@@ -34,6 +34,8 @@ Take the Floor does only a few things:
   when a slide style dithers them, your bibliography, your citation style, the names of the files in your template folder and the CSS file of the template a talk uses, whether strict line breaks are on in your vault's settings, the properties of
   your open notes, and the folders on your PATH, to find pandoc. The settings tab reads the path
   and properties of every note.
+- When you present or export and your template folder isn't there, it makes it, with the
+  built-in `Default.css` in it. It never changes a file that's already there.
 - When you pick a template for a note that doesn't name one, it writes the template's name in that
   note's `presentation` property, through Obsidian, and nothing else in the note.
 - It writes a PDF to the file you pick in the save dialog, never inside your vault. Each time it
@@ -46,8 +48,9 @@ Take the Floor does only a few things:
 that does one of these is a security problem:
 
 - makes Take the Floor run a program other than pandoc and `niri`,
-- makes it write somewhere you didn't choose, or anything in your vault but its settings and a
-  template you picked, in that note's `presentation` property,
+- makes it write somewhere you didn't choose, or anything in your vault but its settings, a
+  template you picked, in that note's `presentation` property, and `Default.css` in a template
+  folder that wasn't there,
 - lets a template's CSS reach anything outside the slides of the talk that uses it,
 - lets the text of a note change what pandoc reads, writes or runs,
 - runs a script from a note in the slideshow window or the preview,

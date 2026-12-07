@@ -1,8 +1,8 @@
 // Which template a note's slides use, and its CSS, read before any window opens.
 import { readFile } from 'fs/promises';
-import { FileSystemAdapter, Platform, type TFile } from 'obsidian';
+import { FileSystemAdapter, normalizePath, Platform, type App, type TFile } from 'obsidian';
 import { ExportError } from 'obsidian-citation-core';
-import { absoluteUrls, folderAddress, templateFor, templatesIn, type Template, type TemplateRules } from '../core/templates';
+import { absoluteUrls, DEFAULT_TEMPLATE, folderAddress, templateFor, templatesIn, type Template, type TemplateRules } from '../core/templates';
 import { pickTemplate } from '../ui/template-picker';
 import type { Context } from '../context';
 
@@ -12,10 +12,13 @@ import type { Context } from '../context';
  * is asked or written, and a note that doesn't name a template shows in your theme.
  *
  * A template you pick is written into the note's `presentation` property, after
- * its file has been read, so a template that can't be used is never saved.
+ * its file has been read, so a template that can't be used is never saved. When
+ * you present or export and the template folder isn't there, it's made first,
+ * with the built-in template in it.
  */
 export async function templateOf(context: Context, file: TFile, ask: boolean): Promise<{ template: TemplateRules | null } | null> {
 	const { app, settings } = context;
+	if (ask) await seed(app, settings.templateFolder);
 	const templates = templatesIn(app.vault.getFiles().map((each) => each.path), settings.templateFolder);
 	const choice = templateFor(app.metadataCache.getFileCache(file)?.frontmatter?.presentation, templates);
 	if (choice.kind === 'use') return { template: choice.template && (await rulesOf(context, choice.template)) };
@@ -34,6 +37,17 @@ export async function templateOf(context: Context, file: TFile, ask: boolean): P
 		frontmatter.presentation = picked.name;
 	});
 	return { template };
+}
+
+/**
+ * The template folder with the built-in template in it, when the folder isn't
+ * there. Only then, so a template you deleted from it stays deleted.
+ */
+async function seed(app: App, folder: string): Promise<void> {
+	const path = normalizePath(folder);
+	if (app.vault.getAbstractFileByPath(path)) return;
+	await app.vault.createFolder(path);
+	await app.vault.create(normalizePath(`${folder}/${DEFAULT_TEMPLATE.file}`), DEFAULT_TEMPLATE.content);
 }
 
 /** A template's rules from its file. */

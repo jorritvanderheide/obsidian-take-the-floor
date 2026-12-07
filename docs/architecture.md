@@ -19,7 +19,7 @@ describes those steps.
 | --- | --- |
 | `src/core/settings.ts` | The settings shape, defaults and loading. |
 | `src/core/talk.ts` | Pairing slides with notes, moving through them, scaling, what each key does, whether a slide fits, runs into its bottom margin or is cut off, and which note gets a button. |
-| `src/core/templates.ts` | Which templates the template folder holds, which one a note gets, and how a template's CSS is kept to the slides and finds its pictures. |
+| `src/core/templates.ts` | The built-in `Default.css`, which templates the template folder holds, which one a note gets, and how a template's CSS is kept to the slides and finds its pictures. |
 | `src/core/screens.ts` | How a window gets to another screen here, and which screen. |
 | `src/core/dither.ts` | A photo dithered as small-press does it, which images are, and the file behind an image's address. |
 | `src/commands/template.ts` | A note's template: asks for one when the note doesn't name one, reads its CSS file, and writes the choice in the note. |
@@ -41,9 +41,10 @@ Obsidian and decide nothing.
 
 ## Pressing Present
 
-1. `templateOf` finds the templates with `templatesIn`, and reads the note's `presentation` property with `templateFor`.
-   When there are templates and it names none of them, it asks, and writes the one you pick there, after its CSS file
-   has been read. That and every other failure happen before a window opens.
+1. `templateOf` makes the template folder with `Default.css` when it isn't there (`seed`, only for Present and
+   Export to PDF), finds the templates with `templatesIn`, and reads the note's `presentation` property with
+   `templateFor`. When there are templates and it names none of them, it asks, and writes the one you pick there,
+   after its CSS file has been read. That and every other failure happen before a window opens.
 2. `renderTalk` does everything else that can fail. `slidesOf` takes the speaker notes out
    and marks the breaks, `prepare` reads the rest, and pandoc runs with `slideArgs`.
 3. `withNotes` pairs pandoc's slides with the notes. If the counts differ it stops, because a note would show

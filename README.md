@@ -84,10 +84,11 @@ has no internet.
 
 ## 3 Safety and quality
 
-Presenting reads your note and shows it, without changing it. The one thing Take the
-Floor writes in your vault is the name of a template, when you pick one for a talk, in
-that note's `presentation` property. The only file it writes for you is a PDF you ask
-for, in a place you pick outside the vault. Your speaker notes are taken out of the note before anything else happens, so
+Presenting reads your note and shows it, without changing it. Take the Floor writes two
+things in your vault: the name of a template, when you pick one for a talk, in that note's
+`presentation` property, and a plain template to start from, the first time you present.
+The only other file it writes for you is a PDF you ask for, in a place you pick outside
+the vault. Your speaker notes are taken out of the note before anything else happens, so
 they can't end up on a slide or in a PDF. [Section 10](#10-network-and-file-disclosure)
 lists exactly what it reads and writes.
 
@@ -290,8 +291,13 @@ dithered once, and a PDF has the same photos as the screen.
 A template gives some talks a look of their own. Each CSS file in the folder
 `Templates/Take the Floor` is a template, named after the file: `Conference.css` is the template
 called Conference. You can choose another folder under Settings → Take the Floor →
-**Template folder**. The file uses the names from [section 6.3](#63-changing-how-slides-look),
-just like a snippet:
+**Template folder**.
+
+The first time you present or export a PDF, and the folder isn't there yet, Take the Floor makes
+it with one template in it, `Default.css`. That's black on white in your computer's own font,
+which reads well on most projectors. The file is yours: change it, or copy it under another name
+to start a second template. A template uses the names from
+[section 6.3](#63-changing-how-slides-look), just like a snippet:
 
 ```css
 .take-the-floor-stage {
@@ -318,7 +324,9 @@ A note picks its template with its `presentation` property:
 - **`presentation: true`, or no property,** asks which template to use when you press Present or
   export a PDF. Your choice goes in the note's `presentation` property, so it doesn't ask again.
   Choose **No template** to use your theme alone, which isn't saved.
-- **With no CSS files in the folder,** every talk looks like your theme, and nothing asks.
+- **With no CSS files in the folder,** every talk looks like your theme, and nothing asks. Keep
+  the empty folder for this: when the folder is gone, Take the Floor makes it again with
+  `Default.css`.
 
 Only the CSS files directly in the folder count, so a font's CSS can go in a folder inside it.
 A file called `true.css` or `false.css` is left out, because `presentation: true` already means
@@ -451,8 +459,11 @@ anywhere. It connects to the internet for two things:
 
 ### 10.2 What it writes
 
-Take the Floor writes nothing in your vault, apart from its settings and this one property:
+Take the Floor writes nothing in your vault, apart from its settings and these two things:
 
+- **The template folder:** When you press Present or export a PDF and your **Template folder**
+  isn't there, it makes the folder, with `Default.css` in it. A file already in your vault is
+  never changed. When the folder is there, even empty, nothing is written.
 - **A note's template:** When you press Present or export a PDF for a note that doesn't name a
   template, and you pick one, its name goes in that note's `presentation` property. Obsidian writes
   it, as when you edit a property yourself, and nothing else in the note changes. When you choose

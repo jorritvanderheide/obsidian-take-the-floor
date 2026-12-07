@@ -70,6 +70,96 @@ export function templateFor(value: unknown, templates: Template[]): TemplateChoi
 	return templates.length > 0 ? { kind: 'ask', missing: name } : { kind: 'unknown', name };
 }
 
+/**
+ * The template Take the Floor writes into the template folder when the folder
+ * isn't there, the first time a talk needs it. After that the file is yours:
+ * edits stick, and deleting it leaves it deleted as long as the folder stays.
+ * Plain on purpose, so it reads well on any projector and shows the names a
+ * template can use.
+ */
+export const DEFAULT_TEMPLATE = {
+	file: 'Default.css',
+	content: `/*
+ * Default: black on white, in your computer's own font. A note uses it with
+ * presentation: Default in its properties.
+ *
+ * This file is yours to change. Every CSS file in this folder is a template,
+ * named after the file, so copy this one under another name for a second look.
+ * Its rules only reach the slides of talks that use it. The names you can use
+ * are in section 6.3 of Take the Floor's README. A slide is laid out at 1920 by
+ * 1080 pixels, so the sizes here are the same on every screen.
+ */
+
+/* The slide: light whatever your theme, because many projectors show dark
+ * slides badly. The variables are your theme's colours, set for the slides only. */
+.take-the-floor-stage {
+  background: #ffffff;
+  color: #1a1a1a;
+  --font-text: system-ui, sans-serif;
+  font-family: var(--font-text);
+
+  --background-primary: #ffffff;
+  --background-secondary: #f2f2f2;
+  --background-modifier-border: #d0d0d0;
+  --text-normal: #1a1a1a;
+  --text-muted: #5c5c5c;
+  --text-faint: #8a8a8a;
+  --text-accent: #1f4e9c;
+  --bold-color: inherit;
+  --italic-color: inherit;
+  --h1-color: #1a1a1a;
+  --h2-color: #1a1a1a;
+  --h3-color: #1a1a1a;
+  --h4-color: #1a1a1a;
+  --link-color: #1f4e9c;
+  --link-external-color: #1f4e9c;
+  --link-unresolved-color: #1f4e9c;
+  --list-marker-color: #5c5c5c;
+  --blockquote-color: #5c5c5c;
+  --blockquote-border-color: #d0d0d0;
+  --hr-color: #d0d0d0;
+  --table-border-color: #d0d0d0;
+  --table-header-background: transparent;
+  --table-text-size: 1em;
+  --table-header-size: 1em;
+  --table-header-color: #1a1a1a;
+  --table-header-weight: 700;
+  --code-background: #f2f2f2;
+  --code-normal: #1a1a1a;
+}
+
+/* Around the slide, on a screen that isn't 16:9. */
+.take-the-floor-room {
+  background: #ffffff;
+}
+
+/* A slide's title: its first heading, at the top. */
+.take-the-floor-stage .slide > :is(h2, h3):first-child {
+  margin-top: 0;
+  margin-bottom: 40px;
+  font-size: 72px;
+  line-height: 1.1;
+}
+
+/* A slide that starts with a level 1 heading is the title slide: the title
+ * large, in the middle, with the lines under it smaller. */
+.take-the-floor-stage .slide:not(.references):has(> h1) {
+  justify-content: center;
+}
+
+.take-the-floor-stage .slide > h1 {
+  margin: 0 0 32px;
+  font-size: 112px;
+  line-height: 1.05;
+}
+
+.take-the-floor-stage .slide > h1 ~ p {
+  margin: 0;
+  color: var(--text-muted);
+}
+`,
+};
+
 /** Kept at the top: they name something for the whole window, and inside a style rule they'd be dropped. */
 const WINDOW_WIDE = /^@(?:font-face|keyframes|property|counter-style|font-feature-values|font-palette-values)\b/i;
 
