@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { absoluteUrls, changesTemplates, DEFAULT_TEMPLATE, folderAddress, hiddenFolder, inFolder, sameFolder, templateFolderStatus, urlsIn, scopedCss, templateFor, templatesIn, type Template } from '../src/core/templates';
+import { absoluteUrls, changesTemplates, DEFAULT_TEMPLATE, writtenName, folderAddress, hiddenFolder, inFolder, sameFolder, templateFolderStatus, urlsIn, scopedCss, templateFor, templatesIn, type Template } from '../src/core/templates';
 
 const conference: Template = { name: 'Conference', css: 'Templates/conference.css' };
 const lab: Template = { name: 'Lab meeting', css: 'Templates/lab.css' };
@@ -49,6 +49,14 @@ describe('templateFor', () => {
 	it('reads a number as the name YAML made it', () => {
 		const year: Template = { name: '2024', css: 'a.css' };
 		expect(templateFor(2024, [year])).toEqual({ kind: 'use', template: year });
+	});
+});
+
+describe('writtenName', () => {
+	it('writes the name in lower case, which still finds the template', () => {
+		const weinig: Template = { name: 'Weinig', css: 'Templates/Take the Floor/Weinig.css' };
+		expect(writtenName(weinig)).toBe('weinig');
+		expect(templateFor(writtenName(weinig), [weinig])).toEqual({ kind: 'use', template: weinig });
 	});
 });
 

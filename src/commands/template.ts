@@ -2,7 +2,7 @@
 import { readFile } from 'fs/promises';
 import { FileSystemAdapter, getFrontMatterInfo, MarkdownView, normalizePath, parseYaml, Platform, type App, type TFile } from 'obsidian';
 import { ExportError } from 'obsidian-citation-core';
-import { absoluteUrls, DEFAULT_TEMPLATE, folderAddress, hiddenFolder, templateFor, THEME, templatesIn, type Template, type TemplateRules } from '../core/templates';
+import { absoluteUrls, DEFAULT_TEMPLATE, folderAddress, hiddenFolder, templateFor, THEME, writtenName, templatesIn, type Template, type TemplateRules } from '../core/templates';
 import { pickTemplate } from '../ui/template-picker';
 import { brokenProperties } from './render';
 import type { Context } from '../context';
@@ -40,7 +40,7 @@ export async function templateOf(context: Context, file: TFile, ask: boolean): P
 	// Your theme is saved too, so that note isn't asked again.
 	const template = picked && (await rulesOf(context, picked));
 	await app.fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => {
-		frontmatter.presentation = picked ? picked.name : THEME;
+		frontmatter.presentation = picked ? writtenName(picked) : THEME;
 	});
 	return { template };
 }

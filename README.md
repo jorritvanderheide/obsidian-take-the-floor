@@ -352,7 +352,8 @@ slides, so keep it right before `.slide`. Put somewhere else, it can reach the r
 
 A note picks its template with its `presentation` property:
 
-- **`presentation: Conference`** uses `Conference.css`. Capitals don't matter.
+- **`presentation: conference`** uses `Conference.css`. Capitals don't matter, and the name
+  Take the Floor writes when you pick a template is in lower case.
 - **`presentation: true`, or no property,** asks which template to use when you press Present or
   export a PDF. Your choice goes in the note's `presentation` property, so it doesn't ask again.
 - **`presentation: theme`** uses your theme alone, without a template. **No template** in the
@@ -430,7 +431,7 @@ During a talk:
 
 | Setting | Default | |
 | --- | --- | --- |
-| **Template folder** | `Templates/Take the Floor` | Each CSS file in this folder is a template for your slides. It uses the same class names as a CSS snippet, like `.take-the-floor-stage`. A note with `presentation: Conference` in its properties uses `Conference.css`. |
+| **Template folder** | `Templates/Take the Floor` | Each CSS file in this folder is a template for your slides. It uses the same class names as a CSS snippet, like `.take-the-floor-stage`. A note with `presentation: conference` in its properties uses `Conference.css`. |
 
 **Screens**
 
@@ -464,7 +465,7 @@ property, so a link to one of them cites that paper on your slide.
 
 [Loose Ends](https://community.obsidian.md/plugins/loose-ends) makes new notes from note templates.
 A note template with `presentation: true` in its properties gives every new talk its Present button.
-With the name of one of your slide templates there instead, like `presentation: Conference`, every
+With the name of one of your slide templates there instead, like `presentation: conference`, every
 new talk uses that look too.
 
 <br/>

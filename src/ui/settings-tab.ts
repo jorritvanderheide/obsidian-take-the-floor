@@ -163,7 +163,7 @@ export class SettingsTab extends PluginSettingTab {
 				items: [
 					{
 						name: 'Template folder',
-						desc: 'Each CSS file in this folder is a template for your slides. It uses the same class names as a CSS snippet, like .take-the-floor-stage. A note with presentation: Conference in its properties uses Conference.css.' + this.templateStatus(),
+						desc: 'Each CSS file in this folder is a template for your slides. It uses the same class names as a CSS snippet, like .take-the-floor-stage. A note with presentation: conference in its properties uses Conference.css.' + this.templateStatus(),
 						control: { type: 'folder', key: 'templateFolder', placeholder: 'Templates/Take the Floor' },
 					},
 				],

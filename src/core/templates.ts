@@ -101,6 +101,16 @@ export function templatesIn(paths: string[], folder: string): Template[] {
 }
 
 /**
+ * What the picker writes in a note's `presentation` property for a template:
+ * its name in lower case, like a property's other values. Matching ignores
+ * capitals, so `Weinig.css` is still the template a note with
+ * `presentation: weinig` uses.
+ */
+export function writtenName(template: Template): string {
+	return template.name.toLowerCase();
+}
+
+/**
  * `presentation: true`, or no property, asks when there are templates. So do
  * the words true and false, which is how a property typed as text holds them.
  * `presentation: theme` is your theme without a template, and never asks. A
@@ -129,7 +139,7 @@ export const DEFAULT_TEMPLATE = {
 	file: 'Default.css',
 	content: `/*
  * Default: black on white, in your computer's own font. A note uses it with
- * presentation: Default in its properties.
+ * presentation: default in its properties.
  *
  * This file is yours to change. Every CSS file in this folder is a template,
  * named after the file, so copy this one under another name for a second look.

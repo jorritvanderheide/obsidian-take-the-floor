@@ -71,7 +71,7 @@ Use the name of a style Zotero has installed, such as `apa`, or the full path to
 The note's `presentation` property names a template, and the folder in Settings → Take the Floor →
 **Template folder** has no CSS files. That happens with a note from another computer, or from a vault
 template. Add a CSS file by that name to the folder, like `Conference.css` for
-`presentation: Conference`, or take the name out of the note's `presentation` property.
+`presentation: conference`, or take the name out of the note's `presentation` property.
 
 ### "… asks for the template …, and Take the Floor can't find templates in …, because Obsidian doesn't show folders whose name starts with a dot."
 

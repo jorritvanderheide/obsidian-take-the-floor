@@ -21,7 +21,7 @@ What changed in each release of Take the Floor, newest first.
 - The first time you present or export a PDF, Take the Floor makes the template folder with one
   plain template in it, `Default.css`: black on white, in your computer's own font. It's yours to
   change, copy or delete. When the folder is there, even empty, it's left alone.
-- A note picks its template with its `presentation` property, like `presentation: Conference`. When
+- A note picks its template with its `presentation` property, like `presentation: conference`. When
   you have templates and press Present or export a PDF for a note that doesn't name one, Take the Floor
   asks which to use, and puts your choice in that property. **No template** uses your theme, and puts
   `presentation: theme` there, so that talk isn't asked again.
