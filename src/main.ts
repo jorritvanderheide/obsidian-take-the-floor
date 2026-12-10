@@ -27,6 +27,7 @@ export default class TakeTheFloor extends Plugin {
 		// Obsidian builds the tab once, so it says which templates there are only
 		// if it's built again when the vault is read and when the folder changes.
 		this.app.workspace.onLayoutReady(() => {
+			void settingsTab.refresh();
 			// The screens too, which come and go.
 			void settingsTab.refreshScreens();
 			const screensChanged = () => void settingsTab.refreshScreens();

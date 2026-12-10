@@ -12,6 +12,10 @@ What changed in each release of Take the Floor, newest first.
 - **Choose a citation style** under **Citation style** lists the styles Zotero has installed by the
   names Zotero shows, like "American Psychological Association 7th edition", and fills in the
   setting for you.
+- The settings say when Due Credit, In the Open or Paper Trail uses another bibliography, citation
+  style, papers folder, citation key property or pandoc, and a **Copy from …** button takes over
+  its values. To do this, Take the Floor reads their settings when Obsidian starts and after you
+  change one of its own.
 
 ## 0.3.1
 

@@ -33,8 +33,9 @@ Take the Floor does only a few things:
 - It reads that note and the citation keys of the notes it links to, the image files on its slides
   when a snippet or template turns on dithering, your bibliography, your citation style, the names of the files in your template folder and the CSS file of the template a talk uses, whether strict line breaks are on in your vault's settings, the properties of
   your open notes, and the folders on your PATH, to find pandoc. The settings tab reads the path
-  and properties of every note, and the names of the styles in Zotero's styles folder when you
-  choose one there.
+  and properties of every note, the settings of Due Credit, In the Open and Paper Trail when
+  they're installed (when Obsidian starts and after a change in its own settings), and the names of the styles in Zotero's styles folder when you choose one
+  there.
 - When you present or export and your template folder isn't there, it makes it, with the
   built-in `Default.css` in it. It never changes a file that's already there.
 - When you pick a template for a note that doesn't name one of your templates, it writes the

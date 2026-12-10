@@ -1,8 +1,22 @@
 import { existsSync } from 'fs';
 import { homedir } from 'os';
 import { basename, join } from 'path';
-import { FileSystemAdapter, Notice, PluginSettingTab, type App, type Setting, type SettingDefinitionItem } from 'obsidian';
-import { bibliographyKind, bibliographyPaths, installedStyles, keyPropertyStatus, papersFolderStatus, stylePath } from 'obsidian-citation-core';
+import { FileSystemAdapter, Notice, PluginSettingTab, type App, type Setting, type SettingDefinitionAction, type SettingDefinitionItem } from 'obsidian';
+import {
+	bibliographyKind,
+	bibliographyPaths,
+	copyLabel,
+	differing,
+	installedStyles,
+	keyPropertyStatus,
+	papersFolderStatus,
+	sharedIn,
+	SIBLINGS,
+	siblingStatus,
+	stylePath,
+	type Shared,
+	type SharedKey,
+} from 'obsidian-citation-core';
 import { allScreens } from '../commands/placement';
 import { screenList, type Screen } from '../core/screens';
 import { loadSettings, type Settings } from '../core/settings';
@@ -13,6 +27,9 @@ import { pickStyle } from './style-picker';
 export class SettingsTab extends PluginSettingTab {
 	/** The screens that are on, as last asked: asking niri takes a moment, and the tab is built at once. */
 	private screens: Screen[] = [];
+	/** The shared settings of the other citation plugins installed, as last read. */
+	private siblings: { name: string; shared: Shared }[] = [];
+	private reading = false;
 
 	constructor(
 		app: App,
@@ -30,6 +47,17 @@ export class SettingsTab extends PluginSettingTab {
 		this.plugin.settings = loadSettings({ ...this.plugin.settings, [key]: value });
 		await this.plugin.saveSettings();
 		this.update();
+		void this.readSiblings();
+	}
+
+	/**
+	 * Read the vault and the other plugins' settings again, and show the tab
+	 * as they are. Obsidian builds the tab when it's added, before the vault is
+	 * read, and opening it doesn't build it again.
+	 */
+	async refresh(): Promise<void> {
+		await this.readSiblings();
+		this.update();
 	}
 
 	/** Ask again which screens are on, and build the tab with them. A failure lists only the screens marked before. */
@@ -41,6 +69,69 @@ export class SettingsTab extends PluginSettingTab {
 			this.screens = [];
 		}
 		this.update();
+	}
+
+	/**
+	 * Read the other citation plugins' settings, and show again when they
+	 * changed. When Obsidian starts and after a change here: nothing says when
+	 * another plugin saves its settings.
+	 */
+	private async readSiblings(): Promise<void> {
+		if (this.reading) return;
+		this.reading = true;
+		try {
+			const siblings: { name: string; shared: Shared }[] = [];
+			for (const { id, name } of SIBLINGS) {
+				if (id === this.plugin.manifest.id) continue;
+				const shared = await this.sharedOf(id);
+				if (shared !== null) siblings.push({ name, shared });
+			}
+			if (JSON.stringify(siblings) === JSON.stringify(this.siblings)) return;
+			this.siblings = siblings;
+			this.update();
+		} finally {
+			this.reading = false;
+		}
+	}
+
+	/** A sibling's shared settings, or null when it isn't installed, never saved them, or they aren't JSON. */
+	private async sharedOf(id: string): Promise<Shared | null> {
+		try {
+			return sharedIn(id, JSON.parse(await this.app.vault.adapter.read(`${this.app.vault.configDir}/plugins/${id}/data.json`)));
+		} catch {
+			return null;
+		}
+	}
+
+	private own(): Shared {
+		const { bibliography, csl, literatureFolder, keyProperty, pandocPath } = this.plugin.settings;
+		return { bibliography, csl, literatureFolder, keyProperty, pandocPath };
+	}
+
+	/** What a sibling says otherwise about a shared setting, after a space, or nothing. */
+	private siblingStatus(key: SharedKey): string {
+		const status = siblingStatus(key, this.own(), this.siblings);
+		return status === null ? '' : ` ${status}`;
+	}
+
+	/** A button for each sibling whose shared settings differ, to use theirs. */
+	private copyButtons(): SettingDefinitionAction[] {
+		return this.siblings.flatMap(({ name, shared }) => {
+			const keys = differing(this.own(), shared);
+			if (keys.length === 0) return [];
+			return [{ name: `Copy from ${name}`, desc: copyLabel(name, keys), action: () => void this.copyFrom(name) }];
+		});
+	}
+
+	/** Use a sibling's shared settings, as its file says now: what the tab showed may be older. */
+	private async copyFrom(name: string): Promise<void> {
+		const id = SIBLINGS.find((sibling) => sibling.name === name)?.id;
+		const shared = id === undefined ? null : await this.sharedOf(id);
+		if (shared === null) return;
+		const copied = Object.fromEntries(differing(this.own(), shared).map((key) => [key, shared[key]]));
+		this.plugin.settings = loadSettings({ ...this.plugin.settings, ...copied });
+		await this.plugin.saveSettings();
+		await this.refresh();
 	}
 
 	/** Mark a screen as yours, or not. */
@@ -132,6 +223,7 @@ export class SettingsTab extends PluginSettingTab {
 	}
 
 	getSettingDefinitions(): SettingDefinitionItem[] {
+		const copy = this.copyButtons();
 		return [
 			{
 				type: 'group',
@@ -139,7 +231,7 @@ export class SettingsTab extends PluginSettingTab {
 				items: [
 					{
 						name: 'Pandoc',
-						desc: "If you installed pandoc, this can usually stay pandoc. If Take the Floor doesn't find it, give its full path. Without pandoc installed, Take the Floor offers to download a copy that runs inside Obsidian.",
+						desc: "If you installed pandoc, this can usually stay pandoc. If Take the Floor doesn't find it, give its full path. Without pandoc installed, Take the Floor offers to download a copy that runs inside Obsidian." + this.siblingStatus('pandocPath'),
 						control: { type: 'text', key: 'pandocPath', placeholder: 'pandoc' },
 					},
 				],
@@ -152,22 +244,23 @@ export class SettingsTab extends PluginSettingTab {
 						name: 'Bibliography',
 						desc:
 							'The .bib file that Better BibTeX’s auto-export keeps up to date, or a CSL JSON file. For more than one, like your own library and a group library, put each on a line of its own. A link to one of their keys, like [[marsh2024]], shows as a citation on your slide, and any other link as its text. A file can be in your vault, or outside it with a path starting with / or ~. Leave it empty to present without citations.' +
-							this.bibliographyStatus(),
+							this.bibliographyStatus() +
+							this.siblingStatus('bibliography'),
 						control: { type: 'textarea', key: 'bibliography', placeholder: 'Literature/library.bib', rows: 2 },
 					},
 					{
 						name: 'Papers folder',
-						desc: "The folder with your paper notes. Before you present, Take the Floor lists every link to a paper note whose key isn't in your bibliography, because it would show as plain text." + this.papersStatus(),
+						desc: "The folder with your paper notes. Before you present, Take the Floor lists every link to a paper note whose key isn't in your bibliography, because it would show as plain text." + this.papersStatus() + this.siblingStatus('literatureFolder'),
 						control: { type: 'folder', key: 'literatureFolder', placeholder: 'Literature' },
 					},
 					{
 						name: 'Citation key property',
-						desc: 'The property that holds a paper note’s citation key. A link to a note with one cites that key, whatever the note is called. When Better BibTeX changes a key, your links keep working once the property has the new one. Paper Trail writes citekey.' + this.keyStatus(),
+						desc: 'The property that holds a paper note’s citation key. A link to a note with one cites that key, whatever the note is called. When Better BibTeX changes a key, your links keep working once the property has the new one. Paper Trail writes citekey.' + this.keyStatus() + this.siblingStatus('keyProperty'),
 						control: { type: 'text', key: 'keyProperty', placeholder: 'citekey' },
 					},
 					{
 						name: 'Citation style',
-						desc: 'The name of a style Zotero has installed, such as apa or ieee, or the path to a .csl file. Leave it empty for Chicago author-date.' + this.cslStatus(),
+						desc: 'The name of a style Zotero has installed, such as apa or ieee, or the path to a .csl file. Leave it empty for Chicago author-date.' + this.cslStatus() + this.siblingStatus('csl'),
 						control: { type: 'text', key: 'csl', placeholder: 'Chicago author-date' },
 					},
 					{
@@ -189,6 +282,7 @@ export class SettingsTab extends PluginSettingTab {
 				],
 			},
 			this.yourScreens(),
+			...(copy.length > 0 ? [{ type: 'group' as const, heading: 'Your other citation plugins', items: copy }] : []),
 		];
 	}
 }

@@ -441,6 +441,11 @@ During a talk:
 | --- | --- | --- |
 | **Your screens** | None | Turn on the screens that are yours, like the monitor on your desk. When another screen is there too, such as a projector, the slides go to that one without asking. With only your screens, the slides go to one of them as before. |
 
+Due Credit, In the Open and Paper Trail ask for some of the same settings. When one of them is
+installed and uses another bibliography, citation style, papers folder, citation key property or
+pandoc, the setting says so, like "Due Credit uses apa." A **Copy from Due Credit** button at the
+end of the settings then takes over its values in one click.
+
 <br/>
 
 ## 9 Works well with
@@ -454,8 +459,8 @@ together nicely.
 Markdown or LaTeX. It reads a note the same way Take the Floor does, with the same code. Its
 **Insert citation** writes the links that Take the Floor shows as citations.
 
-Give both plugins the same **Bibliography** and **Citation style**. Your talk and your chapter
-then cite the same way, and your comments stay behind in both.
+Give both plugins the same **Bibliography** and **Citation style**, or click **Copy from Due
+Credit** in the settings. Your talk and your chapter then cite the same way, and your comments stay behind in both.
 
 ### 9.2 Paper Trail
 
@@ -506,7 +511,10 @@ anywhere. It connects to the internet for three things:
 - **The settings tab:** The path and properties of every note, when Obsidian starts, while the tab
   is open, and when your template folder changes, to say when your **Papers folder** has no notes or
   no note has your **Citation key property**. Nothing keeps them. Also the names of
-  the files in your **Template folder**, to list your templates.
+  the files in your **Template folder**, to list your templates, and the settings of Due Credit,
+  In the Open and Paper Trail, when they're installed (their `data.json`). Take the Floor reads
+  those when Obsidian starts, after you change one of its settings, and when you click **Copy from
+  …**, to say where they differ from yours and to copy them.
 - **Open notes:** The properties of each open note, to see whether it has a `presentation` property.
 - **Your screens:** The screens Obsidian can see, with their names and, on niri, their serial
   numbers, when Obsidian starts, when you press Present and when one comes or goes.
