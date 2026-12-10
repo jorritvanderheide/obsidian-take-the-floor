@@ -547,7 +547,7 @@ And outside your vault:
   folder, outside the vault. The 17 MB download unpacks to this 62 MB file. It goes in
   `~/.cache/obsidian-citation-core` on Linux (or in `$XDG_CACHE_HOME`),
   `~/Library/Caches/obsidian-citation-core` on macOS, and `obsidian-citation-core\Cache` in
-  `%LOCALAPPDATA%` on Windows. If you also use Due Credit or In the Open, they use the same file.
+  `%LOCALAPPDATA%` on Windows. If you also use In the Open, it uses the same file.
   You can delete it. It's downloaded again, if you agree, the next time it's needed.
 - **Temporary files:** Each time it makes slides, the files that come with it (pandoc's filters, its
   own template and a font), the note's properties and pandoc's result go in a temporary folder. With the built-in pandoc, the note's text
