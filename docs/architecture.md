@@ -33,7 +33,7 @@ describes those steps.
 | `src/ui/preview.ts` | The tab with every slide. |
 | `src/ui/stage.ts` | A slide laid out at 1920 by 1080 and scaled, its one image put beside its text or on its own, measuring whether it fits, dithering its photos when a snippet or template asks, and putting a template's CSS on the slides. |
 | `src/ui/title-bar.ts` | The Present button. |
-| `src/ui/screen-picker.ts`, `src/ui/template-picker.ts`, `src/ui/confirm.ts`, `src/ui/settings-tab.ts` | The dialogs and the settings tab. |
+| `src/ui/screen-picker.ts`, `src/ui/template-picker.ts`, `src/ui/style-picker.ts`, `src/ui/confirm.ts`, `src/ui/settings-tab.ts` | The dialogs and the settings tab. |
 | `src/context.ts` | What a command gets from the plugin. |
 | `src/main.ts` | Registers the views, commands and menu items. |
 | `src/modules.d.ts` | What esbuild bundles from the core, and the part of Electron used here. |

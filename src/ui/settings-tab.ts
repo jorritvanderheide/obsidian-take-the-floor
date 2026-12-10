@@ -1,13 +1,14 @@
 import { existsSync } from 'fs';
 import { homedir } from 'os';
-import { basename } from 'path';
-import { FileSystemAdapter, PluginSettingTab, type App, type Setting, type SettingDefinitionItem } from 'obsidian';
-import { bibliographyKind, bibliographyPaths, keyPropertyStatus, papersFolderStatus, stylePath } from 'obsidian-citation-core';
+import { basename, join } from 'path';
+import { FileSystemAdapter, Notice, PluginSettingTab, type App, type Setting, type SettingDefinitionItem } from 'obsidian';
+import { bibliographyKind, bibliographyPaths, installedStyles, keyPropertyStatus, papersFolderStatus, stylePath } from 'obsidian-citation-core';
 import { allScreens } from '../commands/placement';
 import { screenList, type Screen } from '../core/screens';
 import { loadSettings, type Settings } from '../core/settings';
 import { sameFolder, templateFolderStatus, templatesIn } from '../core/templates';
 import type TakeTheFloor from '../main';
+import { pickStyle } from './style-picker';
 
 export class SettingsTab extends PluginSettingTab {
 	/** The screens that are on, as last asked: asking niri takes a moment, and the tab is built at once. */
@@ -104,6 +105,16 @@ export class SettingsTab extends PluginSettingTab {
 		return ` ${templateFolderStatus(folder, exists, names)}`;
 	}
 
+	/** Offer Zotero's installed styles by title, and put the one picked in the setting. */
+	private async chooseStyle(): Promise<void> {
+		const styles = await installedStyles(homedir());
+		if (styles.length === 0) {
+			new Notice(`There are no styles in ${join(homedir(), 'Zotero', 'styles')}. Install one in Zotero under Settings → Cite, or type the path to a .csl file under Citation style.`);
+			return;
+		}
+		pickStyle(this.app, styles, (style) => void this.setControlValue('csl', style.name));
+	}
+
 	private papersStatus(): string {
 		const folder = this.plugin.settings.literatureFolder;
 		if (folder === '') return '';
@@ -158,6 +169,11 @@ export class SettingsTab extends PluginSettingTab {
 						name: 'Citation style',
 						desc: 'The name of a style Zotero has installed, such as apa or ieee, or the path to a .csl file. Leave it empty for Chicago author-date.' + this.cslStatus(),
 						control: { type: 'text', key: 'csl', placeholder: 'Chicago author-date' },
+					},
+					{
+						name: 'Choose a citation style',
+						desc: 'Pick one of the styles Zotero has installed, by its name, to fill in Citation style.',
+						action: () => void this.chooseStyle(),
 					},
 				],
 			},

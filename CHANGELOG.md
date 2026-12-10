@@ -9,6 +9,9 @@ What changed in each release of Take the Floor, newest first.
   JSON `.json`, as Zotero exports it, works as well as a `.bib`. Before, a link to a paper in a CSL
   JSON file showed as plain text. The settings tab now says when a file is of a kind Take the Floor
   can't read keys from.
+- **Choose a citation style** under **Citation style** lists the styles Zotero has installed by the
+  names Zotero shows, like "American Psychological Association 7th edition", and fills in the
+  setting for you.
 
 ## 0.3.1
 

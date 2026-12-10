@@ -427,6 +427,7 @@ During a talk:
 | **Papers folder** | `Literature` | The folder with your paper notes. Before you present, Take the Floor lists every link to a paper note whose key isn't in your bibliography, because it would show as plain text. |
 | **Citation key property** | `citekey` | The property that holds a paper note's citation key. A link to a note with one cites that key, whatever the note is called. When Better BibTeX changes a key, your links keep working once the property has the new one. Paper Trail writes `citekey`. |
 | **Citation style** | Chicago author-date | The name of a style Zotero has installed, such as `apa` or `ieee`, or the path to a .csl file. Leave it empty for Chicago author-date. |
+| **Choose a citation style** | | Pick one of the styles Zotero has installed, by its name, to fill in **Citation style**. |
 
 **Templates**
 
@@ -500,6 +501,7 @@ anywhere. It connects to the internet for three things:
   when you present, preview or export it.
 - **Bibliography:** The `.bib` or CSL JSON files you set in **Bibliography**.
 - **Citation style:** From Zotero's styles folder (`~/Zotero/styles`), or the `.csl` file you set.
+  When you click **Choose a citation style**, the name of every style in that folder.
 - **Obsidian's settings:** Whether strict line breaks are on, from the vault's `app.json`.
 - **The settings tab:** The path and properties of every note, when Obsidian starts, while the tab
   is open, and when your template folder changes, to say when your **Papers folder** has no notes or
