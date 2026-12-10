@@ -217,7 +217,7 @@ function confirmMissing(context: Context, missing: Missing, count: number, bib: 
 				});
 				list(el, missing.unresolved);
 				el.createEl('p', {
-					text: "A link to a note you haven't written yet ends up here, and that's fine. So does a paper you cited by its key before Better BibTeX's auto-export added it.",
+					text: "A paper you cited by its key before Better BibTeX's auto-export added it ends up here. So does a link to a note you haven't written yet, when its name is one word.",
 				});
 			}
 		},
