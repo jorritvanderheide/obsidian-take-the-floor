@@ -44,8 +44,8 @@ Take the Floor needs Obsidian 1.13 or later, on desktop. Two things are optional
   built-in pandoc is a 17 MB download that runs inside Obsidian.
 - **For citations, export a `.bib` file from Zotero** with
   [Better BibTeX](https://retorque.re/zotero-better-bibtex/)'s auto-export turned
-  on, so it stays up to date as you add papers. Without one, links show as plain
-  text.
+  on, so it stays up to date as you add papers. A CSL JSON file works too, and so do several,
+  like your own library and a group library. Without one, links show as plain text.
 
 <br/>
 
@@ -423,7 +423,7 @@ During a talk:
 
 | Setting | Default | |
 | --- | --- | --- |
-| **Bibliography** | None | The .bib file that Better BibTeX's auto-export keeps up to date. A link to one of its keys, like `[[marsh2024]]`, shows as a citation on your slide, and any other link as its text. The file can be in your vault, or outside it with a path starting with `/` or `~`. Leave it empty to present without citations. |
+| **Bibliography** | None | The .bib file that Better BibTeX's auto-export keeps up to date, or a CSL JSON file. For more than one, like your own library and a group library, put each on a line of its own. A link to one of their keys, like `[[marsh2024]]`, shows as a citation on your slide, and any other link as its text. A file can be in your vault, or outside it with a path starting with `/` or `~`. Leave it empty to present without citations. |
 | **Papers folder** | `Literature` | The folder with your paper notes. Before you present, Take the Floor lists every link to a paper note whose key isn't in your bibliography, because it would show as plain text. |
 | **Citation key property** | `citekey` | The property that holds a paper note's citation key. A link to a note with one cites that key, whatever the note is called. When Better BibTeX changes a key, your links keep working once the property has the new one. Paper Trail writes `citekey`. |
 | **Citation style** | Chicago author-date | The name of a style Zotero has installed, such as `apa` or `ieee`, or the path to a .csl file. Leave it empty for Chicago author-date. |
@@ -498,7 +498,7 @@ anywhere. It connects to the internet for three things:
 - **Templates:** The names of the files in your **Template folder**, to see which templates you
   have, and the CSS file of the template a talk uses, with the pictures and fonts it points to,
   when you present, preview or export it.
-- **Bibliography:** The `.bib` file you set in **Bibliography**.
+- **Bibliography:** The `.bib` or CSL JSON files you set in **Bibliography**.
 - **Citation style:** From Zotero's styles folder (`~/Zotero/styles`), or the `.csl` file you set.
 - **Obsidian's settings:** Whether strict line breaks are on, from the vault's `app.json`.
 - **The settings tab:** The path and properties of every note, when Obsidian starts, while the tab

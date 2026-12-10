@@ -5,7 +5,7 @@ import { homedir } from 'os';
 import { basename, dirname } from 'path';
 import { FileSystemAdapter, MarkdownView, Notice, parseYaml, requestUrl, type App, type TFile } from 'obsidian';
 import {
-	bibKeys,
+	bibliographyPaths,
 	BUILT_IN,
 	builtInFolder,
 	ExportError,
@@ -15,8 +15,8 @@ import {
 	noteStyle,
 	pandocFor,
 	prepare,
+	referenceKeys,
 	seen,
-	settingPath,
 	slideArgs,
 	slidesOf,
 	stylePath,
@@ -58,8 +58,9 @@ export async function renderTalk(context: Context, file: TFile, asks: Asks = { d
 	const vault = adapter.getBasePath();
 	const home = homedir();
 
-	const bibliography = settings.bibliography ? settingPath(settings.bibliography, vault, home) : null;
-	if (bibliography && !existsSync(bibliography)) throw new ExportError(missingBibliography(bibliography, 'present'));
+	const bibliographies = bibliographyPaths(settings.bibliography, vault, home);
+	const absent = bibliographies.find((path) => !existsSync(path));
+	if (absent !== undefined) throw new ExportError(missingBibliography(absent, 'present'));
 	const csl = settings.csl ? stylePath(settings.csl, home) : null;
 	if (csl && !existsSync(csl)) throw new ExportError(missingStyle(csl));
 
@@ -88,7 +89,9 @@ export async function renderTalk(context: Context, file: TFile, asks: Asks = { d
 			}
 		},
 	};
-	const keys = bibliography ? bibKeys(await readFile(bibliography, 'utf8')) : null;
+	// The filter reads keys from .bib and CSL JSON files, so the check reads them
+	// the same way: a key only in a file of another kind is one that won't cite.
+	const keys = bibliographies.length > 0 ? new Set((await Promise.all(bibliographies.map(async (path) => [...referenceKeys(path, await readFile(path, 'utf8'))]))).flat()) : null;
 	const { markdown, metadata, missing } = prepare(deck.text, lookup, {
 		name: file.basename,
 		papersFolder: settings.literatureFolder,
@@ -98,7 +101,7 @@ export async function renderTalk(context: Context, file: TFile, asks: Asks = { d
 		slides: true,
 	});
 	const lost = missing.papers.length + missing.unresolved.length;
-	if (asks.missing && keys !== null && bibliography && lost > 0 && !(await confirmMissing(context, missing, lost, basename(bibliography), asks.anyway ?? 'Present anyway'))) return null;
+	if (asks.missing && keys !== null && lost > 0 && !(await confirmMissing(context, missing, lost, bibliographies.map((path) => basename(path)).join(' or '), asks.anyway ?? 'Present anyway'))) return null;
 
 	let appConfig: unknown = null;
 	try {
@@ -117,7 +120,7 @@ export async function renderTalk(context: Context, file: TFile, asks: Asks = { d
 					seen(
 						{
 							...files,
-							bibliography,
+							bibliographies,
 							csl,
 							resourcePath: [vault, dirname(adapter.getFullPath(file.path))].map((dir) => pandoc.see(dir)).join(pandoc.delimiter),
 							hardLineBreaks: lineBreaks(appConfig),

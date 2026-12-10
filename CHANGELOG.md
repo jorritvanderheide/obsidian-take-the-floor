@@ -2,6 +2,14 @@
 
 What changed in each release of Take the Floor, newest first.
 
+## Unreleased
+
+- Several bibliographies, and CSL JSON. Put each file on a line of its own under **Bibliography**,
+  like your own library and a lab's group library, and a link to a key in any of them cites. A CSL
+  JSON `.json`, as Zotero exports it, works as well as a `.bib`. Before, a link to a paper in a CSL
+  JSON file showed as plain text. The settings tab now says when a file is of a kind Take the Floor
+  can't read keys from.
+
 ## 0.3.1
 
 - The plugin's styles now pass the community store's CSS checks without a warning. The slides

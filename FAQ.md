@@ -58,8 +58,9 @@ The same, with pandoc's exit code in the brackets, which helps when you open an 
 
 ### "There's no bibliography at …"
 
-The file in **Bibliography** isn't there. Point the setting at your Better BibTeX export, or clear it
-to present without citations. A path in your vault is relative to the vault, and one outside it starts
+A line under **Bibliography** points at a file that isn't there. Point it at the `.bib` or CSL JSON
+file Zotero exports, or take the line out. With nothing left, Take the Floor presents without
+citations. A path in your vault is relative to the vault, and one outside it starts
 with `/` or `~`.
 
 ### "There's no citation style at …"
