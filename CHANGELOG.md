@@ -2,7 +2,7 @@
 
 What changed in each release of Take the Floor, newest first.
 
-## Unreleased
+## 0.6.0
 
 - **Present from this slide** starts the talk at the slide your cursor is on, so rehearsing slide
   23 no longer takes 22 clicks. A talk that ends before its last slide, by a stray Esc perhaps,
