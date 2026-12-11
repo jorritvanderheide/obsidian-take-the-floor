@@ -8,7 +8,7 @@ which npm takes from its GitHub mirror, at the commit `package.json` pins, so
 a checkout of this repository builds on its own:
 
 ```sh
-nix develop     # or any Node.js 20+
+nix develop     # Node.js and pandoc 3.13, on Linux; or any Node.js 20+
 npm install
 npm run dev     # rebuild on change
 ```
@@ -32,16 +32,18 @@ npm run build   # type check and production build
 
 CI runs all three, on Node 24, for every push to `main` and every pull
 request, and again before every release (`.github/workflows/ci.yml`). It also
-runs `nix flake check`, which builds the plugin with Nix and runs its tests:
-after a change to `package-lock.json`, update `npmDepsHash` in `flake.nix`, as
-its comment says.
+runs `nix flake check`, which builds the plugin with Nix and runs its tests,
+the slide tests through pandoc among them: after a change to
+`package-lock.json`, update `npmDepsHash` in `flake.nix`, as its comment says.
 
 ## The core's version
 
 The core is pinned once, in `package.json`, which npm builds with. A plugin
 pins only a tagged core version, and the core's own checks, its filter tests
 through a real pandoc among them, pass on a commit before it is tagged, so
-they don't run again here. To move to a newer one, once its tag is on Codeberg
+they don't run again here. The slide tests here run through the same pandoc,
+3.13, so when the core moves to a newer pandoc, move the pin in `flake.nix`
+with it. To move to a newer one, once its tag is on Codeberg
 and the GitHub mirror:
 
 ```sh
@@ -56,7 +58,14 @@ under `## Unreleased`.
 ## Tests
 
 Tests are in `tests/`, one per file in `src/core/`, named after it. What decides how a note reads, and the
-filters through a real pandoc, are tested in the core.
+core's filters through a real pandoc, are tested in the core. The slides are Take the Floor's own:
+`tests/slides.test.ts` tests `slidesOf` and `slideMetadata`, and `tests/deck.test.ts` runs notes through a real
+pandoc with `slideArgs`, `pandoc/slides.lua` and the core's filters. Those are skipped when there's no `pandoc` on
+the PATH, as in CI's npm job. `nix develop` and `nix flake check` have pandoc 3.13, the core's pin, from pandoc's
+Linux release (`flake.nix`), since citeproc's output differs from one pandoc to the next.
+
+`vitest.config.ts` loads the `.lua` and `.ttf` files the core imports, as text and as bytes, the way esbuild's
+`loader` bundles them into `main.js`.
 
 The windows can't be unit tested. To test them, start Obsidian with its own data folder and a throwaway vault, and
 drive it through its debugging port:

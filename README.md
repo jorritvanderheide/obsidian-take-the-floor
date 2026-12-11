@@ -32,20 +32,24 @@ and your notes stay on yours.
 
 ## 1 Installation
 
-In Obsidian, go to Settings → Community plugins → Browse, search for
-"Take the Floor", and install and enable it. You can also find it on
-[its page in the plugin directory](https://community.obsidian.md/plugins/take-the-floor).
+1. **Install pandoc,** which makes the slides, from
+   [pandoc.org/installing](https://pandoc.org/installing.html). Take the Floor
+   needs pandoc 3.6.4 or later, and it's tested with 3.13. On a computer where
+   you can't install programs, as one your work manages, download pandoc's zip
+   file instead, unpack it anywhere, and set the full path to `pandoc` under
+   Settings → Take the Floor → **Pandoc**.
+2. **For citations, export a `.bib` file from Zotero** with
+   [Better BibTeX](https://retorque.re/zotero-better-bibtex/), a plugin for
+   Zotero that its page explains how to install. Then, in Zotero, choose File →
+   Export Library…, pick the format Better BibTeX, and tick Keep updated.
+   Better BibTeX now updates the file every time you add a paper. Without a
+   bibliography, links show as plain text.
+3. **Install Take the Floor.** In Obsidian, go to Settings → Community plugins →
+   Browse, search for "Take the Floor", and install and enable it. You can also
+   find it on
+   [its page in the plugin directory](https://community.obsidian.md/plugins/take-the-floor).
 
-Take the Floor needs Obsidian 1.13 or later, on desktop. Two things are optional:
-
-- **Pandoc** makes the slides. If you have it installed, Take the Floor uses it.
-  It needs pandoc 3.6.4 or later, and it's tested with 3.13. If you don't have it,
-  Take the Floor offers to download pandoc for you the first time you present. This
-  built-in pandoc is a 17 MB download that runs inside Obsidian.
-- **For citations, export a `.bib` file from Zotero** with
-  [Better BibTeX](https://retorque.re/zotero-better-bibtex/)'s auto-export turned
-  on, so it stays up to date as you add papers. A CSL JSON file works too, and so do several,
-  like your own library and a group library. Without one, links show as plain text.
+Take the Floor needs Obsidian 1.13 or later, on desktop.
 
 <br/>
 
@@ -77,8 +81,7 @@ Take the Floor needs Obsidian 1.13 or later, on desktop. Two things are optional
 
 With a second screen, the slides fill it and your notes open in the Speaker notes tab, in
 the same group of tabs as your note. With one screen, the slides stay in a window, so you can rehearse. Before a
-talk, try it once on the computer you'll use, so that pandoc is there when the room
-has no internet.
+talk, try it once on the computer you'll use, to see that pandoc is installed there.
 
 <!-- SCREENSHOT images/notes: the Speaker notes tab, with the slide on the screen, the next one, the timer and the notes -->
 
@@ -95,10 +98,9 @@ the vault. Your speaker notes are taken out of the note before anything else hap
 they can't end up on a slide or in a PDF. [Section 10](#10-network-and-file-disclosure)
 lists exactly what it reads and writes.
 
-It only connects to the internet to download the built-in pandoc, when you have no
-pandoc installed and say yes, and to show what a slide or a template has from the web,
+It only connects to the internet to show what a slide or a template has from the web,
 like an image or a font.
-The programs it starts are an installed pandoc and, when you use the niri window
+The programs it starts are the pandoc you installed and, when you use the niri window
 manager, `niri`, to put the slides on the other screen.
 
 The health report in Obsidian's plugin directory warns about two things. Both are part
@@ -109,8 +111,7 @@ of how it works:
 - *Direct Filesystem Access* is for what Obsidian can't do for a plugin. Take the Floor
   reads your bibliography and citation style wherever you keep them, and the CSS file of a
   talk's template. It checks that the files in your settings exist. It puts the files
-  pandoc needs in a temporary folder, keeps the built-in pandoc in your cache folder, and
-  writes the PDF you asked for.
+  pandoc needs in a temporary folder, and writes the PDF you asked for.
 
 Every change is tested. Every release is built in public on GitHub, and you
 can check that the file you installed is the one GitHub built.
@@ -171,7 +172,7 @@ If you want to work on the plugin:
 - **The reference at the foot** - Each slide has the full reference of what it cites, since
   nobody can turn back to an earlier slide. A closing slide lists them all.
 - **Missing citations listed first** - With a bibliography set, a link that would come out as plain
-  text is listed before the talk starts.
+  text is listed before the talk starts, with the key it most likely became when there's one close by.
 
 ### 5.3 During the talk
 
@@ -417,17 +418,15 @@ During a talk:
 
 | Setting | Default | |
 | --- | --- | --- |
-| **Pandoc** | `pandoc` | If you installed pandoc, this can usually stay `pandoc`. If Take the Floor doesn't find it, give its full path. Without pandoc installed, Take the Floor offers to download a copy that runs inside Obsidian. |
+| **Pandoc** | `pandoc` | Take the Floor runs the pandoc you installed, from [pandoc.org/installing](https://pandoc.org/installing.html). If you installed it, this can usually stay `pandoc`. If Take the Floor doesn't find it, give its full path, which also works for pandoc's zip file on a computer where you can't install programs. |
 
 **Citations**
 
 | Setting | Default | |
 | --- | --- | --- |
-| **Bibliography** | None | The .bib file that Better BibTeX's auto-export keeps up to date, or a CSL JSON file. For more than one, like your own library and a group library, put each on a line of its own. A link to one of their keys, like `[[marsh2024]]`, shows as a citation on your slide, and any other link as its text. A file can be in your vault, or outside it with a path starting with `/` or `~`. Leave it empty to present without citations. |
-| **Papers folder** | `Literature` | The folder with your paper notes. Before you present, Take the Floor lists every link to a paper note whose key isn't in your bibliography, because it would show as plain text. |
-| **Citation key property** | `citekey` | The property that holds a paper note's citation key. A link to a note with one cites that key, whatever the note is called. When Better BibTeX changes a key, your links keep working once the property has the new one. Paper Trail writes `citekey`. |
-| **Citation style** | Chicago author-date | The name of a style Zotero has installed, such as `apa` or `ieee`, or the path to a .csl file. Leave it empty for Chicago author-date. |
-| **Choose a citation style** | | Pick one of the styles Zotero has installed, by its name, to fill in **Citation style**. |
+| **Bibliography** | None | The `.bib` file that Better BibTeX's auto-export keeps up to date. A link to one of its keys, like `[[marsh2024]]`, shows as a citation on your slide, and any other link as its words. The file can be in your vault, or outside it with a full path, like `C:\Users\you\Zotero\library.bib`, or one starting with `~`. Leave it empty to present without citations. |
+| **Citation style** | Chicago author-date (pandoc's own) | The styles Zotero has installed, by the names Zotero shows. To add one, install it in Zotero under Settings → Cite. |
+| **Citation key property** | `citekey` | The property that holds a paper note's citation key. A link to a note with one cites that key, whatever the note is called. When Better BibTeX changes a key, the check before you present lists the link until the property has the new one. Paper Trail writes `citekey`. |
 
 **Templates**
 
@@ -441,10 +440,17 @@ During a talk:
 | --- | --- | --- |
 | **Your screens** | None | Turn on the screens that are yours, like the monitor on your desk. When another screen is there too, such as a projector, the slides go to that one without asking. With only your screens, the slides go to one of them as before. |
 
-Due Credit, In the Open and Paper Trail ask for some of the same settings. When one of them is
-installed and uses another bibliography, citation style, papers folder, citation key property or
-pandoc, the setting says so, like "Due Credit uses apa." A **Copy from Due Credit** button at the
-end of the settings then takes over its values in one click.
+A setting that has to agree with your computer or your vault says so right under it, in the
+settings. Under **Pandoc**, it says which pandoc it found, like "Found pandoc 3.13 at
+/usr/bin/pandoc.", or what's wrong. Under **Bibliography**, it says how many works it found, so you
+know it's the right file, or that the file isn't there or isn't a `.bib`. Under **Citation key
+property**, it says when no note in your vault has that property. Under **Citation style**, it says
+when Zotero's styles folder has no styles, so the list only has pandoc's own. The settings look
+again when Obsidian starts, a moment after you change one, and when you close them, so they're up to
+date the next time you open them.
+
+A style you typed under **Citation style** in an earlier version, as a name or a path to a `.csl`
+file, stays in the list, so your talks keep their style.
 
 <br/>
 
@@ -459,8 +465,8 @@ together nicely.
 Markdown or LaTeX. It reads a note the same way Take the Floor does, with the same code. Its
 **Insert citation** writes the links that Take the Floor shows as citations.
 
-Give both plugins the same **Bibliography** and **Citation style**, or click **Copy from Due
-Credit** in the settings. Your talk and your chapter then cite the same way, and your comments stay behind in both.
+Give both plugins the same **Bibliography** and **Citation style**. Your talk and your chapter then
+cite the same way, and your comments stay behind in both.
 
 ### 9.2 Paper Trail
 
@@ -480,12 +486,8 @@ new talk uses that look too.
 ## 10 Network and file disclosure
 
 Take the Floor runs entirely on your computer, and doesn't send anything of yours
-anywhere. It connects to the internet for three things:
+anywhere. It only connects to the internet to load what a slide or a template has from the web:
 
-- **The built-in pandoc:** When you have no pandoc installed and agree to download it, it gets
-  `pandoc-3.13-wasm.zip` from pandoc's release on GitHub. Before keeping it, Take the Floor checks
-  that the download is exactly the file it was tested with, by comparing its SHA-256 hash, a
-  fingerprint of the file's contents.
 - **Something from the web on a slide:** With `![](https://…/figure.png)` in your note, the slideshow
   window loads it from that site, as any web page would, and the same goes for a video, an embedded
   page or a style in HTML you wrote in your note. That site can see your IP address, your
@@ -504,26 +506,24 @@ anywhere. It connects to the internet for three things:
 - **Templates:** The names of the files in your **Template folder**, to see which templates you
   have, and the CSS file of the template a talk uses, with the pictures and fonts it points to,
   when you present, preview or export it.
-- **Bibliography:** The `.bib` or CSL JSON files you set in **Bibliography**.
-- **Citation style:** From Zotero's styles folder (`~/Zotero/styles`), or the `.csl` file you set.
-  When you click **Choose a citation style**, the name of every style in that folder.
+- **Bibliography:** The `.bib` file you set in **Bibliography**, when you present, preview or
+  export, and for the settings, to say how many works it holds.
+- **Citation style:** The one you chose from Zotero's styles folder (`~/Zotero/styles`), or a path
+  saved under **Citation style** in an earlier version. For the settings, every style in that
+  folder, to show its name in the list under **Citation style**.
 - **Obsidian's settings:** Whether strict line breaks are on, from the vault's `app.json`.
-- **The settings tab:** The path and properties of every note, when Obsidian starts, while the tab
-  is open, and when your template folder changes, to say when your **Papers folder** has no notes or
-  no note has your **Citation key property**. Nothing keeps them. Also the names of
-  the files in your **Template folder**, to list your templates, and the settings of Due Credit,
-  In the Open and Paper Trail, when they're installed (their `data.json`). Take the Floor reads
-  those when Obsidian starts, after you change one of its settings, and when you click **Copy from
-  …**, to say where they differ from yours and to copy them.
+- **The settings tab:** The properties of every note, to say when no note has your **Citation key
+  property**. Nothing keeps them. The settings read these, the bibliography and the styles when
+  Obsidian starts, a moment after you change a setting, and when you close them. Also the names of
+  the files in your **Template folder**, to list your templates, when Obsidian starts and when the
+  folder changes.
 - **Open notes:** The properties of each open note, to see whether it has a `presentation` property.
 - **Your screens:** The screens Obsidian can see, with their names and, on niri, their serial
   numbers, when Obsidian starts, when you press Present and when one comes or goes.
 - **On niri:** The list of screens, workspaces and windows, with each window's title, of all your
   apps, to find the slideshow and the screen it goes to. Nothing keeps them.
-- **Your PATH:** each folder on it, for a pandoc installed there.
-- **The built-in pandoc:** `pandoc-3.13.wasm` in your cache folder, when there's no pandoc installed.
-  Once a session, Take the Floor checks its hash to make sure the file hasn't changed. A file that
-  doesn't match is deleted, and downloaded again if you agree.
+- **Your PATH:** each folder on it, and on a Mac the folders its installers use (`/usr/local/bin`,
+  `/opt/homebrew/bin`, `/Library/TeX/texbin`), for pandoc.
 
 ### 10.2 What it writes
 
@@ -543,15 +543,10 @@ Take the Floor writes nothing in your vault, apart from its settings and these t
 And outside your vault:
 
 - **The PDF:** Only the file you pick in the save dialog, never inside your vault.
-- **The built-in pandoc:** when you agree to download it, `pandoc-3.13.wasm` in your user cache
-  folder, outside the vault. The 17 MB download unpacks to this 62 MB file. It goes in
-  `~/.cache/obsidian-citation-core` on Linux (or in `$XDG_CACHE_HOME`),
-  `~/Library/Caches/obsidian-citation-core` on macOS, and `obsidian-citation-core\Cache` in
-  `%LOCALAPPDATA%` on Windows. If you also use In the Open, it uses the same file.
-  You can delete it. It's downloaded again, if you agree, the next time it's needed.
-- **Temporary files:** Each time it makes slides, the files that come with it (pandoc's filters, its
-  own template and a font), the note's properties and pandoc's result go in a temporary folder. With the built-in pandoc, the note's text
-  goes in a second one. Both are removed afterwards.
+- **Temporary files:** Each time it makes slides, the files pandoc needs from Take the Floor (its
+  filters and a font), the note's properties, the citation keys of the paper notes it links to and
+  of your bibliography, the report of the check before a talk and pandoc's result go in a temporary
+  folder. They're removed afterwards.
 
 ### 10.3 What it stores
 
@@ -562,13 +557,12 @@ And outside your vault:
 
 ### 10.4 What it runs
 
-- **Pandoc:** The one you set in **Pandoc**. Take the Floor first asks it its version
-  (`pandoc --version`). An installed pandoc can read and write anything you can.
-- **The built-in pandoc,** when there's no pandoc installed. It runs inside Obsidian, and Take the
-  Floor only gives it your vault, the folders of the files in your settings, and its temporary
-  folders. Node, which runs it inside Obsidian, doesn't guarantee that a program can't get past those
-  folders, for example through a link in your vault to a folder outside it. So don't rely on those
-  folders to keep a file private from it.
+- **Pandoc:** The one you set in **Pandoc**. When you present or export a PDF with a bibliography
+  set, it runs twice: first a quick run that checks which links would come out as plain text, then
+  the slides themselves. The preview, and a talk that makes its slides again after you edit, only
+  make the slides. Each time, Take the Floor first asks pandoc its version (`pandoc --version`), and
+  the settings tab does too, to say which pandoc it found: when Obsidian starts, a moment after you
+  change a setting, and when you close the settings. Pandoc can read and write anything you can.
 - **Niri:** `niri msg`, only when niri is running, to read the lists above, open the slideshow on the
   other screen and give the focus back to Obsidian.
 

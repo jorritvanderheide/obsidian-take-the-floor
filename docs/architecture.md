@@ -4,28 +4,29 @@ Take the Floor reads a note, has pandoc make slides of it, and shows those in a 
 with the notes in a tab in the main window. It writes nothing in the vault but a template you pick for a note, in that
 note's `presentation` property, and `Default.css` with its folder when the template folder isn't there
 (`seed`). It talks to nothing but
-pandoc and, on niri, `niri`, except to download the built-in pandoc, once, when there's none installed, and
-to load what a slide or a template's CSS has from the web.
+the pandoc you installed and, on niri, `niri`, except to load what a slide or a template's CSS has from the web.
 
 ## Layers
 
-Every decision about a note, its citations and pandoc's command line is in
-[obsidian-citation-core](https://codeberg.org/BW20/obsidian-citation-core), which Take the Floor shares
-with its sibling plugins and bundles into `main.js`. That includes where one slide ends (`slidesOf`), and
-what goes at a slide's foot (`pandoc/slides.lua`). The core's
-[pipeline](https://codeberg.org/BW20/obsidian-citation-core/src/branch/main/docs/pipeline.md#a-note-as-slides)
-describes those steps.
+What every sibling plugin reads the same way, a note's citations, the shared filters and running pandoc, is in
+[obsidian-citation-core](https://codeberg.org/BW20/obsidian-citation-core), which Take the Floor bundles into
+`main.js`. What only slides need is here: where one slide ends (`slidesOf`), a talk's metadata
+(`slideMetadata`) and pandoc's arguments for slides (`slideArgs`) in `src/core/slides.ts`, and what goes at a
+slide's foot in `pandoc/slides.lua`. `slidesOf` reads code and comments by the core's rules (`segments`,
+`splitComments`), so a slide breaks where the rest of the core reads the note the same way.
 
 | Path | What it holds |
 | --- | --- |
 | `src/core/settings.ts` | The settings shape, defaults and loading. |
+| `src/core/slides.ts` | A note as slides: where each one ends and the speaker notes that go with it (`slidesOf`), a talk's title, language and reference heading (`slideMetadata`), and pandoc's arguments (`slideArgs`). |
+| `pandoc/slides.lua` | The filter that runs after citeproc and makes a `.slide` of each part between the breaks `slidesOf` marked, with a `.slide-foot` for the references and footnotes it cites, math as MathML, and the reference list on a closing `.slide.references`. |
 | `src/core/talk.ts` | Pairing slides with notes, moving through them, scaling, what each key does, whether a slide fits, runs into its bottom margin or is cut off, and which note gets a button. |
 | `src/core/layout.ts` | What counts as an image block, whether a slide puts its one image beside its text or lets it fill the slide, and which image is too wide to stand beside text. |
 | `src/core/templates.ts` | The built-in `Default.css`, which templates the template folder holds and what the settings tab says about it, which one a note gets, and how a template's CSS is kept to the slides and finds its pictures. |
 | `src/core/screens.ts` | How a window gets to another screen here, which screen, how a screen is known from day to day, and which are yours. |
 | `src/core/dither.ts` | A photo dithered as small-press does it, which images are, and the file behind an image's address. |
 | `src/commands/template.ts` | A note's template: asks for one when the note doesn't name one, reads its CSS file, and writes the choice in the note. |
-| `src/commands/render.ts` | A note as slides: checks the settings, picks the pandoc, lists lost citations, runs pandoc and pairs the result with the notes. |
+| `src/commands/render.ts` | A note as slides: checks the settings, finds pandoc, reads the bibliography's keys, runs pandoc's check and lists lost citations, runs pandoc and pairs the result with the notes. |
 | `src/commands/presentation.ts` | A talk in progress: its two windows, keys, idle block, hiding and editing, and screens coming and going. |
 | `src/commands/placement.ts` | Moving the window, through niri or the window itself, and every screen that's on, for **Your screens**. |
 | `src/commands/pdf.ts` | The PDF. |
@@ -33,10 +34,10 @@ describes those steps.
 | `src/ui/preview.ts` | The tab with every slide. |
 | `src/ui/stage.ts` | A slide laid out at 1920 by 1080 and scaled, its one image put beside its text or on its own, measuring whether it fits, dithering its photos when a snippet or template asks, and putting a template's CSS on the slides. |
 | `src/ui/title-bar.ts` | The Present button. |
-| `src/ui/screen-picker.ts`, `src/ui/template-picker.ts`, `src/ui/style-picker.ts`, `src/ui/confirm.ts`, `src/ui/settings-tab.ts` | The dialogs and the settings tab. |
+| `src/ui/screen-picker.ts`, `src/ui/template-picker.ts`, `src/ui/confirm.ts`, `src/ui/settings-tab.ts` | The dialogs and the settings tab. |
 | `src/context.ts` | What a command gets from the plugin. |
 | `src/main.ts` | Registers the views, commands and menu items. |
-| `src/modules.d.ts` | What esbuild bundles from the core, and the part of Electron used here. |
+| `src/modules.d.ts` | What esbuild bundles as text and bytes, the core's filters and font and `pandoc/slides.lua`, and the part of Electron used here. |
 
 `src/core/` is pure, and each file there has a test named after it. `src/commands/` and `src/ui/` wire it to
 Obsidian and decide nothing.
@@ -47,8 +48,15 @@ Obsidian and decide nothing.
    Export to PDF), finds the templates with `templatesIn`, and reads the note's `presentation` property with
    `templateFor`. When there are templates and it names none of them, it asks, and writes the one you pick there,
    after its CSS file has been read. That and every other failure happen before a window opens.
-2. `renderTalk` does everything else that can fail. `slidesOf` takes the speaker notes out
-   and marks the breaks, `prepare` reads the rest, and pandoc runs with `slideArgs`.
+2. `renderTalk` does everything else that can fail. It stops on a **Bibliography** that isn't a `.bib`
+   (`isBibFile`) or isn't there, and on a style that isn't there, and finds pandoc (`pandocFor`), which stops
+   when there's none or it's too old. `slidesOf` takes the speaker notes out and marks the breaks, and `prepare`
+   reads the rest, with the talk's metadata from `slideMetadata`. Take the Floor reads the `.bib`'s keys itself
+   (`bibEntries`) and hands them to the filter through `withFiles`, since Lua opens a file by its bytes and on
+   Windows can miss one under a user folder like Jörg's. For Present and Export to PDF with a bibliography set,
+   pandoc first runs the check (`checkArgs`, `runCheck`), `lostCitations` sorts what it reports, and the dialog
+   lists it, each missing key with its `nearKey`. The preview and a talk that remakes its slides skip the check
+   (`Asks.missing`). Then pandoc runs with `slideArgs`, in the same temporary folder.
 3. `withNotes` pairs pandoc's slides with the notes. If the counts differ it stops, because a note would show
    over the wrong slide.
 4. `chooseScreen` finds where the slides go, and asks if there's more than one place.
@@ -101,3 +109,8 @@ Obsidian and decide nothing.
   around it, is added, deleted or renamed (`changesTemplates`), and when a screen comes or goes, after asking which
   screens are on (`refreshScreens`). Obsidian builds a declarative tab when it's added and on `update()`, and not when
   you open it, so its lists would otherwise be from before the vault was read.
+- **The settings tab looks outside the plugin in one go** (`refresh`): it runs `pandoc --version` through
+  `pandocFor`, reads the bibliography to count its works, reads Zotero's styles folder for the **Citation style**
+  list (`installedStyles`, `styleChoices`), and reads every note's properties for `keyPropertyStatus`. It does this
+  when the layout is ready, half a second after a setting changes (`refreshSoon`), and when the tab closes, and not
+  on every rebuild, since it runs pandoc. A later look wins over an earlier one that finishes after it (`looking`).

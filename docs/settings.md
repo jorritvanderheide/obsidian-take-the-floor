@@ -8,10 +8,9 @@ The settings shape, defaults and loading are in `src/core/settings.ts`.
 | --- | --- | --- |
 | `version` | `1` | |
 | `pandocPath` | `pandoc` | The default |
-| `bibliography` | `''` | Present without citations. One path on each line. |
-| `literatureFolder` | `Literature` | The default |
+| `bibliography` | `''` | Present without citations. One path, to a `.bib` file. |
 | `keyProperty` | `citekey` | The default |
-| `csl` | `''` | Pandoc's default, Chicago author-date |
+| `csl` | `''` | Pandoc's default, Chicago author-date. Otherwise the name of a style in Zotero's styles folder, from the list, or a path saved before there was a list. |
 | `templateFolder` | `Templates/Take the Floor` | The default |
 | `yourScreens` | `[]` | No screens of yours: any other screen can get the slides |
 
@@ -25,12 +24,13 @@ know a monitor. Elsewhere it's the name Electron gives it (`electronScreen`). A 
 and can't be marked, since its size alone would match many a projector. One without a key is dropped on loading, and
 each key is kept once.
 
-`loadSettings` builds a fresh object from the keys it knows, so a key nothing reads any more is dropped. It trims,
+`loadSettings` builds a fresh object from the keys it knows, so a key nothing reads any more is dropped, like 0.3's
+`literatureFolder` the first time the settings are saved. It trims,
 because a stray space in a path is a silent miss. A value of the wrong type reads as its default.
 
 ## What isn't a setting
 
-Settings are addresses: where pandoc is, which bibliography, which papers folder, which key property, which style,
+Settings are addresses: where pandoc is, which bibliography, which key property, which style,
 which folder holds the templates, and which screens are yours.
 They stay separate from Due Credit's, because each plugin has to work alone. How a note becomes slides is the
 product and stays in code. How slides look is the theme's, CSS snippets' and templates' CSS files'.

@@ -70,8 +70,9 @@ is breaking. So is making a relative `url()` in it load from anywhere but its fi
 - **`minAppVersion`** is 1.13.0. Raising it isn't breaking, because `versions.json` tells an older Obsidian which release it can
   still install.
 - **Desktop only** (`isDesktopOnly`), because slides run pandoc and use Electron's windows.
-- **Pandoc:** the oldest that works is 3.6.4 (the core's `OLDEST_PANDOC`). An older one from 3.0 on still runs, with a notice once a
-  session. Needing a newer pandoc for something that already worked is breaking. An installed pandoc keeps coming first.
+- **Pandoc:** Take the Floor runs the pandoc you installed, and the oldest that works is 3.6.4 (the core's `OLDEST_PANDOC`). An
+  older one from 3.1.1 on still runs, with a notice each time you present or export a PDF. Needing a newer pandoc for something that
+  already worked is breaking.
 
 ## Not covered
 

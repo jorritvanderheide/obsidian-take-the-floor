@@ -4,20 +4,56 @@ What changed in each release of Take the Floor, newest first.
 
 ## Unreleased
 
+This release runs the pandoc you installed and reads one `.bib` file, the way Due Credit 2.0.0 does.
+What needs you to do something comes first.
+
+**Changes that need you to do something:**
+
+- **Install pandoc.** The built-in pandoc, which Take the Floor downloaded when you had none, is gone.
+  Install pandoc from [pandoc.org](https://pandoc.org/installing.html). On a computer where you can't
+  install programs, download pandoc's zip file, unpack it, and set the full path to `pandoc` under
+  **Pandoc**. Without one, presenting says so. The built-in pandoc you downloaded before stays in your
+  cache folder until you delete it: `~/.cache/obsidian-citation-core` on Linux,
+  `~/Library/Caches/obsidian-citation-core` on macOS and `obsidian-citation-core\Cache` in
+  `%LOCALAPPDATA%` on Windows. In the Open may still use it.
+- **Pandoc 3.0 and 3.1 are refused** with a message, because the check before a talk needs what pandoc
+  3.1.1 added. Update pandoc, or set the full path to a newer one under **Pandoc**.
+- **The Papers folder setting is gone.** The check before a talk now lists a link to a paper note when
+  the note has the **Citation key property**, `citekey` by default, and your bibliography lacks its
+  key. A note named for its key but without the property still cites. When Better BibTeX changes that
+  key, though, a link to it shows as its words, and nothing warns you. Paper Trail writes the property
+  for you.
+
+**New:**
+
+- The check before a talk is pandoc's own. When you present or export a PDF with a bibliography set,
+  pandoc runs once with Take the Floor's filter and says which links would come out as plain text, so
+  the list always agrees with the slides. A missing key comes with the one it most likely became, as
+  "did you mean marsh2024a?". The preview doesn't ask.
 - The list of lost citations before a talk no longer lists a link to a note you haven't written yet,
   like `[[Situated knowledge]]`, since no citation key has a space in it.
-- Several bibliographies, and CSL JSON. Put each file on a line of its own under **Bibliography**,
-  like your own library and a lab's group library, and a link to a key in any of them cites. A CSL
-  JSON `.json`, as Zotero exports it, works as well as a `.bib`. Before, a link to a paper in a CSL
-  JSON file showed as plain text. The settings tab now says when a file is of a kind Take the Floor
-  can't read keys from.
-- **Choose a citation style** under **Citation style** lists the styles Zotero has installed by the
-  names Zotero shows, like "American Psychological Association 7th edition", and fills in the
-  setting for you.
-- The settings say when Due Credit, In the Open or Paper Trail uses another bibliography, citation
-  style, papers folder, citation key property or pandoc, and a **Copy from …** button takes over
-  its values. To do this, Take the Floor reads their settings when Obsidian starts and after you
-  change one of its own.
+- **Citation style** is a list of the styles Zotero has installed, by the names Zotero shows, like
+  "American Psychological Association 7th edition", starting with "Chicago author-date (pandoc's
+  own)". Before, you typed a style's name or path. A style you set that way stays in the list.
+- The settings say what they found. **Pandoc** says which pandoc Take the Floor found, like "Found
+  pandoc 3.13 at /usr/bin/pandoc.", or what's wrong. **Bibliography** says how many works it found in
+  the file. **Citation style** says when Zotero's styles folder has no styles. The settings look again
+  when Obsidian starts, a moment after you change one, and when you close them.
+- A **Bibliography** that isn't a `.bib` file, like a CSL JSON export, stops presenting with a message,
+  and the settings say so too. Before, its links showed as plain text without a word.
+- An old pandoc, from 3.1.1 to 3.6.3, is warned about each time you present or export a PDF, and under
+  **Pandoc** in the settings. Before, it was once a session.
+- On a Mac, pandoc is found where its installers put it, which an app started from the Dock doesn't
+  see.
+- Take the Floor reads the keys in your bibliography itself and hands them to its filter. On Windows,
+  a bibliography under a user folder with a letter like ö in its name, as in Jörg, could go unread, and
+  every citation came out as plain text.
+- A pandoc path pasted with quotes around it, as Windows' "Copy as path" writes it, works under
+  **Pandoc**.
+- An image by reference of a note, `![x][r]` with `[r]: Notes.md`, is left out of the slides, as
+  `![](Notes.md)` is.
+- A note that starts with an invisible byte order mark, which some Windows editors write, keeps its
+  properties off the slides.
 
 ## 0.3.1
 

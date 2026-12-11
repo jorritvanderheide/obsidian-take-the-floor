@@ -20,10 +20,10 @@ it is made public.
 
 Take the Floor does only a few things:
 
-- It runs pandoc on the note you present, preview or export. That's the pandoc you
-  installed, which it first asks for its version, or without one, the built-in pandoc.
-  Take the Floor downloads that once, when you agree, checks it against a SHA-256 hash it
-  carries, and runs it inside Obsidian.
+- It runs the pandoc you installed on the note you present, preview or export. It first asks pandoc
+  for its version, and the settings tab asks too, to say which pandoc it found. When you present or
+  export a PDF with a bibliography set, pandoc runs twice: a quick run that checks the citations, then
+  the slides.
 - It runs `niri msg`, only when niri is running, to read your screens, workspaces and the
   titles of your windows, put the focus on the other screen so the slideshow opens there,
   move the slideshow, and give the focus back to Obsidian.
@@ -32,10 +32,10 @@ Take the Floor does only a few things:
   from that site, and so is a web address in a template's CSS.
 - It reads that note and the citation keys of the notes it links to, the image files on its slides
   when a snippet or template turns on dithering, your bibliography, your citation style, the names of the files in your template folder and the CSS file of the template a talk uses, whether strict line breaks are on in your vault's settings, the properties of
-  your open notes, and the folders on your PATH, to find pandoc. The settings tab reads the path
-  and properties of every note, the settings of Due Credit, In the Open and Paper Trail when
-  they're installed (when Obsidian starts and after a change in its own settings), and the names of the styles in Zotero's styles folder when you choose one
-  there.
+  your open notes, and the folders on your PATH, and on a Mac the folders its installers use, to find
+  pandoc. The settings tab reads the properties of every note, your bibliography to count its works,
+  the names of the files in your template folder, and the styles in Zotero's styles folder for its
+  list of citation styles.
 - When you present or export and your template folder isn't there, it makes it, with the
   built-in `Default.css` in it. It never changes a file that's already there.
 - When you pick a template for a note that doesn't name one of your templates, it writes the
@@ -44,8 +44,7 @@ Take the Floor does only a few things:
   `#` comment in them.
 - It writes a PDF to the file you pick in the save dialog, never inside your vault. Each time it
   makes slides, it writes the files pandoc needs to a temporary folder and removes them
-  afterwards. When you agree to download the built-in pandoc, it also writes that to your cache
-  folder, and deletes it again if it ever stops matching its hash.
+  afterwards.
 - It stores its settings in its own `data.json`, with the names of the screens you mark as yours,
   and their serial numbers on niri.
 
@@ -61,11 +60,8 @@ that does one of these is a security problem:
 - lets the text of a note change what pandoc reads, writes or runs,
 - runs a script from a note in the slideshow window or the preview,
 - puts your speaker notes or HTML comments on a slide or in a PDF,
-- keeps or runs a built-in pandoc that doesn't match its hash,
-- gives the built-in pandoc more of your disk than the vault, the folders of the files it's given
-  and its temporary folders,
-- or makes Take the Floor connect anywhere other than pandoc's release on GitHub and an address in
-  your own note or in a template's CSS.
+- or makes Take the Floor connect anywhere other than an address in your own note or in a
+  template's CSS.
 
 The plugin directory's health report warns that Take the Floor executes programs and uses the
 filesystem directly. Those are pandoc, `niri` and the files above, as

@@ -11,40 +11,44 @@ Can't find your answer here? Please
 
 ## Getting it to run
 
-### "Download pandoc?"
+### "Couldn't find pandoc. If you installed it, set the full path to it in Settings → Take the Floor. …"
 
-Take the Floor can't find pandoc on your computer, so it offers to download the built-in pandoc,
-a version that runs inside Obsidian. It's a 17 MB download from pandoc's release on GitHub, kept
-outside your vault. Do this before you travel, because the room may have no internet.
+Take the Floor runs the pandoc you installed, and it didn't find one on your PATH, or on a Mac in
+the folders its installers use. Obsidian doesn't always see the same PATH as your terminal, so it can
+miss a pandoc that's there. To find yours, run `which pandoc` (macOS, Linux) or `where pandoc`
+(Windows) in a terminal, and set Settings → Take the Floor → **Pandoc** to the path it shows.
 
-If pandoc is installed and Take the Floor still asks, Obsidian may not see the same PATH as your
-terminal. Run `which pandoc` (macOS, Linux) or `where pandoc` (Windows) in a terminal, and set
-**Pandoc** in Settings → Take the Floor to the path it shows.
+If that finds nothing, install pandoc from [pandoc.org](https://pandoc.org/installing.html), and
+restart Obsidian. On a computer where you can't install programs, download pandoc's zip file, unpack
+it anywhere, and set **Pandoc** to the full path of the `pandoc` program inside it. Do this before you
+travel, because the room may have no internet.
 
 ### "Couldn't find pandoc at "…". Check the path in Settings → Take the Floor, or set it back to "pandoc"."
 
-The path in **Pandoc** doesn't lead to a pandoc. Fix the path, or set it back to `pandoc`. Take the
-Floor then uses the pandoc on your PATH, or offers the built-in one if there isn't one.
+The path in **Pandoc** doesn't lead to a pandoc. Fix the path, or set it back to `pandoc`, and Take the
+Floor uses the pandoc on your PATH.
+
+### "Couldn't run pandoc at "…". Check the path in Settings → Take the Floor: it should be the pandoc program, not the folder it's in."
+
+Something is there at the path in **Pandoc**, but it isn't a program Take the Floor can start. Usually
+it's a folder. After you unpack pandoc's zip file, for example, it's easy to set the path to the folder
+you unpacked, like `pandoc-3.13`, where it should be the program inside it. That's `bin/pandoc` in that
+folder on macOS and Linux, and `pandoc.exe` on Windows. The code in brackets at the end of the message,
+like `EACCES`, is what your computer said.
 
 ### "Your pandoc is version …, and it needs to be 3.6.4 or later. Update pandoc, or set the full path to a newer one in Settings → Take the Floor."
 
-This pandoc is too old to read a note. Update it, or clear the path and remove it from your PATH, and
-Take the Floor offers the built-in one.
+The pandoc Take the Floor found is older than 3.1.1, and can't read the links in your note at all.
+Update it from [pandoc's website](https://pandoc.org/installing.html). If you have a newer pandoc
+somewhere else, set its full path in **Pandoc**.
 
 ### "Your pandoc is version …, which turns some citations into plain text. Update it to 3.6.4 or later."
 
-This pandoc still works, but a key with a colon or a link to a heading can come out as plain text.
-Ubuntu 24.04 and Debian 13 install a pandoc like this. Your slides still show.
-
-### "Couldn't download pandoc: …"
-
-The download didn't work, usually because there's no internet. Try again, or install pandoc.
-
-### "The pandoc download didn't match the version this plugin was tested with, so it wasn't used. Try again later, or install pandoc yourself."
-
-The file that came back from GitHub isn't exactly the one Take the Floor was tested with, so Take the
-Floor didn't keep it or run it. Try again later. If it keeps happening, install pandoc from
-[pandoc.org](https://pandoc.org/installing.html).
+Pandoc 3.1.1 to 3.6.3 runs, but a key with a colon or a link to a heading can come out as plain text.
+Take the Floor says this each time you present or export a PDF, and under **Pandoc** in the settings,
+and your slides still show. Ubuntu 24.04 and Debian 13 install a pandoc like this. Update it from
+[pandoc's website](https://pandoc.org/installing.html), or set the full path to a newer one in
+**Pandoc**.
 
 ### "Pandoc stopped before it finished, without saying why. Try again, and if it keeps happening, please open an issue."
 
@@ -58,14 +62,29 @@ The same, with pandoc's exit code in the brackets, which helps when you open an 
 
 ### "There's no bibliography at …"
 
-A line under **Bibliography** points at a file that isn't there. Point it at the `.bib` or CSL JSON
-file Zotero exports, or take the line out. With nothing left, Take the Floor presents without
-citations. A path in your vault is relative to the vault, and one outside it starts
-with `/` or `~`.
+Settings → Take the Floor → **Bibliography** points at a file that isn't there. Point it at the `.bib`
+file Better BibTeX exports, or clear it to present without citations. A path in your vault is relative
+to the vault, and one outside it starts with `/`, `C:\` or `~`.
+
+### "Take the Floor reads a .bib file, and … isn't one, so no link would become a citation. Point Settings → Take the Floor → Bibliography at Better BibTeX's .bib export."
+
+Settings → Take the Floor → **Bibliography** points at a file of another kind, like a CSL JSON export.
+Take the Floor reads citation keys from a `.bib` only. In Zotero, choose File → Export Library…, pick
+the format Better BibTeX, tick Keep updated, and point **Bibliography** at the `.bib` file it saves.
+
+### "Take the Floor couldn't read the bibliography at …. Check that the file is there and that you can open it."
+
+The bibliography is there, but Take the Floor couldn't open it. Usually another program has it locked,
+or your user account isn't allowed to read it. Check that you can open the file in a text editor, then
+try again.
 
 ### "There's no citation style at …"
 
-Use the name of a style Zotero has installed, such as `apa`, or the full path to a `.csl` file.
+The style chosen under **Citation style** is no longer in Zotero's styles folder, `~/Zotero/styles`.
+Maybe you removed it in Zotero. Pick another one there, or install it again in Zotero (Settings → Cite).
+
+Take the Floor only finds the styles in that folder. If you moved Zotero's data folder, the list only
+has Chicago author-date, and the settings say so under **Citation style**.
 
 ### "… asks for the template …, and your template folder has no CSS files yet."
 
@@ -184,9 +203,17 @@ at the bottom of a slide. It can look cramped on a projector. Take something out
 
 ### A link came out as plain text
 
-The link's key isn't in your bibliography, or the note it links to has no key. Before a talk, Take the
-Floor lists those. Usually Better BibTeX changed the key, or its auto-export hasn't run since you added
-the paper. A link to a note of your own is meant to show as its words.
+The link's key isn't in your bibliography, or the note it links to has no key. Usually Better BibTeX
+changed the key, or its auto-export hasn't run since you added the paper. When you present or export a
+PDF, pandoc first checks which links would come out as plain text, and Take the Floor lists them, with
+the key it most likely became when there's one close by, like "did you mean marsh2024a?". The preview
+doesn't ask. A link to a note of your own is meant to show as its words.
+
+A paper note needs the **Citation key property**, `citekey` by default, or a name that is its key.
+The property is also what keeps the check. A note named for its key but without the property cites as
+long as the key stays the same. When Better BibTeX changes that key, a link to it shows as its words,
+and it isn't listed. [Paper Trail](https://community.obsidian.md/plugins/paper-trail) writes the
+property for you.
 
 ### My Mermaid diagram, embedded note or Dataview table doesn't show
 
