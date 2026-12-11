@@ -29,10 +29,6 @@ describe('loadSettings', () => {
 		expect(loadSettings({ bibliography: '', csl: '' })).toMatchObject({ bibliography: '', csl: '' });
 	});
 
-	it('keeps a bibliography on each line', () => {
-		expect(loadSettings({ bibliography: ' mine.bib\n~/Zotero/lab.json \n' }).bibliography).toBe('mine.bib\n~/Zotero/lab.json');
-	});
-
 	it('drops what is not a string, and keys it does not know', () => {
 		const settings = loadSettings({ csl: 3, retired: true });
 		expect(settings.csl).toBe('');

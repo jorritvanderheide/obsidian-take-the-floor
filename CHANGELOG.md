@@ -15,7 +15,7 @@ What needs you to do something comes first.
   **Pandoc**. Without one, presenting says so. The built-in pandoc you downloaded before stays in your
   cache folder until you delete it: `~/.cache/obsidian-citation-core` on Linux,
   `~/Library/Caches/obsidian-citation-core` on macOS and `obsidian-citation-core\Cache` in
-  `%LOCALAPPDATA%` on Windows. In the Open may still use it.
+  `%LOCALAPPDATA%` on Windows. Only older versions of Due Credit and In the Open still use it.
 - **Pandoc 3.0 and 3.1 are refused** with a message, because the check before a talk needs what pandoc
   3.1.1 added. Update pandoc, or set the full path to a newer one under **Pandoc**.
 - **The Papers folder setting is gone.** The check before a talk now lists a link to a paper note when

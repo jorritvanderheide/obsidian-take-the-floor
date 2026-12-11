@@ -9,8 +9,8 @@ export const PREVIEW_VIEW = 'take-the-floor-preview';
 /** Time after the note is saved, for typing that goes on. */
 const SETTLE = 1000;
 
-/** Renders a note's slides, with its template. `first` is when you just asked, and it may ask you things back; afterwards it never does. */
-export type Render = (file: TFile, first: boolean) => Promise<{ slides: Slide[]; template: TemplateRules | null } | null>;
+/** Renders a note's slides, with its template, without asking anything. */
+export type Render = (file: TFile) => Promise<{ slides: Slide[]; template: TemplateRules | null } | null>;
 
 export class PreviewView extends ItemView {
 	private file: TFile | null = null;
@@ -52,7 +52,7 @@ export class PreviewView extends ItemView {
 				if (file !== this.file) return;
 				// On the main window's timer, which a talk ending can't take away.
 				window.clearTimeout(this.waiting);
-				this.waiting = window.setTimeout(() => void this.refresh(false), SETTLE);
+				this.waiting = window.setTimeout(() => void this.refresh(), SETTLE);
 			}),
 		);
 		await Promise.resolve();
@@ -61,15 +61,15 @@ export class PreviewView extends ItemView {
 	/** Show this note's slides. */
 	async showNote(file: TFile): Promise<void> {
 		this.file = file;
-		await this.refresh(true);
+		await this.refresh();
 	}
 
-	private async refresh(first: boolean): Promise<void> {
+	private async refresh(): Promise<void> {
 		if (!this.file || !this.list || !this.message) return;
 		const mine = ++this.latest;
 		let made: Awaited<ReturnType<Render>>;
 		try {
-			made = await this.render(this.file, first);
+			made = await this.render(this.file);
 		} catch (error) {
 			if (mine !== this.latest) return;
 			// What's there stays, so a mistake halfway through a line doesn't empty the tab.
