@@ -2,7 +2,7 @@
 
 What changed in each release of Take the Floor, newest first.
 
-## Unreleased
+## 0.5.0
 
 - **Citation style** ends with **Another .csl file…**, which opens a file
   dialog. Pick a style Zotero doesn't have, or one in the `styles` folder of a
