@@ -6,6 +6,7 @@ import { chooseScreen, Presentation } from './commands/presentation';
 import { renderTalk } from './commands/render';
 import { templateOf } from './commands/template';
 import { loadSettings, type Settings } from './core/settings';
+import { slideAt } from './core/slides';
 import { changesTemplates } from './core/templates';
 import { SettingsTab } from './ui/settings-tab';
 import { decorate, undecorate } from './ui/title-bar';
@@ -71,6 +72,17 @@ export default class TakeTheFloor extends Plugin {
 				const file = this.app.workspace.getActiveFile();
 				if (file?.extension !== 'md' || this.presentation !== null) return false;
 				if (!checking) this.present(file);
+				return true;
+			},
+		});
+		// From the slide the cursor is in: rehearsing slide 23 doesn't take 22 clicks.
+		this.addCommand({
+			id: 'present-from-here',
+			name: 'Present from this slide',
+			editorCheckCallback: (checking, editor, ctx) => {
+				const file = ctx.file;
+				if (file?.extension !== 'md' || this.presentation !== null) return false;
+				if (!checking) this.present(file, slideAt(editor.getValue(), editor.posToOffset(editor.getCursor())));
 				return true;
 			},
 		});
@@ -176,7 +188,8 @@ export default class TakeTheFloor extends Plugin {
 		if (leaf.view instanceof PreviewView) await leaf.view.showNote(file);
 	}
 
-	private present(file: TFile) {
+	/** Present the note, from slide `start`, counted from 0. */
+	private present(file: TFile, start = 0) {
 		if (this.starting || this.presentation !== null) return;
 		this.starting = true;
 		this.attempt(
@@ -189,10 +202,14 @@ export default class TakeTheFloor extends Plugin {
 				const where = await chooseScreen(this.app, yours);
 				// Turned off or updated while you chose or pandoc ran: a talk now would outlive the plugin.
 				if (where === null || this.unloaded) return;
-				this.presentation = new Presentation(this.app, slides, chosen.template, file.path, () => renderTalk(this, file, { missing: false }), where.places, where.screen, yours, () => {
+				const talk = new Presentation(this.app, slides, chosen.template, file.path, () => renderTalk(this, file, { missing: false }), where.places, where.screen, yours, () => {
 					this.presentation = null;
 					this.decorate();
+					// Ended before the last slide, perhaps by a stray Esc: going on from there is one click.
+					if (!this.unloaded && talk.index > 0 && talk.index < talk.slides.length - 1) this.offerToGoOn(file, talk.index);
 				});
+				talk.index = Math.min(start, slides.length - 1);
+				this.presentation = talk;
 				this.decorate();
 				try {
 					await this.presentation.open();
@@ -203,6 +220,21 @@ export default class TakeTheFloor extends Plugin {
 			})().finally(() => {
 				this.starting = false;
 			}),
+		);
+	}
+
+	/** After a talk that ended early, a notice that goes on from the slide it ended on. */
+	private offerToGoOn(file: TFile, index: number) {
+		const notice = new Notice(
+			createFragment((el) => {
+				el.createDiv({ text: `The talk ended on slide ${index + 1}.` });
+				el.createEl('a', { text: `Go on from slide ${index + 1}`, href: '#' }).addEventListener('click', (event) => {
+					event.preventDefault();
+					notice.hide();
+					this.present(file, index);
+				});
+			}),
+			15000,
 		);
 	}
 

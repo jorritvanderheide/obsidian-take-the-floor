@@ -74,28 +74,63 @@ function breaksIn(text: string): { start: number; end: number }[] {
  * end up on a slide or in a file.
  */
 export function slidesOf(note: string): Deck {
+	const { properties, slides } = pieces(note);
+	const kept = slides.filter((slide) => slide.kept);
+	if (kept.length === 0) kept.push({ from: 0, to: 0, text: '', notes: '', kept: true });
+	return {
+		text: properties + kept.map((slide) => slide.text).join(`\n\n${SLIDE_BREAK}\n\n`),
+		notes: kept.map((slide) => slide.notes),
+	};
+}
+
+/** A piece of the note between two breaks: where it is in the note without its comments, its text and notes, and whether it's a slide. */
+interface Piece {
+	from: number;
+	to: number;
+	text: string;
+	notes: string;
+	/** Whether it has words or notes, and so is a slide. */
+	kept: boolean;
+}
+
+/** The note split at its breaks, the way `slidesOf` and `slideAt` both read it. */
+function pieces(note: string): { properties: string; body: string; slides: Piece[] } {
 	const { body } = splitFrontmatter(note);
 	const properties = note.slice(0, note.length - body.length);
 	const { visible, comments } = splitComments(body);
-
 	const breaks = breaksIn(visible);
-	const slides = [...breaks, null]
-		.map((next, index) => ({
-			text: visible.slice(breaks[index - 1]?.end ?? 0, next?.start ?? visible.length),
-			notes: comments
-				// One after a break on its line belongs to the slide that follows.
-				.filter(({ at }) => breaks.filter(({ start }) => start < at).length === index)
-				.map((comment) => comment.text.trim())
-				.filter((words) => words !== '')
-				.join('\n\n'),
-		}))
-		.filter((slide) => slide.text.trim() !== '' || slide.notes !== '');
-	if (slides.length === 0) slides.push({ text: '', notes: '' });
+	const slides = [...breaks, null].map((next, index) => {
+		const from = breaks[index - 1]?.end ?? 0;
+		const to = next?.start ?? visible.length;
+		const text = visible.slice(from, to);
+		const notes = comments
+			// One after a break on its line belongs to the slide that follows.
+			.filter(({ at }) => breaks.filter(({ start }) => start < at).length === index)
+			.map((comment) => comment.text.trim())
+			.filter((words) => words !== '')
+			.join('\n\n');
+		return { from, to, text, notes, kept: text.trim() !== '' || notes !== '' };
+	});
+	return { properties, body, slides };
+}
 
-	return {
-		text: properties + slides.map((slide) => slide.text).join(`\n\n${SLIDE_BREAK}\n\n`),
-		notes: slides.map((slide) => slide.notes),
-	};
+/**
+ * The slide the cursor is on, counted from 0 as `slidesOf` counts them, with
+ * `offset` the cursor's place in `note`. In the properties it's the first. On
+ * a break it's the slide the break starts, and on a piece with nothing on it,
+ * which isn't a slide, the next slide, or the last.
+ */
+export function slideAt(note: string, offset: number): number {
+	const { properties, body, slides } = pieces(note);
+	if (offset <= properties.length) return 0;
+	// Where the cursor is in the note without its comments: the visible part of
+	// what's before it, which a left-to-right reading makes the same.
+	const at = splitComments(body.slice(0, offset - properties.length)).visible.length;
+	const here = slides.findIndex((slide) => at <= slide.to);
+	const from = here === -1 ? slides.length - 1 : here;
+	const kept = slides.filter((slide) => slide.kept);
+	const next = slides.slice(from).find((slide) => slide.kept);
+	return next === undefined ? Math.max(kept.length - 1, 0) : kept.indexOf(next);
 }
 
 /**

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { slideMetadata, slidesOf } from '../src/core/slides';
+import { slideAt, slideMetadata, slidesOf } from '../src/core/slides';
 
 const BREAK = '\n\n::: {.slide-break}\n:::\n\n';
 
@@ -125,5 +125,38 @@ describe('slideMetadata', () => {
 		expect(slideMetadata({ tags: ['secret'], author: 'A', lang: 'nl' }, 'T', 'n', false)).toEqual({ title: 'T', 'reference-section-title': 'References', lang: 'nl' });
 		expect(slideMetadata(null, null, 'n', true)['reference-section-title']).toBe('Bibliography');
 		expect(slideMetadata({ 'reference-section-title': 'Bronnen' }, null, 'n', true)['reference-section-title']).toBe('Bronnen');
+	});
+});
+
+describe('slideAt', () => {
+	const at = (note: string, marker = '|') => slideAt(note.replace(marker, ''), note.indexOf(marker));
+
+	it('finds the slide the cursor is on, counted from 0', () => {
+		const note = 'One\n\n---\n\nTwo |words\n\n---\n\nThree\n';
+		expect(at(note)).toBe(1);
+		expect(at('One |\n\n---\n\nTwo\n')).toBe(0);
+		expect(at('One\n\n---\n\nTwo\n\n---\n\nThree|\n')).toBe(2);
+	});
+
+	it('counts the first slide for the properties, and reads past them', () => {
+		expect(at('---\ntitle: |Talk\n---\nOne\n\n---\n\nTwo\n')).toBe(0);
+		expect(at('---\ntitle: Talk\n---\nOne\n\n---\n\nT|wo\n')).toBe(1);
+	});
+
+	it('skips what a comment hides, so a --- in one is no break', () => {
+		expect(at('One %%\n\n---\n\nnot a slide%%\n\n---\n\nTw|o\n')).toBe(1);
+		expect(at('One\n\n---\n\n%%a no|te%% Two\n')).toBe(1);
+	});
+
+	it('counts a break line to the slide it starts, and an empty piece to the slide after it', () => {
+		expect(at('One\n\n--|-\n\nTwo\n')).toBe(1);
+		expect(at('One\n\n---\n\n|\n\n---\n\nTwo\n')).toBe(1);
+		expect(at('One\n\n---\n\nTwo\n\n---\n\n|')).toBe(1);
+	});
+
+	it('agrees with slidesOf on how many slides there are', () => {
+		const note = 'One\n\n---\n\n---\n\nTwo\n\n---\n\nThree\n';
+		const end = slideAt(note, note.length);
+		expect(end).toBe(slidesOf(note).notes.length - 1);
 	});
 });

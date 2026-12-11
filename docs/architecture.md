@@ -18,7 +18,7 @@ slide's foot in `pandoc/slides.lua`. `slidesOf` reads code and comments by the c
 | Path | What it holds |
 | --- | --- |
 | `src/core/settings.ts` | The settings shape, defaults and loading. |
-| `src/core/slides.ts` | A note as slides: where each one ends and the speaker notes that go with it (`slidesOf`), a talk's title, language and reference heading (`slideMetadata`), and pandoc's arguments (`slideArgs`). |
+| `src/core/slides.ts` | A note as slides: where each one ends and the speaker notes that go with it (`slidesOf`), the slide the cursor is on (`slideAt`), both from one split of the note, a talk's title, language and reference heading (`slideMetadata`), and pandoc's arguments (`slideArgs`). |
 | `pandoc/slides.lua` | The filter that runs after citeproc and makes a `.slide` of each part between the breaks `slidesOf` marked, with a `.slide-foot` for the references and footnotes it cites, math as MathML, and the reference list on a closing `.slide.references`. |
 | `src/core/talk.ts` | Pairing slides with notes, moving through them, scaling, what each key does, whether a slide fits, runs into its bottom margin or is cut off, and which note gets a button. |
 | `src/core/layout.ts` | What counts as an image block, whether a slide puts its one image beside its text or lets it fill the slide, and which image is too wide to stand beside text. |

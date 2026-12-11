@@ -183,6 +183,8 @@ If you want to work on the plugin:
   long as one of its windows is the active one, even in another note.
 - **Fix something in the middle** - Hide the slides, edit your note, and check the slide in
   the Speaker notes tab. When you show them again, the room sees the new version.
+- **Start where you are** - **Present from this slide** starts at the slide your cursor is on. A
+  talk that ended early, by a stray Esc perhaps, offers to go on from the slide it ended on.
 - **No lock screen** - Your computer stays awake while the talk runs.
 - **A cable that comes out** - The slides drop into a window on the same slide, so they don't
   cover your notes. They go back by themselves when the screen does, apart from on Wayland
@@ -399,6 +401,8 @@ you already use. You can set your own in Settings → Hotkeys.
 
 - `Take the Floor: Present` - Shows the open note as slides. It's also on the ribbon and on a
   note's right-click menu.
+- `Take the Floor: Present from this slide` - Starts the talk at the slide your cursor is on, for
+  rehearsing one part of it.
 - `Take the Floor: Preview slides` - Opens a tab with every slide of the open note.
 - `Take the Floor: Export slides to PDF` - Makes a PDF, with a slide to a page. It's also on a
   note's right-click menu.
