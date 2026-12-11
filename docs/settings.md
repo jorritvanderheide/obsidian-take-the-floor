@@ -10,7 +10,7 @@ The settings shape, defaults and loading are in `src/core/settings.ts`.
 | `pandocPath` | `pandoc` | The default |
 | `bibliography` | `''` | Present without citations. One path, to a `.bib` file. |
 | `keyProperty` | `citekey` | The default |
-| `csl` | `''` | Pandoc's default, Chicago author-date. Otherwise the name of a style in Zotero's styles folder, from the list, or a path saved before there was a list. |
+| `csl` | `''` | Pandoc's default, Chicago author-date. Otherwise the name of a style in Zotero's styles folder, from the list, or the full path to the `.csl` file picked with **Another .csl file…** (`ANOTHER_STYLE`, never stored itself), or a path saved before there was a list. |
 | `templateFolder` | `Templates/Take the Floor` | The default |
 | `yourScreens` | `[]` | No screens of yours: any other screen can get the slides |
 
