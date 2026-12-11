@@ -445,7 +445,7 @@ settings. Under **Pandoc**, it says which pandoc it found, like "Found pandoc 3.
 /usr/bin/pandoc.", or what's wrong. Under **Bibliography**, it says how many works it found, so you
 know it's the right file, or that the file isn't there or isn't a `.bib`. Under **Citation key
 property**, it says when no note in your vault has that property. Under **Citation style**, it says
-when Zotero's styles folder has no styles, so the list only has pandoc's own. The settings look
+when Zotero's styles folder has no styles, and that **Another .csl file…** picks one from elsewhere. The settings look
 again when Obsidian starts, a moment after you change one, and when you close them, so they're up to
 date the next time you open them.
 

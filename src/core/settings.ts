@@ -1,6 +1,8 @@
 // Settings are addresses, not opinions: where pandoc is, which bibliography,
 // which style, which folder holds the templates, and which screens are yours.
 // How a note becomes a slideshow is the product and stays in code.
+
+import { ANOTHER_STYLE } from 'obsidian-citation-core';
 import type { YourScreen } from './screens';
 
 /**
@@ -80,7 +82,8 @@ export function loadSettings(data: unknown): Settings {
 		pandocPath: address('pandocPath'),
 		bibliography: optional('bibliography'),
 		keyProperty: address('keyProperty'),
-		csl: optional('csl'),
+		// The list's Another .csl file… is a question, never a style.
+		csl: optional('csl') === ANOTHER_STYLE ? DEFAULT_SETTINGS.csl : optional('csl'),
 		templateFolder: address('templateFolder'),
 		yourScreens: yourScreens(saved.yourScreens),
 	};
