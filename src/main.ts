@@ -50,9 +50,9 @@ export default class TakeTheFloor extends Plugin {
 		this.registerView(
 			PREVIEW_VIEW,
 			(leaf) =>
-				new PreviewView(leaf, async (file, first) => {
+				new PreviewView(leaf, async (file) => {
 					const chosen = await templateOf(this, file, false);
-					const slides = await renderTalk(this, file, { download: first, missing: false });
+					const slides = await renderTalk(this, file, { missing: false });
 					return chosen && slides && { slides, template: chosen.template };
 				}),
 		);
@@ -189,7 +189,7 @@ export default class TakeTheFloor extends Plugin {
 				const where = await chooseScreen(this.app, yours);
 				// Turned off or updated while you chose or pandoc ran: a talk now would outlive the plugin.
 				if (where === null || this.unloaded) return;
-				this.presentation = new Presentation(this.app, slides, chosen.template, file.path, () => renderTalk(this, file, { download: false, missing: false }), where.places, where.screen, yours, () => {
+				this.presentation = new Presentation(this.app, slides, chosen.template, file.path, () => renderTalk(this, file, { missing: false }), where.places, where.screen, yours, () => {
 					this.presentation = null;
 					this.decorate();
 				});

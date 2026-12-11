@@ -11,11 +11,14 @@ describe('loadSettings', () => {
 	});
 
 	it('falls back when an address is blanked, rather than pointing at nothing', () => {
-		expect(loadSettings({ pandocPath: ' ', literatureFolder: '  ', keyProperty: '' })).toMatchObject({
+		expect(loadSettings({ pandocPath: ' ', keyProperty: '' })).toMatchObject({
 			pandocPath: 'pandoc',
-			literatureFolder: 'Literature',
 			keyProperty: 'citekey',
 		});
+	});
+
+	it('drops the papers folder 0.3 had, which nothing reads now', () => {
+		expect(loadSettings({ literatureFolder: 'Literature' })).not.toHaveProperty('literatureFolder');
 	});
 
 	it('has no bibliography at first, so a fresh install can present', () => {

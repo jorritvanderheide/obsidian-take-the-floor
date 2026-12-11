@@ -12,7 +12,7 @@ export const SETTINGS_VERSION = 1;
 
 export interface Settings {
 	version: number;
-	/** The pandoc executable: a name found on the PATH, or a full path. The default, `pandoc`, falls back to the built-in one when there's none (the core's `choosePandoc`). */
+	/** The pandoc executable: `pandoc`, found on the PATH, or a full path. */
 	pandocPath: string;
 	/**
 	 * The `.bib` file that decides which wikilinks are citations, kept current
@@ -21,13 +21,12 @@ export interface Settings {
 	 * citations: every wikilink becomes its words.
 	 */
 	bibliography: string;
-	/** The folder in the vault that holds one note per paper, for the check before presenting. */
-	literatureFolder: string;
 	/** The frontmatter property holding a paper note's citation key, as Paper Trail writes it. */
 	keyProperty: string;
 	/**
-	 * Citation style: the name of one Zotero has installed (`apa`), or a path to
-	 * a `.csl` file. Empty is pandoc's built-in Chicago author-date.
+	 * Citation style: the name of one Zotero has installed (`apa`), from the
+	 * list in the settings tab, or a path saved before it was a list. Empty is
+	 * pandoc's built-in Chicago author-date.
 	 */
 	csl: string;
 	/** The folder in the vault whose CSS files are the templates, each named after its file. A note picks one with its `presentation` property. */
@@ -40,7 +39,6 @@ export const DEFAULT_SETTINGS: Settings = {
 	version: SETTINGS_VERSION,
 	pandocPath: 'pandoc',
 	bibliography: '',
-	literatureFolder: 'Literature',
 	keyProperty: 'citekey',
 	csl: '',
 	templateFolder: 'Templates/Take the Floor',
@@ -65,7 +63,8 @@ function yourScreens(value: unknown): YourScreen[] {
 
 /**
  * Settings from whatever was saved, built fresh from the names known here so a
- * key nothing reads any more is dropped.
+ * key nothing reads any more is dropped: 0.3's `literatureFolder` goes the
+ * first time it saves.
  *
  * Trimmed, because a stray space in a path is a silent miss. A blanked address
  * falls back to its default rather than pointing at nothing, except where empty
@@ -73,14 +72,13 @@ function yourScreens(value: unknown): YourScreen[] {
  */
 export function loadSettings(data: unknown): Settings {
 	const saved = (data ?? {}) as Record<string, unknown>;
-	const address = (key: 'pandocPath' | 'literatureFolder' | 'keyProperty' | 'templateFolder') => text(saved[key]) || DEFAULT_SETTINGS[key];
+	const address = (key: 'pandocPath' | 'keyProperty' | 'templateFolder') => text(saved[key]) || DEFAULT_SETTINGS[key];
 	const optional = (key: 'bibliography' | 'csl') => text(saved[key]) ?? DEFAULT_SETTINGS[key];
 
 	return {
 		version: SETTINGS_VERSION,
 		pandocPath: address('pandocPath'),
 		bibliography: optional('bibliography'),
-		literatureFolder: address('literatureFolder'),
 		keyProperty: address('keyProperty'),
 		csl: optional('csl'),
 		templateFolder: address('templateFolder'),

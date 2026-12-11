@@ -22,7 +22,7 @@ export async function exportPdf(context: Context, file: TFile): Promise<void> {
 
 	const chosen = await templateOf(context, file, true);
 	if (chosen === null) return;
-	const slides = await renderTalk(context, file, { download: true, missing: true, anyway: 'Export anyway' });
+	const slides = await renderTalk(context, file, { missing: true, anyway: 'Export anyway' });
 	if (slides === null) return;
 
 	const answer = await remote.dialog.showSaveDialog({

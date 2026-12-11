@@ -2,29 +2,30 @@
 import { existsSync } from 'fs';
 import { readFile } from 'fs/promises';
 import { homedir } from 'os';
-import { basename, dirname } from 'path';
-import { FileSystemAdapter, MarkdownView, Notice, parseYaml, requestUrl, type App, type TFile } from 'obsidian';
+import path, { basename, dirname, join } from 'path';
+import { FileSystemAdapter, MarkdownView, Notice, parseYaml, type TFile } from 'obsidian';
 import {
-	bibliographyPaths,
-	BUILT_IN,
-	builtInFolder,
+	bibEntries,
+	checkArgs,
 	ExportError,
+	isBibFile,
 	lineBreaks,
+	lostCitations,
 	missingBibliography,
 	missingStyle,
+	nearKey,
 	noteStyle,
 	pandocFor,
 	prepare,
-	referenceKeys,
-	seen,
-	slideArgs,
-	slidesOf,
+	runCheck,
+	settingPath,
 	stylePath,
 	withFiles,
-	type Missing,
-	type Pandoc,
+	type Lost,
 	type Vault,
 } from 'obsidian-citation-core';
+import slidesFilter from '../../pandoc/slides.lua';
+import { slideArgs, slideMetadata, slidesOf } from '../core/slides';
 import { withNotes, type Slide } from '../core/talk';
 import { confirm } from '../ui/confirm';
 import type { Context } from '../context';
@@ -39,8 +40,6 @@ export function brokenProperties(name: string): string {
 
 /** What rendering may stop and ask you. A preview that updates as you type asks nothing. */
 export interface Asks {
-	/** Whether to offer the built-in pandoc when there's none. */
-	download: boolean;
 	/** Whether to list citations about to be lost, and to pass on what pandoc says. */
 	missing: boolean;
 	/** The button that goes ahead with lost citations. */
@@ -51,22 +50,23 @@ export interface Asks {
  * The slides of a note, or null when you decided against it. Everything that
  * can go wrong goes wrong here, before a window opens in front of anybody.
  */
-export async function renderTalk(context: Context, file: TFile, asks: Asks = { download: true, missing: true }): Promise<Slide[] | null> {
+export async function renderTalk(context: Context, file: TFile, asks: Asks = { missing: true }): Promise<Slide[] | null> {
 	const { app, settings } = context;
 	const adapter = app.vault.adapter;
 	if (!(adapter instanceof FileSystemAdapter)) throw new ExportError('Presenting needs the desktop app.');
 	const vault = adapter.getBasePath();
 	const home = homedir();
 
-	const bibliographies = bibliographyPaths(settings.bibliography, vault, home);
-	const absent = bibliographies.find((path) => !existsSync(path));
-	if (absent !== undefined) throw new ExportError(missingBibliography(absent, 'present'));
+	const bibliography = settings.bibliography ? settingPath(settings.bibliography, vault, home) : null;
+	if (bibliography !== null && !isBibFile(bibliography)) {
+		throw new ExportError(`Take the Floor reads a .bib file, and ${basename(bibliography)} isn't one, so no link would become a citation. Point Settings → Take the Floor → Bibliography at Better BibTeX's .bib export.`);
+	}
+	if (bibliography !== null && !existsSync(bibliography)) throw new ExportError(missingBibliography(bibliography, 'present'));
 	const csl = settings.csl ? stylePath(settings.csl, home) : null;
 	if (csl && !existsSync(csl)) throw new ExportError(missingStyle(csl));
 
-	const pandoc = await pandocToRun(app, settings.pandocPath, vault, asks.download);
-	if (pandoc === null) return null;
-	// Once a session, for a pandoc that turns some citations into text.
+	const pandoc = await pandocFor(settings.pandocPath, vault, SETTINGS);
+	// Every time, for a pandoc that turns some citations into text.
 	if (pandoc.notice && asks.missing) new Notice(pandoc.notice, 0);
 
 	// The editor rather than the file when the note is open, since the file can
@@ -89,19 +89,13 @@ export async function renderTalk(context: Context, file: TFile, asks: Asks = { d
 			}
 		},
 	};
-	// The filter reads keys from .bib and CSL JSON files, so the check reads them
-	// the same way: a key only in a file of another kind is one that won't cite.
-	const keys = bibliographies.length > 0 ? new Set((await Promise.all(bibliographies.map(async (path) => [...referenceKeys(path, await readFile(path, 'utf8'))]))).flat()) : null;
-	const { markdown, metadata, missing } = prepare(deck.text, lookup, {
-		name: file.basename,
-		papersFolder: settings.literatureFolder,
+	const notes = csl !== null && noteStyle(await readFile(csl, 'utf8'));
+	const prepared = prepare(deck.text, lookup, {
 		keyProperty: settings.keyProperty,
-		keys,
-		noteStyle: csl !== null && noteStyle(await readFile(csl, 'utf8')),
-		slides: true,
+		// Every heading stays on its slide, at its level.
+		title: false,
+		metadata: (frontmatter, title) => slideMetadata(frontmatter, title, file.basename, notes),
 	});
-	const lost = missing.papers.length + missing.unresolved.length;
-	if (asks.missing && keys !== null && lost > 0 && !(await confirmMissing(context, missing, lost, bibliographies.map((path) => basename(path)).join(' or '), asks.anyway ?? 'Present anyway'))) return null;
 
 	let appConfig: unknown = null;
 	try {
@@ -109,33 +103,46 @@ export async function renderTalk(context: Context, file: TFile, asks: Asks = { d
 	} catch {
 		// No app.json, or one that does not parse: Obsidian's defaults.
 	}
-
+	const reading = {
+		bibliography,
+		resourcePath: [vault, dirname(adapter.getFullPath(file.path))].join(path.delimiter),
+		hardLineBreaks: lineBreaks(appConfig),
+	};
+	// The keys, for the filter, read here: in Lua it would open the file by its
+	// bytes, which on Windows can miss one under a user folder like Jörg's.
+	let keys: string[] | undefined;
+	if (bibliography !== null) {
+		try {
+			keys = bibEntries(await readFile(bibliography, 'utf8')).map((entry) => entry.key);
+		} catch {
+			throw new ExportError(`Take the Floor couldn't read the bibliography at ${bibliography}. Check that the file is there and that you can open it.`);
+		}
+	}
 	const progress = asks.missing ? new Notice('Getting your slides ready…', 0) : null;
-	let warnings: string;
-	let html: string;
+	// One folder of pandoc's files for the check and the slides.
+	let rendered: { warnings: string; html: string } | null;
 	try {
-		[warnings, html] = await withFiles(metadata, async (files) => {
-			const said = await pandoc.run(
-				slideArgs(
-					seen(
-						{
-							...files,
-							bibliographies,
-							csl,
-							resourcePath: [vault, dirname(adapter.getFullPath(file.path))].map((dir) => pandoc.see(dir)).join(pandoc.delimiter),
-							hardLineBreaks: lineBreaks(appConfig),
-							output: files.slideshow,
-						},
-						(host) => pandoc.see(host),
-					),
-				),
-				markdown,
-			);
-			return [said, await readFile(files.slideshow, 'utf8')] as const;
+		rendered = await withFiles({ ...prepared, bibliographyKeys: keys }, { 'slides.lua': slidesFilter }, async (files) => {
+			// The citations about to come out as plain text, as the filter itself
+			// reports them. Asked for only when they're worth a word.
+			if (asks.missing && bibliography !== null) {
+				const report = await runCheck(pandoc, checkArgs({ ...files, ...reading, extra: [], output: files.checked }), prepared.markdown, files.checked);
+				const lost = lostCitations(report, prepared.linkOf);
+				const count = lost.papers.length + lost.unresolved.length;
+				if (count > 0) {
+					progress?.hide();
+					if (!(await confirmMissing(context, lost, count, report.keys, basename(bibliography), asks.anyway ?? 'Present anyway'))) return null;
+				}
+			}
+			const output = join(files.folder, 'slideshow.html');
+			const warnings = await pandoc.run(slideArgs({ ...files, ...reading, slides: files['slides.lua'], csl, output }), prepared.markdown);
+			return { warnings, html: await readFile(output, 'utf8') };
 		});
 	} finally {
 		progress?.hide();
 	}
+	if (rendered === null) return null;
+	const { warnings, html } = rendered;
 	if (warnings && asks.missing) new Notice(warnings, 10000);
 
 	const page = new DOMParser().parseFromString(html, 'text/html');
@@ -147,52 +154,21 @@ export async function renderTalk(context: Context, file: TFile, asks: Asks = { d
 	return slides;
 }
 
-/**
- * The pandoc the **Pandoc** setting asks for. Without an installed one, the
- * built-in one, which is asked about and downloaded the first time; null when
- * that's declined.
- */
-async function pandocToRun(app: App, setting: string, vault: string, ask: boolean): Promise<Pandoc | null> {
-	let downloading: Notice | null = null;
-	try {
-		return await pandocFor(
-			setting,
-			vault,
-			SETTINGS,
-			async () => {
-				if (!ask) return false;
-				const yes = await confirm(
-					app,
-					'Download pandoc?',
-					(el) => {
-						el.createEl('p', { text: "Take the Floor uses pandoc to turn a note into slides, and it can't find pandoc on this computer." });
-						el.createEl('p', {
-							text: `It can download pandoc ${BUILT_IN.version} for you, from pandoc's release on GitHub. It's a ${BUILT_IN.megabytes} MB download, kept in ${builtInFolder()}, outside your vault. This copy runs inside Obsidian.`,
-						});
-						el.createEl('p', {
-							text: "You can also cancel and install pandoc yourself. If it's installed already, set its full path in the Take the Floor settings, and try again.",
-						});
-					},
-					'Download',
-				);
-				if (yes) downloading = new Notice(`Downloading pandoc ${BUILT_IN.version}…`, 0);
-				return yes;
-			},
-			async (url) => (await requestUrl({ url })).arrayBuffer,
-		);
-	} catch (error) {
-		if (error instanceof ExportError) throw error;
-		throw new ExportError(`Couldn't download pandoc: ${error instanceof Error ? error.message : String(error)}. Try again, or install pandoc.`);
-	} finally {
-		(downloading as Notice | null)?.hide();
-	}
-}
-
-function confirmMissing(context: Context, missing: Missing, count: number, bib: string, anyway: string): Promise<boolean> {
-	const one = (keys: string[]) => keys.length === 1;
-	const list = (el: HTMLElement, keys: string[]) => {
+/** The citations about to be lost, each with the key it most likely became, and a way to go on anyway. */
+function confirmMissing(context: Context, missing: Lost, count: number, keys: string[], bib: string, anyway: string): Promise<boolean> {
+	const one = (list: string[]) => list.length === 1;
+	const list = (el: HTMLElement, missingKeys: string[]) => {
 		const ul = el.createEl('ul');
-		for (const key of keys) ul.createEl('li').createEl('code', { text: key });
+		for (const key of missingKeys) {
+			const li = ul.createEl('li');
+			li.createEl('code', { text: key });
+			const near = nearKey(key, keys);
+			if (near !== null) {
+				li.appendText(' (did you mean ');
+				li.createEl('code', { text: near });
+				li.appendText('?)');
+			}
+		}
 	};
 	return confirm(
 		context.app,
@@ -206,7 +182,7 @@ function confirmMissing(context: Context, missing: Missing, count: number, bib: 
 				});
 				list(el, missing.papers);
 				el.createEl('p', {
-					text: `Usually Better BibTeX changed the key, or its auto-export hasn't run since you added the paper. A paper note without a ${context.settings.keyProperty} property is looked up by its name, so it only cites when it's named for its key.`,
+					text: "Usually Better BibTeX changed the key, or its auto-export hasn't run since you added the paper.",
 				});
 			}
 			if (missing.unresolved.length > 0) {
