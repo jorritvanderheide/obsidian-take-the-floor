@@ -2,7 +2,7 @@
 
 What changed in each release of Take the Floor, newest first.
 
-## Unreleased
+## 0.4.0
 
 This release runs the pandoc you installed and reads one `.bib` file, the way Due Credit 2.0.0 does.
 What needs you to do something comes first.
