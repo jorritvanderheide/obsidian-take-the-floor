@@ -8,7 +8,7 @@ which npm takes from its GitHub mirror, at the commit `package.json` pins, so
 a checkout of this repository builds on its own:
 
 ```sh
-nix develop     # Node.js and pandoc 3.13, on Linux; or any Node.js 20+
+nix develop     # Node.js and pandoc: 3.13 on Linux, nixpkgs' on a Mac; or any Node.js 20+
 npm install
 npm run dev     # rebuild on change
 ```
