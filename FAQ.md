@@ -84,7 +84,8 @@ The style chosen under **Citation style** is no longer in Zotero's styles folder
 Maybe you removed it in Zotero. Pick another one there, or install it again in Zotero (Settings → Cite).
 
 Take the Floor only finds the styles in that folder. If you moved Zotero's data folder, the list only
-has Chicago author-date, and the settings say so under **Citation style**.
+has Chicago author-date, and the settings say so under **Citation style**. Choose **Another .csl
+file…** at the end of the list, and pick the style in the `styles` folder of your Zotero data folder.
 
 ### "… asks for the template …, and your template folder has no CSS files yet."
 

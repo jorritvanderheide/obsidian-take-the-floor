@@ -2,6 +2,12 @@
 
 What changed in each release of Take the Floor, newest first.
 
+## Unreleased
+
+- **Citation style** ends with **Another .csl file…**, which opens a file
+  dialog. Pick a style Zotero doesn't have, or one in the `styles` folder of a
+  Zotero data folder you moved, which the list couldn't find.
+
 ## 0.4.0
 
 This release runs the pandoc you installed and reads one `.bib` file, the way Due Credit 2.0.0 does.

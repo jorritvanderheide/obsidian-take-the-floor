@@ -39,6 +39,12 @@ declare module 'electron' {
 	};
 	export const remote: {
 		dialog: {
+			showOpenDialog(options: {
+				title?: string;
+				defaultPath?: string;
+				filters?: { name: string; extensions: string[] }[];
+				properties?: string[];
+			}): Promise<{ canceled: boolean; filePaths: string[] }>;
 			showSaveDialog(options: {
 				defaultPath?: string;
 				filters?: { name: string; extensions: string[] }[];

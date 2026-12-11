@@ -425,7 +425,7 @@ During a talk:
 | Setting | Default | |
 | --- | --- | --- |
 | **Bibliography** | None | The `.bib` file that Better BibTeX's auto-export keeps up to date. A link to one of its keys, like `[[marsh2024]]`, shows as a citation on your slide, and any other link as its words. The file can be in your vault, or outside it with a full path, like `C:\Users\you\Zotero\library.bib`, or one starting with `~`. Leave it empty to present without citations. |
-| **Citation style** | Chicago author-date (pandoc's own) | The styles Zotero has installed, by the names Zotero shows. To add one, install it in Zotero under Settings → Cite. |
+| **Citation style** | Chicago author-date (pandoc's own) | The styles Zotero has installed, by the names Zotero shows. To add one, install it in Zotero under Settings → Cite. For a `.csl` file Zotero doesn't have, choose **Another .csl file…** and pick it. |
 | **Citation key property** | `citekey` | The property that holds a paper note's citation key. A link to a note with one cites that key, whatever the note is called. When Better BibTeX changes a key, the check before you present lists the link until the property has the new one. Paper Trail writes `citekey`. |
 
 **Templates**
@@ -508,8 +508,9 @@ anywhere. It only connects to the internet to load what a slide or a template ha
   when you present, preview or export it.
 - **Bibliography:** The `.bib` file you set in **Bibliography**, when you present, preview or
   export, and for the settings, to say how many works it holds.
-- **Citation style:** The one you chose from Zotero's styles folder (`~/Zotero/styles`), or a path
-  saved under **Citation style** in an earlier version. For the settings, every style in that
+- **Citation style:** The one you chose from Zotero's styles folder (`~/Zotero/styles`), or the
+  `.csl` file you picked with **Another .csl file…**, or a path saved under **Citation style** in
+  an earlier version. For the settings, every style in that
   folder, to show its name in the list under **Citation style**.
 - **Obsidian's settings:** Whether strict line breaks are on, from the vault's `app.json`.
 - **The settings tab:** The properties of every note, to say when no note has your **Citation key
