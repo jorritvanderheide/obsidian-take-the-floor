@@ -63,7 +63,7 @@ export async function renderTalk(context: Context, file: TFile, asks: Asks = { m
 	}
 	if (bibliography !== null && !existsSync(bibliography)) throw new ExportError(missingBibliography(bibliography, 'present'));
 	const csl = settings.csl ? stylePath(settings.csl, home) : null;
-	if (csl && !existsSync(csl)) throw new ExportError(missingStyle(csl));
+	if (csl && !existsSync(csl)) throw new ExportError(missingStyle(csl, 'Settings → Take the Floor'));
 
 	const pandoc = await pandocFor(settings.pandocPath, vault, SETTINGS);
 	// Every time, for a pandoc that turns some citations into text.

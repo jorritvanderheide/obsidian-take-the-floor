@@ -1,4 +1,4 @@
---- A note as slides, once citeproc has run. `slidesOf` in the core's
+--- A note as slides, once citeproc has run. `slidesOf` in this plugin's
 --- `src/core/slides.ts` has marked where each one ends, and this makes one
 --- `.slide` of each, in order, whatever is on it.
 ---
