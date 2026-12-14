@@ -30,8 +30,8 @@ import { withNotes, type Slide } from '../core/talk';
 import { confirm } from '../ui/confirm';
 import type { Context } from '../context';
 
-/** Where pandoc's path is set, for the core's message when pandoc isn't there. */
-const SETTINGS = 'Settings → Take the Floor';
+/** Where the settings are, for the core's messages about pandoc and the style. */
+export const SETTINGS = 'Settings → Take the Floor';
 
 /** What to say about a note whose properties aren't valid YAML. */
 export function brokenProperties(name: string): string {
@@ -63,7 +63,7 @@ export async function renderTalk(context: Context, file: TFile, asks: Asks = { m
 	}
 	if (bibliography !== null && !existsSync(bibliography)) throw new ExportError(missingBibliography(bibliography, 'present'));
 	const csl = settings.csl ? stylePath(settings.csl, home) : null;
-	if (csl && !existsSync(csl)) throw new ExportError(missingStyle(csl, 'Settings → Take the Floor'));
+	if (csl && !existsSync(csl)) throw new ExportError(missingStyle(csl, SETTINGS));
 
 	const pandoc = await pandocFor(settings.pandocPath, vault, SETTINGS);
 	// Every time, for a pandoc that turns some citations into text.

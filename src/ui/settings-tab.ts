@@ -6,8 +6,9 @@ import { remote } from 'electron';
 import { debounce, FileSystemAdapter, PluginSettingTab, type App, type Setting, type SettingDefinitionItem } from 'obsidian';
 import { bibEntries, installedStyles, isBibFile, keyPropertyStatus, missingBibliography, pandocFor, settingPath, styleChoices, stylePath, type Style, ANOTHER_STYLE } from 'obsidian-citation-core';
 import { allScreens } from '../commands/placement';
+import { SETTINGS } from '../commands/render';
 import { screenList, type Screen } from '../core/screens';
-import { loadSettings, type Settings } from '../core/settings';
+import { DEFAULT_SETTINGS, loadSettings, type Settings } from '../core/settings';
 import { sameFolder, templateFolderStatus, templatesIn } from '../core/templates';
 import type TakeTheFloor from '../main';
 
@@ -98,7 +99,7 @@ export class SettingsTab extends PluginSettingTab {
 	/** Pandoc and its version, or what's wrong: the setting a stranger most often gets wrong. */
 	private async pandoc(settings: Settings, vault: string): Promise<string> {
 		try {
-			const pandoc = await pandocFor(settings.pandocPath, vault, 'Settings → Take the Floor');
+			const pandoc = await pandocFor(settings.pandocPath, vault, SETTINGS);
 			return ` Found pandoc${pandoc.version ? ` ${pandoc.version}` : ''} at ${pandoc.executable}.${pandoc.notice ? ` ⚠ ${pandoc.notice}` : ''}`;
 		} catch (error) {
 			return ` ⚠ ${error instanceof Error ? error.message : String(error)}`;
@@ -199,7 +200,7 @@ export class SettingsTab extends PluginSettingTab {
 					{
 						name: 'Pandoc',
 						desc: "Take the Floor runs the pandoc you installed, from pandoc.org/installing. If you installed it, this can usually stay pandoc. If Take the Floor doesn't find it, give its full path, which also works for pandoc's zip file on a computer where you can't install programs." + this.status.pandoc,
-						control: { type: 'text', key: 'pandocPath', placeholder: 'pandoc' },
+						control: { type: 'text', key: 'pandocPath', placeholder: DEFAULT_SETTINGS.pandocPath },
 					},
 				],
 			},
@@ -222,7 +223,7 @@ export class SettingsTab extends PluginSettingTab {
 					{
 						name: 'Citation key property',
 						desc: 'The property that holds a paper note’s citation key. A link to a note with one cites that key, whatever the note is called. When Better BibTeX changes a key, the check before you present lists the link until the property has the new one. Paper Trail writes citekey.' + this.status.keyProperty,
-						control: { type: 'text', key: 'keyProperty', placeholder: 'citekey' },
+						control: { type: 'text', key: 'keyProperty', placeholder: DEFAULT_SETTINGS.keyProperty },
 					},
 				],
 			},
@@ -233,7 +234,7 @@ export class SettingsTab extends PluginSettingTab {
 					{
 						name: 'Template folder',
 						desc: 'Each CSS file in this folder is a template for your slides. It uses the same class names as a CSS snippet, like .take-the-floor-stage. A note with presentation: conference in its properties uses Conference.css.' + this.templateStatus(),
-						control: { type: 'folder', key: 'templateFolder', placeholder: 'Templates/Take the Floor' },
+						control: { type: 'folder', key: 'templateFolder', placeholder: DEFAULT_SETTINGS.templateFolder },
 					},
 				],
 			},
