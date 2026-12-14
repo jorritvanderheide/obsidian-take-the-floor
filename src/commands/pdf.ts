@@ -44,7 +44,14 @@ export async function exportPdf(context: Context, file: TFile): Promise<void> {
 	let fits: Fits;
 	try {
 		fits = await measured(slides, chosen.template);
-		await writeFile(output, await printed(slides, chosen.template));
+		const pdf = await printed(slides, chosen.template);
+		try {
+			await writeFile(output, pdf);
+		} catch (error) {
+			// Not a bug: another program has the file, or the folder can't be written to.
+			const why = error instanceof Error ? error.message : String(error);
+			throw new ExportError(`Take the Floor couldn't save ${basename(output)}. Close it if another program has it open, or pick another folder. (${why})`);
+		}
 	} finally {
 		progress.hide();
 	}

@@ -329,6 +329,13 @@ it only writes `Default.css`, when your template folder isn't there yet, and a t
 note's `presentation` property. Save the PDF somewhere else, and drag
 it in if you want it there.
 
+### "Take the Floor couldn't save …. Close it if another program has it open, or pick another folder. (…)"
+
+The PDF was made, and writing it to the file you picked failed. On Windows that's usually the old
+PDF still open in a reader, which locks the file. It can also be a folder you can't write to, or a
+full disk. What your system said is at the end, in brackets. Close the PDF, or export to another
+folder.
+
 ### Does the PDF have my notes in it?
 
 No. They're taken out before the slides are made.
