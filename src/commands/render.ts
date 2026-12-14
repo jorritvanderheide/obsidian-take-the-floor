@@ -15,6 +15,7 @@ import {
 	missingStyle,
 	nearKey,
 	noteStyle,
+	notBibFile,
 	pandocFor,
 	prepare,
 	runCheck,
@@ -59,7 +60,7 @@ export async function renderTalk(context: Context, file: TFile, asks: Asks = { m
 
 	const bibliography = settings.bibliography ? settingPath(settings.bibliography, vault, home) : null;
 	if (bibliography !== null && !isBibFile(bibliography)) {
-		throw new ExportError(`Take the Floor reads a .bib file, and ${basename(bibliography)} isn't one, so no link would become a citation. Point Settings → Take the Floor → Bibliography at Better BibTeX's .bib export.`);
+		throw new ExportError(notBibFile(basename(bibliography), 'Take the Floor'));
 	}
 	if (bibliography !== null && !existsSync(bibliography)) throw new ExportError(missingBibliography(bibliography, 'present'));
 	const csl = settings.csl ? stylePath(settings.csl, vault, home) : null;

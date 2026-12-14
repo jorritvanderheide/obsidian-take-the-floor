@@ -4,7 +4,7 @@ import { homedir } from 'os';
 import { basename, join } from 'path';
 import { remote } from 'electron';
 import { debounce, FileSystemAdapter, PluginSettingTab, type App, type Setting, type SettingDefinitionItem } from 'obsidian';
-import { bibEntries, installedStyles, isBibFile, keyPropertyStatus, missingBibliography, pandocFor, settingPath, styleChoices, stylePath, type Style, ANOTHER_STYLE } from 'obsidian-citation-core';
+import { bibEntries, installedStyles, isBibFile, keyPropertyStatus, missingBibliography, notBibFile, pandocFor, settingPath, styleChoices, stylePath, type Style, ANOTHER_STYLE } from 'obsidian-citation-core';
 import { allScreens } from '../commands/placement';
 import { SETTINGS } from '../commands/render';
 import { screenList, type Screen } from '../core/screens';
@@ -110,7 +110,7 @@ export class SettingsTab extends PluginSettingTab {
 	private async bibliography(settings: Settings, vault: string, home: string): Promise<string> {
 		if (settings.bibliography === '') return '';
 		const file = settingPath(settings.bibliography, vault, home);
-		if (!isBibFile(file)) return ` ⚠ Take the Floor reads a .bib file, and ${basename(file)} isn't one, so no link would become a citation. Point it at Better BibTeX's .bib export.`;
+		if (!isBibFile(file)) return ` ⚠ ${notBibFile(basename(file), 'Take the Floor', true)}`;
 		if (!existsSync(file)) return ` ⚠ ${missingBibliography(file, 'present')}`;
 		try {
 			const works = bibEntries(await readFile(file, 'utf8')).length;
