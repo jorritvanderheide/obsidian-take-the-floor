@@ -465,8 +465,8 @@ together nicely.
 
 ### 9.1 Due Credit
 
-[Due Credit](https://community.obsidian.md/plugins/due-credit) exports a note to Word, PDF,
-Markdown or LaTeX. It reads a note the same way Take the Floor does, with the same code. Its
+[Due Credit](https://community.obsidian.md/plugins/due-credit) exports a note to Word, PDF
+or Markdown. It reads a note the same way Take the Floor does, with the same code. Its
 **Insert citation** writes the links that Take the Floor shows as citations.
 
 Give both plugins the same **Bibliography** and **Citation style**. Your talk and your chapter then
