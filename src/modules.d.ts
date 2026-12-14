@@ -1,6 +1,7 @@
-// The core's filters and font, bundled as text and bytes by esbuild: see
-// `loader` in esbuild.config.mjs. Declared here because the core's own
-// declarations are not part of what this plugin imports from it.
+// The core's filters and font, and this plugin's `pandoc/slides.lua`, bundled
+// as text and bytes by esbuild: see `loader` in esbuild.config.mjs. Declared
+// here because the core's own declarations are not part of what this plugin
+// imports from it, and its source, fonts and all, is type-checked with it.
 declare module '*.lua' {
 	const source: string;
 	export default source;
