@@ -8,7 +8,7 @@ import { FileSystemAdapter, Notice, type TFile } from 'obsidian';
 import { ExportError, insideVault, withExtension } from 'obsidian-citation-core';
 import { fitMessage, type Fits, type Slide } from '../core/talk';
 import { urlsIn, type TemplateRules } from '../core/templates';
-import { applyTemplate, createStage, ditherImages, fontsLoaded, picturesLoaded, showOnStage, slidesFit, stageFit } from '../ui/stage';
+import { applyTemplate, createStage, fontsLoaded, picturesLoaded, putOnStage, slidesFit, stageFit } from '../ui/stage';
 import type { Context } from '../context';
 import { confirm } from '../ui/confirm';
 import { renderTalk } from './render';
@@ -72,9 +72,8 @@ async function printed(slides: Slide[], template: TemplateRules | null): Promise
 	try {
 		for (const slide of slides) {
 			const stage = createStage(sheets);
-			showOnStage(stage, slide.html);
-			// Before printing: a PDF keeps what's on the page at that moment.
-			await ditherImages(stage, false);
+			// Dithered before printing: a PDF keeps what's on the page at that moment.
+			await putOnStage(stage, slide.html, false);
 			await stageFit(stage);
 		}
 		// What a template loads itself, its pictures and fonts, is only drawn once it's there.

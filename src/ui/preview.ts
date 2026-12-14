@@ -2,7 +2,7 @@
 import { ItemView, TFile, type WorkspaceLeaf } from 'obsidian';
 import { fitMessage, fitsOf, type Fit, type Slide } from '../core/talk';
 import type { TemplateRules } from '../core/templates';
-import { applyTemplate, createFramedStage, ditherImages, fitStage, showOnStage, stageFit } from './stage';
+import { applyTemplate, createFramedStage, fitStage, putOnStage, stageFit } from './stage';
 
 export const PREVIEW_VIEW = 'take-the-floor-preview';
 
@@ -97,8 +97,7 @@ export class PreviewView extends ItemView {
 		this.frames = [];
 		const each: Fit[] = [];
 		for (const [index, { slide, caption, frame, stage }] of items.entries()) {
-			showOnStage(stage, slide.html);
-			void ditherImages(stage);
+			void putOnStage(stage, slide.html);
 			this.frames.push({ frame, stage });
 			const fit = await stageFit(stage);
 			each.push(fit);

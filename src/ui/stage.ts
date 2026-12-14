@@ -15,11 +15,26 @@ export function createStage(parent: HTMLElement): HTMLElement {
 	return stage;
 }
 
-export function showOnStage(stage: HTMLElement, html: string | null): void {
+/**
+ * A slide on a stage, null for none, with its images dithered, unless the stage
+ * shows it already, so a message or a measurement doesn't build the slide again
+ * in front of the room. The promise is the dithering, as `ditherImages` says.
+ */
+export function putOnStage(stage: HTMLElement, html: string | null, waitForSize = true): Promise<void> {
+	if (shown.get(stage) === html) return Promise.resolve();
+	showOnStage(stage, html);
+	return ditherImages(stage, waitForSize);
+}
+
+/** What each stage shows. */
+const shown = new WeakMap<HTMLElement, string | null>();
+
+function showOnStage(stage: HTMLElement, html: string | null): void {
 	for (const observer of waiting.get(stage) ?? []) observer.disconnect();
 	waiting.delete(stage);
 	stage.empty();
 	arranging.delete(stage);
+	shown.set(stage, html);
 	if (html === null) return;
 	stage.append(sanitizeHTMLToDom(html));
 	arranging.set(stage, arrange(stage));
@@ -114,7 +129,7 @@ const waiting = new WeakMap<HTMLElement, ResizeObserver[]>();
  * it is. `waitForSize` is false for a page being printed, which never gets
  * another layout.
  */
-export async function ditherImages(stage: HTMLElement, waitForSize = true): Promise<void> {
+async function ditherImages(stage: HTMLElement, waitForSize = true): Promise<void> {
 	const images = Array.from(stage.querySelectorAll('img')).filter((image) =>
 		wantsDither(image.win.getComputedStyle(image).getPropertyValue('--take-the-floor-dither'), image.alt),
 	);

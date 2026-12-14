@@ -2,7 +2,7 @@
 import { Component, ItemView, MarkdownRenderer, setIcon, type WorkspaceLeaf } from 'obsidian';
 import type { Presentation } from '../commands/presentation';
 import { clock, fitMessage, type Slide } from '../core/talk';
-import { applyTemplate, createFramedStage, createStage, ditherImages, fitStage, showOnStage, slidesFit } from './stage';
+import { applyTemplate, createFramedStage, createStage, fitStage, putOnStage, slidesFit } from './stage';
 
 export const SLIDESHOW_VIEW = 'take-the-floor-slideshow';
 export const NOTES_VIEW = 'take-the-floor-notes';
@@ -19,8 +19,6 @@ export class SlideshowView extends ItemView {
 	private stage: HTMLElement | null = null;
 	/** The slides last measured for fit: they change while the screen is blank. */
 	private measured: Slide[] | null = null;
-	/** What's on the stage, so a message or a measurement doesn't build the slide again in front of the room. */
-	private shown: string | null | undefined = undefined;
 	private stop: (() => void) | null = null;
 	private pointerTimer = 0;
 	private untemplate: () => void = () => undefined;
@@ -83,12 +81,7 @@ export class SlideshowView extends ItemView {
 		const slide = talk.slides[talk.index];
 		if (!this.room || !this.stage || !slide) return;
 		this.room.toggleClass('take-the-floor-blank', talk.blank);
-		const html = talk.blank ? null : slide.html;
-		if (html !== this.shown) {
-			this.shown = html;
-			showOnStage(this.stage, html);
-			void ditherImages(this.stage);
-		}
+		void putOnStage(this.stage, talk.blank ? null : slide.html);
 		void this.measure(talk);
 	}
 
@@ -111,8 +104,8 @@ export class NotesView extends ItemView {
 	private timer: HTMLElement | null = null;
 	private message: HTMLElement | null = null;
 	private warning: HTMLElement | null = null;
-	private now: { frame: HTMLElement; stage: HTMLElement; caption: HTMLElement; shown?: string | null } | null = null;
-	private next: { frame: HTMLElement; stage: HTMLElement; caption: HTMLElement; shown?: string | null } | null = null;
+	private now: { frame: HTMLElement; stage: HTMLElement; caption: HTMLElement } | null = null;
+	private next: { frame: HTMLElement; stage: HTMLElement; caption: HTMLElement } | null = null;
 	/** The notes on show, so they're only rendered again when they change. */
 	private shownNotes: string | null = null;
 	/** On the slide you're watching while the room sees nothing. */
@@ -214,19 +207,10 @@ export class NotesView extends ItemView {
 
 		const following = talk.slides[talk.index + 1];
 		// Still here while the room sees nothing, to watch your changes on.
-		if (this.now.shown !== slide.html) {
-			this.now.shown = slide.html;
-			showOnStage(this.now.stage, slide.html);
-			void ditherImages(this.now.stage);
-		}
+		void putOnStage(this.now.stage, slide.html);
 		this.now.caption.setText(talk.blank ? 'Hidden, so you can edit it. Press Esc to show it.' : 'On the screen');
 		this.hiddenMark?.toggle(talk.blank);
-		const next = following?.html ?? null;
-		if (this.next.shown !== next) {
-			this.next.shown = next;
-			showOnStage(this.next.stage, next);
-			void ditherImages(this.next.stage);
-		}
+		void putOnStage(this.next.stage, following?.html ?? null);
 		this.next.frame.toggleClass('take-the-floor-frame-end', following === undefined);
 		this.next.caption.setText(following === undefined ? 'That was the last slide' : 'Next');
 
