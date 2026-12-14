@@ -549,7 +549,7 @@ And outside your vault:
 
 - **The PDF:** Only the file you pick in the save dialog, never inside your vault.
 - **Temporary files:** Each time it makes slides, the files pandoc needs from Take the Floor (its
-  filters and a font), the note's properties, the citation keys of the paper notes it links to and
+  filters), the note's properties, the citation keys of the paper notes it links to and
   of your bibliography, the report of the check before a talk and pandoc's result go in a temporary
   folder. They're removed afterwards.
 

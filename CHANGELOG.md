@@ -7,6 +7,9 @@ What changed in each release of Take the Floor, newest first.
 - The list of screens to present on calls a screen without a name what Settings → Take the Floor
   calls it. Before, with Obsidian on a screen other than the first, the two could give the same
   screen different numbers.
+- A citation style saved as a path inside your vault, like `Styles/journal.csl`, is found there.
+  Before, Take the Floor looked for it in the folder Obsidian was started from, and said there was
+  no citation style at that path.
 
 ## 0.6.1
 

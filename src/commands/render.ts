@@ -62,7 +62,7 @@ export async function renderTalk(context: Context, file: TFile, asks: Asks = { m
 		throw new ExportError(`Take the Floor reads a .bib file, and ${basename(bibliography)} isn't one, so no link would become a citation. Point Settings → Take the Floor → Bibliography at Better BibTeX's .bib export.`);
 	}
 	if (bibliography !== null && !existsSync(bibliography)) throw new ExportError(missingBibliography(bibliography, 'present'));
-	const csl = settings.csl ? stylePath(settings.csl, home) : null;
+	const csl = settings.csl ? stylePath(settings.csl, vault, home) : null;
 	if (csl && !existsSync(csl)) throw new ExportError(missingStyle(csl, SETTINGS));
 
 	const pandoc = await pandocFor(settings.pandocPath, vault, SETTINGS);
@@ -119,7 +119,9 @@ export async function renderTalk(context: Context, file: TFile, asks: Asks = { m
 		}
 	}
 	const progress = asks.missing ? new Notice('Getting your slides ready…', 0) : null;
-	// One folder of pandoc's files for the check and the slides.
+	// One folder of pandoc's files for the check and the slides. Without Open
+	// Sans, which is for a PDF from LaTeX: the slides are HTML, and their PDF
+	// is printed from them.
 	let rendered: { warnings: string; html: string } | null;
 	try {
 		rendered = await withFiles({ ...prepared, bibliographyKeys: keys }, { 'slides.lua': slidesFilter }, async (files) => {
@@ -137,7 +139,7 @@ export async function renderTalk(context: Context, file: TFile, asks: Asks = { m
 			const output = join(files.folder, 'slideshow.html');
 			const warnings = await pandoc.run(slideArgs({ ...files, ...reading, slides: files['slides.lua'], csl, output }), prepared.markdown);
 			return { warnings, html: await readFile(output, 'utf8') };
-		});
+		}, { fonts: false });
 	} finally {
 		progress?.hide();
 	}
