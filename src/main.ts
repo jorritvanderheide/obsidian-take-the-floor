@@ -1,6 +1,6 @@
 import { remote } from 'electron';
 import { Notice, Plugin, TFile } from 'obsidian';
-import { ExportError } from 'obsidian-citation-core';
+import { ExportError, failureMessage } from 'obsidian-citation-core';
 import { exportPdf } from './commands/pdf';
 import { chooseScreen, Presentation } from './commands/presentation';
 import { renderTalk } from './commands/render';
@@ -228,7 +228,7 @@ export default class TakeTheFloor extends Plugin {
 	private attempt(done: Promise<void>) {
 		done.catch((error: unknown) => {
 			if (!(error instanceof ExportError)) console.error(error);
-			new Notice(error instanceof Error ? error.message : String(error), 0);
+			new Notice(failureMessage(error, 'Take the Floor'), 0);
 		});
 	}
 }

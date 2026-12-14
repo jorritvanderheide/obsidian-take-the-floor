@@ -10,6 +10,9 @@ What changed in each release of Take the Floor, newest first.
 - A citation style saved as a path inside your vault, like `Styles/journal.csl`, is found there.
   Before, Take the Floor looked for it in the folder Obsidian was started from, and said there was
   no citation style at that path.
+- When a command fails in a way Take the Floor doesn't expect, its message says that this is a bug
+  and asks you to open an issue, with what went wrong in brackets. Before, it showed only the
+  error itself, like "Cannot read properties of undefined".
 
 ## 0.6.1
 

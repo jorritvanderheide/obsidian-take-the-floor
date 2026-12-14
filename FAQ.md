@@ -8,6 +8,7 @@ Can't find your answer here? Please
 - [Slides](#slides)
 - [During a talk](#during-a-talk)
 - [The PDF](#the-pdf)
+- [Other](#other)
 
 ## Getting it to run
 
@@ -336,3 +337,12 @@ No. They're taken out before the slides are made.
 
 It uses the talk's template, as your slides do. With **No template**, it follows your theme. To change it,
 pick a light template, use a CSS snippet, or switch your theme before you export.
+
+## Other
+
+### "Take the Floor ran into something it didn't expect. This is a bug. Please open an issue, and say what you were doing. (…)"
+
+Take the Floor met an error nobody wrote a message for. It isn't something a setting can fix. Please
+[open an issue](https://github.com/jorritvanderheide/obsidian-take-the-floor/issues/new/choose) with the
+whole message, what you were doing, and your Take the Floor, Obsidian and pandoc versions. The text in
+brackets at the end helps most.
