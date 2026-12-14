@@ -2,7 +2,7 @@
 import { remote, type BrowserWindow } from 'electron';
 import { Notice, View, type App, type EventRef, type WorkspaceLeaf, type WorkspaceWindowInitData } from 'obsidian';
 import { inAWindow, screenGone, screensToOffer, screenToReturnTo, screenToUse, stillThere, type Screen } from '../core/screens';
-import { holdsKey, keyAction, moved, type Fits, type Slide } from '../core/talk';
+import { holdsKey, keyAction, moved, within, type Fits, type Slide } from '../core/talk';
 import type { TemplateRules } from '../core/templates';
 import { pickScreen } from '../ui/screen-picker';
 import { NOTES_VIEW, SLIDESHOW_VIEW } from '../ui/views';
@@ -367,7 +367,7 @@ export class Presentation {
 			const slides = await this.render();
 			if (mine !== this.latest || this.ended || slides === null) return;
 			this.slides = slides;
-			this.index = Math.min(this.index, slides.length - 1);
+			this.index = within(this.index, slides.length);
 			this.message = '';
 		} catch (error) {
 			if (mine !== this.latest || this.ended) return;

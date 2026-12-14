@@ -22,7 +22,17 @@ export function withNotes(slides: { html: string; closing: boolean }[], notes: s
 
 /** The slide `step` away from `index`, staying on the first and the last: a clicker pressed once too often does nothing. */
 export function moved(index: number, step: number, count: number): number {
-	return Math.max(0, Math.min(count - 1, index + step));
+	return within(index + step, count);
+}
+
+/** Slide `index` of `count`, or the last when there are fewer, as when a talk starts from a slide or its note got shorter. */
+export function within(index: number, count: number): number {
+	return Math.max(0, Math.min(count - 1, index));
+}
+
+/** Whether a talk that ended on slide `index` of `count` is worth going on from: not from the first, which is starting again, nor from the last. */
+export function endedEarly(index: number, count: number): boolean {
+	return index > 0 && index < count - 1;
 }
 
 /** How much a slide of `slide` pixels has to scale to fill `room` without leaving it, and where it starts so it stays centred. */

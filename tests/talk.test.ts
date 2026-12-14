@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clock, contentEnd, fit, fitMessage, fitOf, fitsOf, holdsKey, keyAction, isPresentation, moved, withNotes } from '../src/core/talk';
+import { clock, contentEnd, endedEarly, fit, fitMessage, fitOf, fitsOf, holdsKey, keyAction, isPresentation, moved, withNotes, within } from '../src/core/talk';
 
 describe('withNotes', () => {
 	const slide = (html: string, closing = false) => ({ html, closing });
@@ -33,6 +33,31 @@ describe('moved', () => {
 	it('stays on the first and the last', () => {
 		expect(moved(2, 1, 3)).toBe(2);
 		expect(moved(0, -1, 3)).toBe(0);
+	});
+});
+
+describe('within', () => {
+	it('keeps a slide that is there', () => {
+		expect(within(1, 3)).toBe(1);
+	});
+
+	it('is the last slide for one past the end, as when the note got shorter', () => {
+		expect(within(5, 3)).toBe(2);
+	});
+
+	it('is the first for none at all', () => {
+		expect(within(0, 0)).toBe(0);
+	});
+});
+
+describe('endedEarly', () => {
+	it('is a slide in the middle', () => {
+		expect(endedEarly(1, 3)).toBe(true);
+	});
+
+	it('is not the first, which is starting again, nor the last', () => {
+		expect(endedEarly(0, 3)).toBe(false);
+		expect(endedEarly(2, 3)).toBe(false);
 	});
 });
 

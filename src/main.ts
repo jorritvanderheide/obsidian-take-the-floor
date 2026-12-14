@@ -7,6 +7,7 @@ import { renderTalk } from './commands/render';
 import { templateOf } from './commands/template';
 import { loadSettings, type Settings } from './core/settings';
 import { slideAt } from './core/slides';
+import { endedEarly, within } from './core/talk';
 import { changesTemplates } from './core/templates';
 import { SettingsTab } from './ui/settings-tab';
 import { decorate, undecorate } from './ui/title-bar';
@@ -206,9 +207,9 @@ export default class TakeTheFloor extends Plugin {
 					this.presentation = null;
 					this.decorate();
 					// Ended before the last slide, perhaps by a stray Esc: going on from there is one click.
-					if (!this.unloaded && talk.index > 0 && talk.index < talk.slides.length - 1) this.offerToGoOn(file, talk.index);
+					if (!this.unloaded && endedEarly(talk.index, talk.slides.length)) this.offerToGoOn(file, talk.index);
 				});
-				talk.index = Math.min(start, slides.length - 1);
+				talk.index = within(start, slides.length);
 				this.presentation = talk;
 				this.decorate();
 				try {
