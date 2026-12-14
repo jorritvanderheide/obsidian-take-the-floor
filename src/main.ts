@@ -66,16 +66,19 @@ export default class TakeTheFloor extends Plugin {
 			}
 		});
 
-		this.addCommand({
-			id: 'present',
-			name: 'Present',
-			checkCallback: (checking) => {
-				const file = this.app.workspace.getActiveFile();
-				if (file?.extension !== 'md' || this.presentation !== null) return false;
-				if (!checking) this.present(file);
-				return true;
-			},
-		});
+		/** A command on the note you're in, and with `duringTalk` false only while no talk is running. */
+		const onNote = (id: string, name: string, run: (file: TFile) => void, duringTalk = true) =>
+			this.addCommand({
+				id,
+				name,
+				checkCallback: (checking) => {
+					const file = this.app.workspace.getActiveFile();
+					if (file?.extension !== 'md' || (!duringTalk && this.presentation !== null)) return false;
+					if (!checking) run(file);
+					return true;
+				},
+			});
+		onNote('present', 'Present', (file) => this.present(file), false);
 		// From the slide the cursor is in: rehearsing slide 23 doesn't take 22 clicks.
 		this.addCommand({
 			id: 'present-from-here',
@@ -97,26 +100,8 @@ export default class TakeTheFloor extends Plugin {
 					return true;
 				},
 			});
-		this.addCommand({
-			id: 'preview',
-			name: 'Preview slides',
-			checkCallback: (checking) => {
-				const file = this.app.workspace.getActiveFile();
-				if (file?.extension !== 'md') return false;
-				if (!checking) this.attempt(this.preview(file));
-				return true;
-			},
-		});
-		this.addCommand({
-			id: 'export-pdf',
-			name: 'Export slides to PDF',
-			checkCallback: (checking) => {
-				const file = this.app.workspace.getActiveFile();
-				if (file?.extension !== 'md') return false;
-				if (!checking) this.attempt(exportPdf(this, file));
-				return true;
-			},
-		});
+		onNote('preview', 'Preview slides', (file) => this.attempt(this.preview(file)));
+		onNote('export-pdf', 'Export slides to PDF', (file) => this.attempt(exportPdf(this, file)));
 		during('next-slide', 'Next slide', (talk) => talk.move(1));
 		during('previous-slide', 'Previous slide', (talk) => talk.move(-1));
 		during('blank', 'Hide or show the slides', (talk) => talk.toggleBlank());
