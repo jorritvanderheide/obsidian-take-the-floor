@@ -11,9 +11,9 @@ import {
 	isBibFile,
 	lineBreaks,
 	lostCitations,
+	lostDialog,
 	missingBibliography,
 	missingStyle,
-	nearKey,
 	noteStyle,
 	notBibFile,
 	pandocFor,
@@ -22,7 +22,8 @@ import {
 	settingPath,
 	stylePath,
 	withFiles,
-	type Lost,
+	type LostDialog,
+	type Said,
 	type Vault,
 } from 'obsidian-citation-core';
 import slidesFilter from '../../pandoc/slides.lua';
@@ -43,8 +44,8 @@ export function brokenProperties(name: string): string {
 export interface Asks {
 	/** Whether to list citations about to be lost, and to pass on what pandoc says. */
 	missing: boolean;
-	/** The button that goes ahead with lost citations. */
-	anyway?: string;
+	/** What going ahead with lost citations does, for its button, "Present anyway". */
+	verb?: string;
 }
 
 /**
@@ -130,11 +131,10 @@ export async function renderTalk(context: Context, file: TFile, asks: Asks = { m
 			// reports them. Asked for only when they're worth a word.
 			if (asks.missing && bibliography !== null) {
 				const report = await runCheck(pandoc, checkArgs({ ...files, ...reading, extra: [], output: files.checked }), prepared.markdown, files.checked);
-				const lost = lostCitations(report, prepared.linkOf);
-				const count = lost.papers.length + lost.unresolved.length;
-				if (count > 0) {
+				const dialog = lostDialog(lostCitations(report, prepared.linkOf), report.keys, basename(bibliography), { verb: asks.verb ?? 'Present', shows: 'show' });
+				if (dialog !== null) {
 					progress?.hide();
-					if (!(await confirmMissing(context, lost, count, report.keys, basename(bibliography), asks.anyway ?? 'Present anyway'))) return null;
+					if (!(await confirmMissing(context, dialog))) return null;
 				}
 			}
 			const output = join(files.folder, 'slideshow.html');
@@ -157,49 +157,25 @@ export async function renderTalk(context: Context, file: TFile, asks: Asks = { m
 	return slides;
 }
 
-/** The citations about to be lost, each with the key it most likely became, and a way to go on anyway. */
-function confirmMissing(context: Context, missing: Lost, count: number, keys: string[], bib: string, anyway: string): Promise<boolean> {
-	const one = (list: string[]) => list.length === 1;
-	const list = (el: HTMLElement, missingKeys: string[]) => {
-		const ul = el.createEl('ul');
-		for (const key of missingKeys) {
-			const li = ul.createEl('li');
-			li.createEl('code', { text: key });
-			const near = nearKey(key, keys);
-			if (near !== null) {
-				li.appendText(' (did you mean ');
-				li.createEl('code', { text: near });
-				li.appendText('?)');
-			}
+/** The citations about to be lost, as the core's `lostDialog` words them, and a way to go on anyway. */
+function confirmMissing(context: Context, dialog: LostDialog): Promise<boolean> {
+	const said = (el: HTMLElement, parts: Said[]) => {
+		for (const part of parts) {
+			if (typeof part === 'string') el.appendText(part);
+			else el.createEl('code', { text: part.code });
 		}
 	};
 	return confirm(
 		context.app,
-		count === 1 ? "A link isn't in the bibliography" : `${count} links aren't in the bibliography`,
+		dialog.title,
 		(el) => {
-			if (missing.papers.length > 0) {
-				el.createEl('p', {
-					text: one(missing.papers)
-						? `This links to a paper that ${bib} doesn't have, so it'll show as plain text instead of a citation:`
-						: `These link to papers that ${bib} doesn't have, so they'll show as plain text instead of citations:`,
-				});
-				list(el, missing.papers);
-				el.createEl('p', {
-					text: "Usually Better BibTeX changed the key, or its auto-export hasn't run since you added the paper.",
-				});
-			}
-			if (missing.unresolved.length > 0) {
-				el.createEl('p', {
-					text: one(missing.unresolved)
-						? `This doesn't link to a note, and ${bib} has no key by its name either. It'll show as plain text:`
-						: `These don't link to a note, and ${bib} has no keys by their names either. They'll show as plain text:`,
-				});
-				list(el, missing.unresolved);
-				el.createEl('p', {
-					text: "A paper you cited by its key before Better BibTeX's auto-export added it ends up here. So does a link to a note you haven't written yet, when its name is one word.",
-				});
+			for (const section of dialog.sections) {
+				el.createEl('p', { text: section.says });
+				const ul = el.createEl('ul');
+				for (const item of section.items) said(ul.createEl('li'), item);
+				el.createEl('p', { text: section.why });
 			}
 		},
-		anyway,
+		dialog.button,
 	);
 }

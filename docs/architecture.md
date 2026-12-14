@@ -55,7 +55,7 @@ Obsidian and decide nothing.
    (`bibEntries`) and hands them to the filter through `withFiles`, since Lua opens a file by its bytes and on
    Windows can miss one under a user folder like Jörg's. For Present and Export to PDF with a bibliography set,
    pandoc first runs the check (`checkArgs`, `runCheck`), `lostCitations` sorts what it reports, and the dialog
-   lists it, each missing key with its `nearKey`. The preview and a talk that remakes its slides skip the check
+   lists it in the core's words (`lostDialog`), each missing key with its `nearKey`. The preview and a talk that remakes its slides skip the check
    (`Asks.missing`). Then pandoc runs with `slideArgs`, in the same temporary folder.
 3. `withNotes` pairs pandoc's slides with the notes. If the counts differ it stops, because a note would show
    over the wrong slide.
