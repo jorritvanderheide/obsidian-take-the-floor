@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { slideAt, slideMetadata, slidesOf } from '../src/core/slides';
+import { slideArgs, slideAt, slideMetadata, slidesOf } from '../src/core/slides';
 
 const BREAK = '\n\n::: {.slide-break}\n:::\n\n';
 
@@ -125,6 +125,24 @@ describe('slideMetadata', () => {
 		expect(slideMetadata({ tags: ['secret'], author: 'A', lang: 'nl' }, 'T', 'n', false)).toEqual({ title: 'T', 'reference-section-title': 'References', lang: 'nl' });
 		expect(slideMetadata(null, null, 'n', true)['reference-section-title']).toBe('Bibliography');
 		expect(slideMetadata({ 'reference-section-title': 'Bronnen' }, null, 'n', true)['reference-section-title']).toBe('Bronnen');
+	});
+});
+
+describe('slideArgs', () => {
+	const run = { obsidian: 'o.lua', filter: 'f.lua', metadata: 'm.json', bibliography: 'b.bib', resourcePath: '.', hardLineBreaks: false, afterCiteproc: 'a.lua', slides: 's.lua', csl: null, output: 'out.html' };
+
+	it('makes the slides out of what citeproc wrote, after its paths are cleared', () => {
+		const args = slideArgs(run);
+		const at = (arg: string) => args.indexOf(arg);
+		expect(at('--lua-filter=f.lua')).toBeLessThan(at('--citeproc'));
+		expect(at('--citeproc')).toBeLessThan(at('--lua-filter=a.lua'));
+		expect(at('--lua-filter=a.lua')).toBeLessThan(at('--lua-filter=s.lua'));
+		expect(args.at(-1)).toBe('--output=out.html');
+	});
+
+	it('passes a style only when there is one', () => {
+		expect(slideArgs(run).some((arg) => arg.startsWith('--csl'))).toBe(false);
+		expect(slideArgs({ ...run, csl: 'apa.csl' })).toContain('--csl=apa.csl');
 	});
 });
 

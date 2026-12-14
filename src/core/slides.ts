@@ -2,7 +2,7 @@
 // metadata a talk gets, and pandoc's arguments for it. What is code and what
 // is a comment are the core's rules (`segments`, `splitComments`), so a
 // slide breaks where the rest of the core reads the note the same way.
-import { readingArgs, segments, splitComments, splitFrontmatter, type Reading } from 'obsidian-citation-core';
+import { citingArgs, readingArgs, segments, splitComments, splitFrontmatter, type Reading } from 'obsidian-citation-core';
 
 /** What takes the place of a break for pandoc, which `slides.lua` splits the note at. */
 const SLIDE_BREAK = '::: {.slide-break}\n:::';
@@ -163,9 +163,9 @@ export interface SlideRun extends Reading {
 
 /**
  * Pandoc's arguments for a note read as slides, from `slidesOf`. The note is
- * read as every plugin reads it (the core's `readingArgs`), and so are its
- * citations; then `slides.lua` makes each slide, and its foot, out of what
- * citeproc wrote.
+ * read as every plugin reads it (the core's `readingArgs`), and its citations
+ * formatted the same way (`citingArgs`); then `slides.lua` makes each slide,
+ * and its foot, out of what citeproc wrote.
  *
  * - The writer is `html5`, which keeps math as math: the core's
  *   `obsidian.lua` writes it as code for `html`, a post, because a site draws
@@ -173,9 +173,5 @@ export interface SlideRun extends Reading {
  * - No template: the slides show in a window of their own.
  */
 export function slideArgs(run: SlideRun): string[] {
-	const args = readingArgs(run);
-	args.push('--to=html5', '--wrap=none', '--citeproc', `--lua-filter=${run.afterCiteproc}`, `--lua-filter=${run.slides}`);
-	if (run.csl) args.push(`--csl=${run.csl}`);
-	args.push(`--output=${run.output}`);
-	return args;
+	return [...readingArgs(run), '--to=html5', '--wrap=none', ...citingArgs(run), `--lua-filter=${run.slides}`, `--output=${run.output}`];
 }
