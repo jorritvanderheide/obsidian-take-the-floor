@@ -13,6 +13,9 @@ What changed in each release of Take the Floor, newest first.
 - When a command fails in a way Take the Floor doesn't expect, its message says that this is a bug
   and asks you to open an issue, with what went wrong in brackets. Before, it showed only the
   error itself, like "Cannot read properties of undefined".
+- Your slides have what you just typed in a note that's open in another tab, as when you right-click
+  it in the file list or click into the preview. Before, only the tab you were in counted, and the
+  slides could miss the last couple of seconds of typing.
 
 ## 0.6.1
 

@@ -52,7 +52,7 @@ Obsidian and decide nothing.
    (`isBibFile`) or isn't there, and on a style that isn't there, and finds pandoc (`pandocFor`), which stops
    when there's none or it's too old. `slidesOf` takes the speaker notes out and marks the breaks, and `prepare`
    reads the rest, with the talk's metadata from `slideMetadata`. Take the Floor reads the `.bib`'s keys itself
-   (`bibEntries`) and hands them to the filter through `withFiles`, since Lua opens a file by its bytes and on
+   (`bibliographyKeys`) and hands them to the filter through `withFiles`, since Lua opens a file by its bytes and on
    Windows can miss one under a user folder like Jörg's. For Present and Export to PDF with a bibliography set,
    pandoc first runs the check (`checkArgs`, `runCheck`), `lostCitations` sorts what it reports, and the dialog
    lists it in the core's words (`lostDialog`), each missing key with its `nearKey`. The preview and a talk that remakes its slides skip the check

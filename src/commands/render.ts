@@ -2,22 +2,24 @@
 import { existsSync } from 'fs';
 import { readFile } from 'fs/promises';
 import { homedir } from 'os';
-import path, { basename, dirname, join } from 'path';
-import { FileSystemAdapter, MarkdownView, Notice, parseYaml, type TFile } from 'obsidian';
+import { basename, join } from 'path';
+import { FileSystemAdapter, Notice, parseYaml, type TFile } from 'obsidian';
 import {
-	bibEntries,
+	bibliographyKeys,
 	checkArgs,
 	ExportError,
+	hardLineBreaks,
 	isBibFile,
-	lineBreaks,
 	lostCitations,
 	lostDialog,
 	missingBibliography,
 	missingStyle,
 	noteStyle,
 	notBibFile,
+	noteText,
 	pandocFor,
 	prepare,
+	resourcePath,
 	runCheck,
 	settingPath,
 	stylePath,
@@ -73,9 +75,7 @@ export async function renderTalk(context: Context, file: TFile, asks: Asks = { m
 
 	// The editor rather than the file when the note is open, since the file can
 	// be a couple of seconds behind what you just typed.
-	const view = app.workspace.getActiveViewOfType(MarkdownView);
-	const text = view?.file === file ? view.editor.getValue() : await app.vault.read(file);
-	const deck = slidesOf(text);
+	const deck = slidesOf(await noteText(app, file));
 	const lookup: Vault = {
 		resolve: (linkpath) => {
 			const dest = app.metadataCache.getFirstLinkpathDest(linkpath, file.path);
@@ -99,27 +99,10 @@ export async function renderTalk(context: Context, file: TFile, asks: Asks = { m
 		metadata: (frontmatter, title) => slideMetadata(frontmatter, title, file.basename, notes),
 	});
 
-	let appConfig: unknown = null;
-	try {
-		appConfig = JSON.parse(await adapter.read(`${app.vault.configDir}/app.json`));
-	} catch {
-		// No app.json, or one that does not parse: Obsidian's defaults.
-	}
-	const reading = {
-		bibliography,
-		resourcePath: [vault, dirname(adapter.getFullPath(file.path))].join(path.delimiter),
-		hardLineBreaks: lineBreaks(appConfig),
-	};
+	const reading = { bibliography, resourcePath: resourcePath(adapter, file), hardLineBreaks: await hardLineBreaks(app) };
 	// The keys, for the filter, read here: in Lua it would open the file by its
 	// bytes, which on Windows can miss one under a user folder like Jörg's.
-	let keys: string[] | undefined;
-	if (bibliography !== null) {
-		try {
-			keys = bibEntries(await readFile(bibliography, 'utf8')).map((entry) => entry.key);
-		} catch {
-			throw new ExportError(`Take the Floor couldn't read the bibliography at ${bibliography}. Check that the file is there and that you can open it.`);
-		}
-	}
+	const keys = await bibliographyKeys(bibliography === null ? [] : [bibliography], 'Take the Floor');
 	const progress = asks.missing ? new Notice('Getting your slides ready…', 0) : null;
 	// One folder of pandoc's files for the check and the slides. Without Open
 	// Sans, which is for a PDF from LaTeX: the slides are HTML, and their PDF

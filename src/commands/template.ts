@@ -1,7 +1,7 @@
 // Which template a note's slides use, and its CSS, read before any window opens.
 import { readFile } from 'fs/promises';
-import { FileSystemAdapter, MarkdownView, normalizePath, parseYaml, Platform, type App, type TFile } from 'obsidian';
-import { ExportError, splitFrontmatter } from 'obsidian-citation-core';
+import { FileSystemAdapter, normalizePath, parseYaml, Platform, type App, type TFile } from 'obsidian';
+import { ExportError, noteText, splitFrontmatter } from 'obsidian-citation-core';
 import { absoluteUrls, DEFAULT_TEMPLATE, folderAddress, hiddenFolder, missingTemplate, templateFor, THEME, writtenName, templatesIn, type Template, type TemplateRules } from '../core/templates';
 import { pickTemplate } from '../ui/template-picker';
 import { brokenProperties } from './render';
@@ -59,9 +59,7 @@ async function seed(app: App, folder: string): Promise<void> {
  * where the properties are.
  */
 async function propertiesOf(app: App, file: TFile): Promise<Record<string, unknown> | null> {
-	const view = app.workspace.getActiveViewOfType(MarkdownView);
-	const text = view?.file === file ? view.editor.getValue() : await app.vault.read(file);
-	const { yaml } = splitFrontmatter(text);
+	const { yaml } = splitFrontmatter(await noteText(app, file));
 	if (yaml === null) return {};
 	try {
 		const parsed: unknown = parseYaml(yaml);
