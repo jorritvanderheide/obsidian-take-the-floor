@@ -1,5 +1,6 @@
 // A tab with every slide of a note, as you write it.
 import { ItemView, TFile, type WorkspaceLeaf } from 'obsidian';
+import { ExportError, failureMessage } from 'obsidian-citation-core';
 import { fitMessage, fitsOf, type Fit, type Slide } from '../core/talk';
 import type { TemplateRules } from '../core/templates';
 import { applyTemplate, createFramedStage, fitStage, putOnStage, stageFit } from './stage';
@@ -72,7 +73,8 @@ export class PreviewView extends ItemView {
 		} catch (error) {
 			if (mine !== this.latest) return;
 			// What's there stays, so a mistake halfway through a line doesn't empty the tab.
-			this.message.setText(error instanceof Error ? error.message : String(error));
+			if (!(error instanceof ExportError)) console.error(error);
+			this.message.setText(failureMessage(error, 'Take the Floor'));
 			this.message.show();
 			return;
 		}
