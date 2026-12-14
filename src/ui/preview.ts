@@ -55,7 +55,6 @@ export class PreviewView extends ItemView {
 				this.waiting = window.setTimeout(() => void this.refresh(), SETTLE);
 			}),
 		);
-		await Promise.resolve();
 	}
 
 	/** Show this note's slides. */
@@ -126,6 +125,5 @@ export class PreviewView extends ItemView {
 		// A render still on its way is dropped, so it can't put a template back on.
 		this.latest++;
 		this.untemplate();
-		await Promise.resolve();
 	}
 }

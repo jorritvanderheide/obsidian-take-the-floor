@@ -65,7 +65,6 @@ export class SlideshowView extends ItemView {
 		this.onResize();
 		// Not waited for: a slow image from the web mustn't hold back the rest of the talk.
 		void this.measure(talk);
-		await Promise.resolve();
 	}
 
 	/** Here, in the window that shows them, so with its fonts and sizes. */
@@ -95,7 +94,6 @@ export class SlideshowView extends ItemView {
 		this.untemplate();
 		this.around?.remove();
 		this.current()?.end();
-		await Promise.resolve();
 	}
 }
 
@@ -236,6 +234,5 @@ export class NotesView extends ItemView {
 		this.stop?.();
 		this.untemplate();
 		this.current()?.end();
-		await Promise.resolve();
 	}
 }

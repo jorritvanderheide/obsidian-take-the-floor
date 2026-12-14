@@ -38,8 +38,6 @@ export async function chooseScreen(app: App, yours: string[]): Promise<{ places:
 	return screen === null ? null : { places, screen };
 }
 
-
-
 const moveFailed = (error: unknown) =>
 	`Take the Floor couldn't move the slideshow to the other screen, so it stays in a window here. Drag it across, and press F to make it fill the screen. (${error instanceof Error ? error.message : String(error)})`;
 

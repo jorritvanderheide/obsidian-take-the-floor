@@ -92,7 +92,6 @@ function electronPlaces(): Places {
 		others: displays.map((display, index) => electronScreen(display, index + 2)),
 		opening: async (screen) => {
 			const display = displays.find((each) => String(each.id) === screen.id);
-			await Promise.resolve();
 			return display && { x: display.bounds.x, y: display.bounds.y, size: { width: display.bounds.width, height: display.bounds.height } };
 		},
 		place: async (slideshow, screen) => {
@@ -100,11 +99,9 @@ function electronPlaces(): Places {
 			if (!display) return;
 			slideshow.setBounds(display.bounds);
 			slideshow.setFullScreen(true);
-			await Promise.resolve();
 		},
 		home: async () => {
 			main.focus();
-			await Promise.resolve();
 		},
 		lost: () => Promise.resolve(),
 	};

@@ -182,7 +182,6 @@ export class SettingsTab extends PluginSettingTab {
 		};
 	}
 
-
 	/** Which templates the folder holds, so you can see a file was found. */
 	private templateStatus(): string {
 		const folder = this.plugin.settings.templateFolder;
