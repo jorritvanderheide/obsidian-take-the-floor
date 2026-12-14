@@ -103,6 +103,22 @@ export function electronScreen(display: { id: number; label: string; bounds: { w
 	return { id: String(display.id), label: display.label || `Screen ${number} (${size})`, key: display.label };
 }
 
+type Display = Parameters<typeof electronScreen>[0];
+
+/** Every screen Electron reports, numbered by its place among them. */
+export function electronScreens(displays: Display[]): Screen[] {
+	return displays.map((display, index) => electronScreen(display, index + 1));
+}
+
+/**
+ * Every screen but the one Obsidian is on, `here`. Each keeps the number it
+ * has among all of them, so the picker calls a screen what the settings tab
+ * calls it, wherever Obsidian's own screen is in the list.
+ */
+export function otherDisplays(displays: Display[], here: number): Screen[] {
+	return electronScreens(displays).filter((screen) => screen.id !== String(here));
+}
+
 /** Every screen that's switched on but the one `home` is on, or all of them when that's not known. */
 export function otherOutputs(outputs: Record<string, NiriOutput>, workspaces: NiriWorkspace[], home: NiriWindow | null): Screen[] {
 	const here = workspaces.find((workspace) => workspace.id === home?.workspace_id)?.output ?? null;

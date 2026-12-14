@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inAWindow, screenGone, electronScreen, niriScreen, niriScreens, otherOutputs, placeAbove, placing, screenList, screensToOffer, screenToReturnTo, screenToUse, stillThere, windowTitled, type NiriOutput, type NiriWindow } from '../src/core/screens';
+import { inAWindow, screenGone, electronScreen, niriScreen, niriScreens, otherDisplays, otherOutputs, placeAbove, placing, screenList, screensToOffer, screenToReturnTo, screenToUse, stillThere, windowTitled, type NiriOutput, type NiriWindow } from '../src/core/screens';
 
 const window = (id: number, title: string, focused = false): NiriWindow => ({ id, title, workspace_id: id * 10, is_focused: focused });
 
@@ -216,6 +216,20 @@ describe('electronScreen', () => {
 	it('can\u2019t remember one without a name, which only its size would tell apart', () => {
 		const bounds = { width: 1920, height: 1080 };
 		expect(electronScreen({ id: 8, label: '', bounds }, 3)).toEqual({ id: '8', label: 'Screen 3 (1920×1080)', key: '' });
+	});
+});
+
+describe('otherDisplays', () => {
+	const bounds = { width: 1920, height: 1080 };
+	const displays = [
+		{ id: 1, label: '', bounds },
+		{ id: 2, label: '', bounds },
+		{ id: 3, label: '', bounds },
+	];
+
+	// With Obsidian on the second screen, the first is still Screen 1, as the settings tab says.
+	it('numbers each screen by its place among all of them, wherever Obsidian is', () => {
+		expect(otherDisplays(displays, 2).map((screen) => screen.label)).toEqual(['Screen 1 (1920×1080)', 'Screen 3 (1920×1080)']);
 	});
 });
 

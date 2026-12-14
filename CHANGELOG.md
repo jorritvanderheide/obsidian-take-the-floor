@@ -2,6 +2,12 @@
 
 What changed in each release of Take the Floor, newest first.
 
+## Unreleased
+
+- The list of screens to present on calls a screen without a name what Settings → Take the Floor
+  calls it. Before, with Obsidian on a screen other than the first, the two could give the same
+  screen different numbers.
+
 ## 0.6.1
 
 - On Linux, **Export to PDF** asks before it replaces a PDF when you typed the name

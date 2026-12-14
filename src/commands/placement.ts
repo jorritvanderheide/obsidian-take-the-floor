@@ -3,7 +3,7 @@
 import { execFile } from 'child_process';
 import { remote, type BrowserWindow } from 'electron';
 import type { WorkspaceWindowInitData } from 'obsidian';
-import { electronScreen, niriScreens, otherOutputs, placeAbove, placing, windowTitled, type NiriOutput, type NiriWindow, type NiriWorkspace, type Screen } from '../core/screens';
+import { electronScreens, niriScreens, otherOutputs, otherDisplays, placeAbove, placing, windowTitled, type NiriOutput, type NiriWindow, type NiriWorkspace, type Screen } from '../core/screens';
 
 /** How long the compositor has to say it has a window that was just opened. */
 const FIND_TRIES = 30;
@@ -87,9 +87,10 @@ async function niriPlaces(): Promise<Places> {
 function electronPlaces(): Places {
 	const main = remote.getCurrentWindow();
 	const here = remote.screen.getDisplayMatching(main.getBounds()).id;
-	const displays = remote.screen.getAllDisplays().filter((display) => display.id !== here);
+	const all = remote.screen.getAllDisplays();
+	const displays = all.filter((display) => display.id !== here);
 	return {
-		others: displays.map((display, index) => electronScreen(display, index + 2)),
+		others: otherDisplays(all, here),
 		opening: async (screen) => {
 			const display = displays.find((each) => String(each.id) === screen.id);
 			return display && { x: display.bounds.x, y: display.bounds.y, size: { width: display.bounds.width, height: display.bounds.height } };
@@ -114,7 +115,7 @@ function electronPlaces(): Places {
  */
 export async function allScreens(): Promise<Screen[]> {
 	if (process.env.NIRI_SOCKET) return niriScreens(await niriJson<Record<string, NiriOutput>>('outputs'));
-	return remote.screen.getAllDisplays().map((display, index) => electronScreen(display, index + 1));
+	return electronScreens(remote.screen.getAllDisplays());
 }
 
 /** The places the slideshow can go here, or null when only you can move it. */
