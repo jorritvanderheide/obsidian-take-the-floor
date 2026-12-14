@@ -1,10 +1,9 @@
 import { existsSync } from 'fs';
 import { readFile } from 'fs/promises';
 import { homedir } from 'os';
-import { basename, join } from 'path';
 import { remote } from 'electron';
 import { debounce, FileSystemAdapter, PluginSettingTab, type App, type Setting, type SettingDefinitionItem } from 'obsidian';
-import { bibEntries, installedStyles, isBibFile, keyPropertyStatus, missingBibliography, notBibFile, pandocFor, settingPath, styleChoices, stylePath, type Style, ANOTHER_STYLE } from 'obsidian-citation-core';
+import { bibliographyStatus, installedStyles, keyPropertyStatus, pandocFor, pandocStatus, settingPath, styleChoices, styleStatus, type Style, ANOTHER_STYLE } from 'obsidian-citation-core';
 import { allScreens } from '../commands/placement';
 import { SETTINGS } from '../commands/render';
 import { screenList, type Screen } from '../core/screens';
@@ -99,25 +98,16 @@ export class SettingsTab extends PluginSettingTab {
 	/** Pandoc and its version, or what's wrong: the setting a stranger most often gets wrong. */
 	private async pandoc(settings: Settings, vault: string): Promise<string> {
 		try {
-			const pandoc = await pandocFor(settings.pandocPath, vault, SETTINGS);
-			return ` Found pandoc${pandoc.version ? ` ${pandoc.version}` : ''} at ${pandoc.executable}.${pandoc.notice ? ` ⚠ ${pandoc.notice}` : ''}`;
+			return pandocStatus(await pandocFor(settings.pandocPath, vault, SETTINGS));
 		} catch (error) {
-			return ` ⚠ ${error instanceof Error ? error.message : String(error)}`;
+			return pandocStatus({ error });
 		}
 	}
 
 	/** What's wrong with the bibliography, or how many works it holds, so you know it's the right one. */
 	private async bibliography(settings: Settings, vault: string, home: string): Promise<string> {
 		if (settings.bibliography === '') return '';
-		const file = settingPath(settings.bibliography, vault, home);
-		if (!isBibFile(file)) return ` ⚠ ${notBibFile(basename(file), 'Take the Floor', true)}`;
-		if (!existsSync(file)) return ` ⚠ ${missingBibliography(file, 'present')}`;
-		try {
-			const works = bibEntries(await readFile(file, 'utf8')).length;
-			return works === 0 ? ` ⚠ There's nothing to cite in ${file} yet.` : ` Found ${works} ${works === 1 ? 'work' : 'works'} in it.`;
-		} catch {
-			return ` ⚠ Take the Floor couldn't read ${file}. Check that you can open it.`;
-		}
+		return bibliographyStatus(settingPath(settings.bibliography, vault, home), 'Take the Floor', 'present', existsSync, (path) => readFile(path, 'utf8'));
 	}
 
 	private keyProperty(property: string): string {
@@ -125,11 +115,7 @@ export class SettingsTab extends PluginSettingTab {
 	}
 
 	private csl(value: string, vault: string, home: string, styles: Style[]): string {
-		// Said plainly: pandoc's own style is a fine answer, and needs no styles.
-		const none = styles.length === 0 ? ` Zotero's styles folder, ${join(home, 'Zotero', 'styles')}, has no styles. Install a style in Zotero, or choose Another .csl file… to pick one.` : '';
-		if (value === '') return none;
-		const file = stylePath(value, vault, home);
-		return existsSync(file) ? '' : ` ⚠ There's no citation style at ${file}.`;
+		return styleStatus(value, vault, home, styles.length > 0, existsSync);
 	}
 
 	/** Ask again which screens are on, and build the tab with them. A failure lists only the screens marked before. */
