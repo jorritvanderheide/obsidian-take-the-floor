@@ -269,7 +269,7 @@ export async function fontsLoaded(el: HTMLElement): Promise<void> {
 	const doc = el.doc;
 	// A font that didn't come a moment ago won't now: a PDF of forty slides doesn't wait forty times.
 	if (Date.now() - (gaveUpOn.get(doc) ?? 0) < FONT_GIVE_UP) return;
-	const loaded = await Promise.race([doc.fonts.ready.then(() => true), new Promise<false>((resolve) => window.setTimeout(() => resolve(false), FONT_WAIT))]);
+	const loaded = await doneWithin(doc.fonts.ready, FONT_WAIT);
 	if (!loaded) gaveUpOn.set(doc, Date.now());
 }
 
@@ -283,16 +283,17 @@ const gaveUpOn = new WeakMap<Document, number>();
  * a slide's background is in the PDF. At most a few seconds, like the fonts.
  */
 export async function picturesLoaded(urls: string[]): Promise<void> {
-	const each = urls.map(
-		(url) =>
-			new Promise<void>((resolve) => {
-				const picture = new Image();
-				picture.addEventListener('load', () => resolve(), { once: true });
-				picture.addEventListener('error', () => resolve(), { once: true });
-				picture.src = url;
-			}),
-	);
-	await Promise.race([Promise.all(each), new Promise((resolve) => window.setTimeout(resolve, FONT_WAIT))]);
+	const each = urls.map((url) => {
+		const picture = new Image();
+		picture.src = url;
+		return loaded(picture);
+	});
+	await doneWithin(Promise.all(each), FONT_WAIT);
+}
+
+/** Whether `work` was done within `ms`, for what mustn't hold anything up for long. */
+export function doneWithin(work: Promise<unknown>, ms: number): Promise<boolean> {
+	return Promise.race([work.then(() => true), new Promise<false>((resolve) => window.setTimeout(() => resolve(false), ms))]);
 }
 
 /** How each slide fits, measured out of sight in `parent`'s window. */

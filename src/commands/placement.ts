@@ -12,7 +12,7 @@ const FIND_WAIT = 100;
 const FOCUS_TRIES = 6;
 const FOCUS_WAIT = 150;
 
-const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
+export const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
 export interface Places {
 	/** Where the slideshow could go. */

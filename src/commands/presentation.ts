@@ -5,8 +5,9 @@ import { inAWindow, screenGone, screensToOffer, screenToReturnTo, screenToUse, s
 import { holdsKey, keyAction, moved, within, type Fits, type Slide } from '../core/talk';
 import type { TemplateRules } from '../core/templates';
 import { pickScreen } from '../ui/screen-picker';
+import { doneWithin } from '../ui/stage';
 import { NOTES_VIEW, SLIDESHOW_VIEW } from '../ui/views';
-import { placesHere, type Places } from './placement';
+import { placesHere, wait, type Places } from './placement';
 
 /** How long a screen that came back gets to settle: ten seconds, in steps. */
 const RETURN_TRIES = 20;
@@ -256,7 +257,7 @@ export class Presentation {
 			} catch (error) {
 				failure = error;
 			}
-			await new Promise((resolve) => window.setTimeout(resolve, RETURN_WAIT));
+			await wait(RETURN_WAIT);
 		}
 		if (this.ended || this.slideshow?.isFullScreen() || (!tried && failure === null)) return;
 		console.error(failure);
@@ -318,7 +319,7 @@ export class Presentation {
 		// slides already show the note as it is, so the room doesn't wait for pandoc.
 		const work = this.stale ? this.refresh() : this.rendering;
 		if (work) {
-			const done = await Promise.race([work.then(() => true), new Promise<false>((resolve) => window.setTimeout(() => resolve(false), REVEAL_WAIT))]);
+			const done = await doneWithin(work, REVEAL_WAIT);
 			if (!done) {
 				// Its answer, when it comes, is dropped: the slides don't change under the room.
 				// They're still behind the note, so hiding and showing them again tries once more.
