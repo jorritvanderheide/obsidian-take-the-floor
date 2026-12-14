@@ -1,8 +1,8 @@
 // A note's slides as a PDF, one to a page, for sending round or for a room where
 // the laptop can't connect. It needs nothing but Obsidian: no LaTeX.
-import { realpathSync } from 'fs';
+import { existsSync, realpathSync } from 'fs';
 import { writeFile } from 'fs/promises';
-import { basename } from 'path';
+import { basename, dirname } from 'path';
 import { remote, shell } from 'electron';
 import { FileSystemAdapter, Notice, type TFile } from 'obsidian';
 import { ExportError, insideVault, withExtension } from 'obsidian-citation-core';
@@ -10,6 +10,7 @@ import { fitMessage, type Fits, type Slide } from '../core/talk';
 import { urlsIn, type TemplateRules } from '../core/templates';
 import { applyTemplate, createStage, ditherImages, fontsLoaded, picturesLoaded, showOnStage, slidesFit, stageFit } from '../ui/stage';
 import type { Context } from '../context';
+import { confirm } from '../ui/confirm';
 import { renderTalk } from './render';
 import { templateOf } from './template';
 
@@ -36,6 +37,8 @@ export async function exportPdf(context: Context, file: TFile): Promise<void> {
 	if (insideVault(adapter.getBasePath(), output, realpathSync)) {
 		throw new ExportError(`${output} is inside your vault. Take the Floor doesn't save exports there. Please save it somewhere outside the vault.`);
 	}
+	// The dialog asked about replacing the name as typed, not this one.
+	if (output !== answer.filePath && existsSync(output) && !(await confirmReplace(context, output))) return;
 
 	const progress = new Notice(`Exporting ${basename(output)}…`, 0);
 	let fits: Fits;
@@ -96,4 +99,14 @@ function exported(output: string, warning: string): void {
 		if (warning) el.createDiv({ text: warning });
 	});
 	new Notice(fragment, warning ? 0 : 10000);
+}
+
+/** Whether to replace a file the save dialog didn't ask about, because `.pdf` was added to the name typed. */
+function confirmReplace(context: Context, output: string): Promise<boolean> {
+	return confirm(
+		context.app,
+		`Replace ${basename(output)}?`,
+		(el) => el.createEl('p', { text: `There's already a file with that name in ${dirname(output)}, and the export would replace it.` }),
+		'Replace',
+	);
 }

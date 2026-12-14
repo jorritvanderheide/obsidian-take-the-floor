@@ -2,6 +2,12 @@
 
 What changed in each release of Take the Floor, newest first.
 
+## Unreleased
+
+- On Linux, **Export to PDF** asks before it replaces a PDF when you typed the name
+  without `.pdf`. Before, the save dialog checked only the name as typed, so a PDF
+  already there under the full name was replaced without asking.
+
 ## 0.6.0
 
 - **Present from this slide** starts the talk at the slide your cursor is on, so rehearsing slide
