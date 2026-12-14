@@ -166,12 +166,13 @@ export class Presentation {
 		this.app.workspace.setActiveLeaf(notes, { focus: true });
 
 		if (this.places === null) {
-			this.say(inAWindow(false, remote.screen.getAllDisplays().length));
+			this.say(inAWindow(remote.screen.getAllDisplays().length));
 			return;
 		}
 		if (this.screen !== null) await this.place(this.places, this.screen);
 		else {
-			this.say(inAWindow(true, 1));
+			// With another screen, one would have been chosen.
+			this.say(inAWindow(1));
 			await this.home(this.places);
 		}
 	}

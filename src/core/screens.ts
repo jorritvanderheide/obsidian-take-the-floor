@@ -40,12 +40,12 @@ export interface NiriOutput {
 }
 
 /**
- * What the Speaker notes tab says when the slides stay in a window here:
- * `canMove` is whether Take the Floor can move windows on this desktop, and
- * `screens` how many screens there are.
+ * What the Speaker notes tab says when the slides stay in a window here, with
+ * `screens` screens on: with one there's nowhere else for them, and with more
+ * it's because Take the Floor can't move windows on this desktop.
  */
-export function inAWindow(canMove: boolean, screens: number): string {
-	if (!canMove && screens > 1) return "Take the Floor can't move windows on this desktop. Drag the slideshow to the other screen, and press F to make it fill the screen.";
+export function inAWindow(screens: number): string {
+	if (screens > 1) return "Take the Floor can't move windows on this desktop. Drag the slideshow to the other screen, and press F to make it fill the screen.";
 	return 'Take the Floor sees one screen, so the slides are in a window here. If a projector shows this same screen, the room sees your notes too, so set it to extend your desktop.';
 }
 

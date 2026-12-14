@@ -5,12 +5,12 @@ const window = (id: number, title: string, focused = false): NiriWindow => ({ id
 
 describe('inAWindow', () => {
 	it('says to drag the slideshow where Take the Floor can\u2019t move it, with another screen', () => {
-		expect(inAWindow(false, 2)).toMatch(/^Take the Floor can't move windows on this desktop/);
+		expect(inAWindow(2)).toMatch(/^Take the Floor can't move windows on this desktop/);
 	});
 
-	it('says there is one screen otherwise, and what a mirroring projector shows', () => {
-		expect(inAWindow(false, 1)).toMatch(/^Take the Floor sees one screen/);
-		expect(inAWindow(true, 1)).toMatch(/the room sees your notes too/);
+	it('says there is one screen with one, and what a mirroring projector shows', () => {
+		expect(inAWindow(1)).toMatch(/^Take the Floor sees one screen/);
+		expect(inAWindow(1)).toMatch(/the room sees your notes too/);
 	});
 });
 
