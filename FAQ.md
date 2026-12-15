@@ -95,8 +95,8 @@ folder of your Zotero data folder.
 
 The style chosen under **Citation style** is there, but Take the Floor couldn't open it. Usually your
 user account isn't allowed to read it, or the path points at a folder. The path and what your system
-said are at the end, in brackets. Check that you can open the file in a text editor, or pick the
-style again with **Another .csl file…**.
+said are at the end, in brackets. Check that you can open the file in a text editor, or choose
+another style under **Citation style**.
 
 ### "… asks for the template …, and your template folder has no CSS files yet."
 
@@ -132,9 +132,10 @@ You can also put another template's name in the note's `presentation` property.
 
 ### "Take the Floor couldn't make your template folder with Default.css in it. Check that you can write to your vault there, or choose another folder in Settings → Take the Floor → Template folder. (…)"
 
-The first time you present or export a PDF, Take the Floor makes the folder in Settings → Take the
-Floor → **Template folder**, with `Default.css` in it to start from. This time it couldn't write
-there. Usually your user account isn't allowed to write to that part of the vault, or the disk is full.
+When you present or export a PDF and the folder in Settings → Take the Floor → **Template folder**
+isn't there, Take the Floor makes it, with `Default.css` in it to start from. This time it couldn't
+write there. Usually your user account isn't allowed to write to that part of the vault, or the disk
+is full. A folder name with `:`, `*` or `?` in it can't be made either.
 The file and what your system said are at the end, in brackets. Fix what it says, or choose a folder
 you can write to.
 

@@ -87,7 +87,7 @@ async function rulesOf(context: Context, template: Template): Promise<TemplateRu
 	try {
 		css = await readFile(path, 'utf8');
 	} catch (error) {
-		// Not a bug: the file is locked, can't be read, or is a folder.
+		// Not a bug: the file is locked, or can't be read.
 		const why = error instanceof Error ? error.message : String(error);
 		throw new ExportError(`Take the Floor couldn't read the template ${template.name}. Check that you can open its CSS file, or pick another template in the note's presentation property. (${path}: ${why})`);
 	}
