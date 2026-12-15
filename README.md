@@ -485,6 +485,14 @@ A note template with `presentation: true` in its properties gives every new talk
 With the name of one of your slide templates there instead, like `presentation: conference`, every
 new talk uses that look too.
 
+### 9.4 In the Open
+
+[In the Open](https://community.obsidian.md/plugins/in-the-open) publishes a note as a post on your
+own website, if your site takes [Micropub](https://www.w3.org/TR/micropub/), an open standard for
+posting to a website. It reads a note the same way Take the Floor does, with the same code. Give
+both plugins the same **Bibliography** and **Citation style**, and a talk and a post cite the same
+way.
+
 <br/>
 
 ## 10 Network and file disclosure
