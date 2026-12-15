@@ -91,6 +91,13 @@ only Chicago author-date and **Another .csl file…**, and the settings say so u
 style**. Choose **Another .csl file…** at the end of the list, and pick the style in the `styles`
 folder of your Zotero data folder.
 
+### "Take the Floor couldn't read the citation style. Check that you can open the file, or choose another style in Settings → Take the Floor → Citation style. (…)"
+
+The style chosen under **Citation style** is there, but Take the Floor couldn't open it. Usually your
+user account isn't allowed to read it, or the path points at a folder. The path and what your system
+said are at the end, in brackets. Check that you can open the file in a text editor, or pick the
+style again with **Another .csl file…**.
+
 ### "… asks for the template …, and your template folder has no CSS files yet."
 
 The note's `presentation` property names a template, and the folder in Settings → Take the Floor →
@@ -115,6 +122,21 @@ asks which template to use and puts it there.
 The note's `presentation` property names a template your template folder doesn't have, for example
 after you renamed or moved its CSS file. Pick one, and its name goes in the property, in place of the
 old one.
+
+### "Take the Floor couldn't read the template …. Check that you can open its CSS file, or pick another template in the note's presentation property. (…)"
+
+The template is in your template folder, but Take the Floor couldn't open its CSS file. Usually your
+user account isn't allowed to read it, or another program has it locked. The file and what your system
+said are at the end, in brackets. Check that you can open the file in a text editor, then try again.
+You can also put another template's name in the note's `presentation` property.
+
+### "Take the Floor couldn't make your template folder with Default.css in it. Check that you can write to your vault there, or choose another folder in Settings → Take the Floor → Template folder. (…)"
+
+The first time you present or export a PDF, Take the Floor makes the folder in Settings → Take the
+Floor → **Template folder**, with `Default.css` in it to start from. This time it couldn't write
+there. Usually your user account isn't allowed to write to that part of the vault, or the disk is full.
+The file and what your system said are at the end, in brackets. Fix what it says, or choose a folder
+you can write to.
 
 ### "The properties of … have a mistake in them, so Take the Floor can't present it."
 

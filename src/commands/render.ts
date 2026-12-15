@@ -42,6 +42,16 @@ export function brokenProperties(name: string): string {
 	return `The properties of ${name} have a mistake in them, so Take the Floor can't present it. Open the note in source mode, where Obsidian shows what's wrong.`;
 }
 
+/** The citation style's file. Failing to read it is not a bug: it's locked, can't be read, or is a folder. */
+async function styleText(csl: string): Promise<string> {
+	try {
+		return await readFile(csl, 'utf8');
+	} catch (error) {
+		const why = error instanceof Error ? error.message : String(error);
+		throw new ExportError(`Take the Floor couldn't read the citation style. Check that you can open the file, or choose another style in ${SETTINGS} → Citation style. (${csl}: ${why})`);
+	}
+}
+
 /** What rendering may stop and ask you. A preview that updates as you type asks nothing. */
 export interface Asks {
 	/** Whether to list citations about to be lost, and to pass on what pandoc says. */
@@ -91,7 +101,7 @@ export async function renderTalk(context: Context, file: TFile, asks: Asks = { m
 			}
 		},
 	};
-	const notes = csl !== null && noteStyle(await readFile(csl, 'utf8'));
+	const notes = csl !== null && noteStyle(await styleText(csl));
 	const prepared = prepare(deck.text, lookup, {
 		keyProperty: settings.keyProperty,
 		// Every heading stays on its slide, at its level.

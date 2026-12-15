@@ -2,6 +2,11 @@
 
 What changed in each release of Take the Floor, newest first.
 
+## Unreleased
+
+- When Take the Floor can't read a template's CSS file or the citation style, or can't make your
+  template folder, it says so, and what to do. Before, it said this was a bug.
+
 ## 0.7.0
 
 - When **Export to PDF** can't save the file, because another program has it open or the folder

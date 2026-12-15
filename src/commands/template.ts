@@ -47,8 +47,15 @@ export async function templateOf(context: Context, file: TFile, ask: boolean): P
 async function seed(app: App, folder: string): Promise<void> {
 	const path = normalizePath(folder);
 	if (hiddenFolder(path) || (await app.vault.adapter.exists(path))) return;
-	await app.vault.createFolder(path);
-	await app.vault.create(normalizePath(`${folder}/${DEFAULT_TEMPLATE.file}`), DEFAULT_TEMPLATE.content);
+	const file = normalizePath(`${folder}/${DEFAULT_TEMPLATE.file}`);
+	try {
+		await app.vault.createFolder(path);
+		await app.vault.create(file, DEFAULT_TEMPLATE.content);
+	} catch (error) {
+		// Not a bug: that part of the vault can't be written to.
+		const why = error instanceof Error ? error.message : String(error);
+		throw new ExportError(`Take the Floor couldn't make your template folder with ${DEFAULT_TEMPLATE.file} in it. Check that you can write to your vault there, or choose another folder in Settings → Take the Floor → Template folder. (${file}: ${why})`);
+	}
 }
 
 /**
@@ -76,7 +83,15 @@ async function rulesOf(context: Context, template: Template): Promise<TemplateRu
 	const path = adapter.getFullPath(template.css);
 	// The browser reads it, so the rules come out the way it understands them.
 	const sheet = new CSSStyleSheet();
-	sheet.replaceSync(await readFile(path, 'utf8'));
+	let css: string;
+	try {
+		css = await readFile(path, 'utf8');
+	} catch (error) {
+		// Not a bug: the file is locked, can't be read, or is a folder.
+		const why = error instanceof Error ? error.message : String(error);
+		throw new ExportError(`Take the Floor couldn't read the template ${template.name}. Check that you can open its CSS file, or pick another template in the note's presentation property. (${path}: ${why})`);
+	}
+	sheet.replaceSync(css);
 	const base = folderAddress(Platform.resourcePathPrefix, path);
 	return { rules: Array.from(sheet.cssRules, (rule) => absoluteUrls(rule.cssText, base)) };
 }
