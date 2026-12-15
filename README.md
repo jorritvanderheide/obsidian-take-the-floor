@@ -3,7 +3,7 @@
 **Present a note as slides, with its links turned into real citations and your speaker notes on your own screen.**
 
 Works well with [Due Credit](https://community.obsidian.md/plugins/due-credit),
-which exports a note to Word, PDF, Markdown or LaTeX with the same citations,
+which exports a note to Word, PDF or Markdown with the same citations,
 and [Paper Trail](https://community.obsidian.md/plugins/paper-trail), which
 turns your Zotero library into a reading queue, with a note for each paper. See
 [Works well with](#9-works-well-with).
