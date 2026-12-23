@@ -25,6 +25,7 @@ slide's foot in `pandoc/slides.lua`. `slidesOf` reads code and comments by the c
 | `src/core/templates.ts` | The built-in `Default.css`, which templates the template folder holds and what the settings tab says about it, which one a note gets, and how a template's CSS is kept to the slides and finds its pictures. |
 | `src/core/screens.ts` | How a window gets to another screen here, which screen, how a screen is known from day to day, and which are yours. |
 | `src/core/dither.ts` | A photo dithered as small-press does it, which images are, and the file behind an image's address. |
+| `src/core/menu-groups.ts` | Where the plugin's items go on a note's right-click menu, and the order of the groups that Loose Ends, Paper Trail, Due Credit, Take the Floor and In the Open add to it. The same file in all five. |
 | `src/commands/template.ts` | A note's template: asks for one when the note doesn't name one, reads its CSS file, and writes the choice in the note. |
 | `src/commands/render.ts` | A note as slides: checks the settings, finds pandoc, reads the bibliography's keys, runs pandoc's check and lists lost citations, runs pandoc and pairs the result with the notes. |
 | `src/commands/presentation.ts` | A talk in progress: its two windows, keys, idle block, hiding and editing, and screens coming and going. |

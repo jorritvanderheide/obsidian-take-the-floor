@@ -5,6 +5,7 @@ import { exportPdf } from './commands/pdf';
 import { chooseScreen, Presentation } from './commands/presentation';
 import { renderTalk } from './commands/render';
 import { templateOf } from './commands/template';
+import { EXPORT_SUBMENU, useGroup } from './core/menu-groups';
 import { loadSettings, type Settings } from './core/settings';
 import { slideAt } from './core/slides';
 import { endedEarly, within } from './core/talk';
@@ -114,20 +115,29 @@ export default class TakeTheFloor extends Plugin {
 		this.registerEvent(
 			this.app.workspace.on('file-menu', (menu, file) => {
 				if (!(file instanceof TFile) || file.extension !== 'md') return;
+				// In the group for what a note can be turned into, after Obsidian's
+				// own actions (`core/menu-groups.ts`). Where a menu can't take that
+				// group, among those actions, as it was.
+				const output = useGroup(menu, 'output') ?? 'action';
+				if (this.presentation === null) {
+					menu.addItem((item) =>
+						item
+							.setTitle('Present')
+							.setIcon('presentation')
+							.setSection(output)
+							.onClick(() => this.present(file)),
+					);
+				}
+				// With Due Credit there is an Export row with its formats behind it,
+				// and the slides go with them. On its own, one export is a plain row:
+				// a submenu of one would be a click for nothing.
+				const shared = this.dueCreditIsOn() ? useGroup(menu, 'output.export', EXPORT_SUBMENU) : null;
 				menu.addItem((item) =>
 					item
-						.setTitle('Export slides to PDF')
+						.setTitle(shared ? 'Slides as PDF' : 'Export slides to PDF')
 						.setIcon('file-output')
-						.setSection('action')
+						.setSection(shared ?? output)
 						.onClick(() => this.attempt(exportPdf(this, file))),
-				);
-				if (this.presentation !== null) return;
-				menu.addItem((item) =>
-					item
-						.setTitle('Present')
-						.setIcon('presentation')
-						.setSection('action')
-						.onClick(() => this.present(file)),
 				);
 			}),
 		);
@@ -159,6 +169,17 @@ export default class TakeTheFloor extends Plugin {
 	 * row. On this window's own timer: Obsidian's `debounce` was seen to stop
 	 * for good when a talk ended, which closes the window that was active.
 	 */
+	/**
+	 * Whether Due Credit is installed and on, which is what puts an Export row
+	 * on a note's menu for the slides to join. Obsidian's list of enabled
+	 * plugins isn't in its API, so it's looked for before it's read, and without
+	 * it the slides keep a row of their own.
+	 */
+	private dueCreditIsOn(): boolean {
+		const enabled = (this.app as unknown as { plugins?: { enabledPlugins?: unknown } }).plugins?.enabledPlugins;
+		return enabled instanceof Set && enabled.has('due-credit');
+	}
+
 	private decorate(): void {
 		window.clearTimeout(this.decorating);
 		this.decorating = window.setTimeout(() => {

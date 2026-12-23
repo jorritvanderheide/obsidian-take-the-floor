@@ -2,6 +2,13 @@
 
 What changed in each release of Take the Floor, newest first.
 
+## Unreleased
+
+- **A place of its own on a note's menu.** **Present** and the slides export
+  now sit together in a note's right-click menu, under Make a copy and Move
+  file. With Due Credit installed, the slides export is behind its **Export**
+  row, as **Slides as PDF**.
+
 ## 0.7.1
 
 - When Take the Floor can't read a template's CSS file or the citation style, or can't make your
