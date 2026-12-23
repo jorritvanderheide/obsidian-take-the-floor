@@ -405,8 +405,8 @@ you already use. You can set your own in Settings → Hotkeys.
   rehearsing one part of it.
 - `Take the Floor: Preview slides` - Opens a tab with every slide of the open note.
 - `Take the Floor: Export slides to PDF` - Makes a PDF, with a slide to a page. It's also on a
-  note's right-click menu. With Due Credit installed you'll find it there under **Export**, as
-  **Slides as PDF**.
+  note's right-click menu. With Due Credit 2.4.0 or newer you'll find it there under
+  **Export**, as **Slides as PDF**.
 
 During a talk:
 

@@ -5,6 +5,7 @@ import { exportPdf } from './commands/pdf';
 import { chooseScreen, Presentation } from './commands/presentation';
 import { renderTalk } from './commands/render';
 import { templateOf } from './commands/template';
+import { joinsExportRow } from './core/export-row';
 import { EXPORT_SUBMENU, useGroup } from './core/menu-groups';
 import { loadSettings, type Settings } from './core/settings';
 import { slideAt } from './core/slides';
@@ -128,10 +129,9 @@ export default class TakeTheFloor extends Plugin {
 							.onClick(() => this.present(file)),
 					);
 				}
-				// With Due Credit there is an Export row with its formats behind it,
-				// and the slides go with them. On its own, one export is a plain row:
-				// a submenu of one would be a click for nothing.
-				const shared = this.dueCreditIsOn() ? useGroup(menu, 'output.export', EXPORT_SUBMENU) : null;
+				// Behind Due Credit's Export row where there is one, and a plain row
+				// otherwise (`core/export-row.ts`).
+				const shared = joinsExportRow(this.dueCreditVersion()) ? useGroup(menu, 'output.export', EXPORT_SUBMENU) : null;
 				menu.addItem((item) =>
 					item
 						.setTitle(shared ? 'Slides as PDF' : 'Export slides to PDF')
@@ -164,22 +164,24 @@ export default class TakeTheFloor extends Plugin {
 	}
 
 	/**
+	 * The version of the Due Credit that is running, or null when none is, for
+	 * `joinsExportRow`. Obsidian's loaded plugins aren't in its API, so each
+	 * step is looked for before it's read, and anything unexpected reads as no
+	 * Due Credit: the slides then keep a row of their own.
+	 */
+	private dueCreditVersion(): string | null {
+		const plugins = (this.app as unknown as { plugins?: { plugins?: unknown } }).plugins?.plugins;
+		if (typeof plugins !== 'object' || plugins === null) return null;
+		const version = (plugins as Record<string, { manifest?: { version?: unknown } } | undefined>)['due-credit']?.manifest?.version;
+		return typeof version === 'string' ? version : null;
+	}
+
+	/**
 	 * Deferred, because `layout-change` fires before a view rebuilds its
 	 * actions, and coalesced, because opening a note fires several events in a
 	 * row. On this window's own timer: Obsidian's `debounce` was seen to stop
 	 * for good when a talk ended, which closes the window that was active.
 	 */
-	/**
-	 * Whether Due Credit is installed and on, which is what puts an Export row
-	 * on a note's menu for the slides to join. Obsidian's list of enabled
-	 * plugins isn't in its API, so it's looked for before it's read, and without
-	 * it the slides keep a row of their own.
-	 */
-	private dueCreditIsOn(): boolean {
-		const enabled = (this.app as unknown as { plugins?: { enabledPlugins?: unknown } }).plugins?.enabledPlugins;
-		return enabled instanceof Set && enabled.has('due-credit');
-	}
-
 	private decorate(): void {
 		window.clearTimeout(this.decorating);
 		this.decorating = window.setTimeout(() => {
