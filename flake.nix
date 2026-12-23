@@ -60,7 +60,7 @@
           inherit (package) version;
           src = ./.;
           # Update with: nix run nixpkgs#prefetch-npm-deps -- package-lock.json
-          npmDepsHash = "sha256-lVE24n1RA8YANmJiLi61MUWaYkRz/fhkdexEks2yjgw=";
+          npmDepsHash = "sha256-vU7gbH0B17ghjdrCbz45+cY4mjyhT3/QAp5iaXgNQ/M=";
           nodejs = pkgs.nodejs_24;
           # The lint and the tests run with the build, so nix flake check is the
           # whole check.

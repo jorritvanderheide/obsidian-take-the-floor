@@ -2,7 +2,7 @@
 
 What changed in each release of Take the Floor, newest first.
 
-## Unreleased
+## 0.8.0
 
 - **A place of its own on a note's menu.** **Present** and the slides export
   now sit together in a note's right-click menu, under Make a copy and Move
